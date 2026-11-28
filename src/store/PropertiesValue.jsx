@@ -1,135 +1,103 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const propertiesValue = createSlice({
-  name: 'propertiesValue',
-  initialState: {
-    id: null,
-    type: null,
-    rotate: 0,
+export const initialProperties = {
+  transform: {
+    angle: 0,
     skewX: 0,
-    skewY: 10,
+    skewY: 0,
     flipX: false,
     flipY: false,
+    left: 0,
+    top: 0,
     width: 0,
     height: 0,
+    originX: "center",
+    originY: "center",
+  },
+  typography: {
+    fontFamily: null,
+    fontSize: null,
+    fontWeight: "normal",
+    fontStyle: "normal",
+    textAlign: "center",
+    underline: false,
+    linethrough: false,
+  },
+  appearance: {
     opacity: 100,
     textColor: "#000000",
     stroke: "#000000",
     strokeWidth: 0,
-    left: 0,
-    top: 0,
-    originX: "center",
-    originY: "center",
-    fontFamily: null,
-    fontSize: null,
-    fontWeight: "normal",
+  },
+  metadata: {
+    id: null,
+    type: null,
     fontWeightList: [],
     fontStyleList: [],
-    underline : false,
-    linethrough: false,
-    fontStyle: "normal",
-    textAlign: "center",
-    renderObject: false
   },
-  reducers: {
-    setId: (state, action) => {
-      state.id = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setType: (state, action) => {
-      state.type = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setRotate: (state, action) => {
-      state.rotate = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setSkewX: (state, action) => {
-      state.skewX = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setSkewY: (state, action) => {
-      state.skewY = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setFlipX: (state, action) => {
-      state.flipX = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setFlipY: (state, action) => {
-      state.flipY = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setWidth: (state, action) => {
-      state.width = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setHeight: (state, action) => {
-      state.height = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setOpacity: (state, action) => {
-      state.opacity = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setStroke: (state, action) => {
-      state.stroke = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setStrokeWidth: (state, action) => {
-      state.strokeWidth = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setTextColor: (state, action) => {
-      state.textColor = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setLeft: (state, action) => {
-      state.left = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setTop: (state, action) => {
-      state.top = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setOriginX: (state, action) => {
-      state.originX = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setOriginY: (state, action) => {
-      state.originY = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setFontFamily: (state, action) => {
-      state.fontFamily = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setFontSize: (state, action) => {
-      state.fontSize = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setFontWeight: (state, action) => {
-      state.fontWeight = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setFontStyle: (state, action) => {
-      state.fontStyle = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-    setTextAlign: (state, action) => {
-      state.textAlign = action.payload.data;
-      state.renderObject = action.payload.renderObject;
-    },
-  },
-  setUnderline: (state, action) => {
-    state.underline = action.payload.data;
-    state.renderObject = action.payload.renderObject;
-  },
-  setLinethrough: (state, action) => {
-    state.linethrough = action.payload.data;
-    state.renderObject = action.payload.renderObject;
-  }
-})
+  renderObject: false,
+  changes: [],
+};
 
-export const { setId, setType, setRotate, setSkewX, setSkewY, setFlipX, setFlipY, setWidth, setHeight, setOpacity, setTextColor, setStroke, setStrokeWidth, setLeft, setTop, setOriginX, setOriginY, setFontFamily, setFontSize, setFontWeight, setFontStyle, setTextAlign, setUnderline, setLinethrough } = propertiesValue.actions;
+const updateProperty = (domain, key) => (state, action) => {
+  state[domain][key] = action.payload.data;
+  if (action.payload.renderObject) {
+    state.renderObject = true;
+    if (!state.changes.some((change) => change.domain === domain && change.key === key)) {
+      state.changes.push({ domain, key });
+    }
+  }
+};
+
+const propertiesValue = createSlice({
+  name: "propertiesValue",
+  initialState: initialProperties,
+  reducers: {
+    clearSelectedProperties: () => initialProperties,
+    setSelectedProperties: (state, action) => {
+      state.transform = action.payload.transform;
+      state.typography = action.payload.typography;
+      state.appearance = action.payload.appearance;
+      state.metadata = action.payload.metadata;
+      state.renderObject = false;
+      state.changes = [];
+    },
+    acknowledgeChanges: (state) => {
+      state.renderObject = false;
+      state.changes = [];
+    },
+    setAngle: updateProperty("transform", "angle"),
+    setSkewX: updateProperty("transform", "skewX"),
+    setSkewY: updateProperty("transform", "skewY"),
+    setFlipX: updateProperty("transform", "flipX"),
+    setFlipY: updateProperty("transform", "flipY"),
+    setWidth: updateProperty("transform", "width"),
+    setHeight: updateProperty("transform", "height"),
+    setLeft: updateProperty("transform", "left"),
+    setTop: updateProperty("transform", "top"),
+    setOriginX: updateProperty("transform", "originX"),
+    setOriginY: updateProperty("transform", "originY"),
+    setOpacity: updateProperty("appearance", "opacity"),
+    setTextColor: updateProperty("appearance", "textColor"),
+    setStroke: updateProperty("appearance", "stroke"),
+    setStrokeWidth: updateProperty("appearance", "strokeWidth"),
+    setFontFamily: updateProperty("typography", "fontFamily"),
+    setFontSize: updateProperty("typography", "fontSize"),
+    setFontWeight: updateProperty("typography", "fontWeight"),
+    setFontStyle: updateProperty("typography", "fontStyle"),
+    setTextAlign: updateProperty("typography", "textAlign"),
+    setUnderline: updateProperty("typography", "underline"),
+    setLinethrough: updateProperty("typography", "linethrough"),
+    setFontStyleList: updateProperty("metadata", "fontStyleList"),
+    setFontWeightList: updateProperty("metadata", "fontWeightList"),
+  },
+});
+
+export const {
+  clearSelectedProperties, setSelectedProperties, acknowledgeChanges, setAngle, setSkewX, setSkewY, setFlipX, setFlipY,
+  setWidth, setHeight, setLeft, setTop, setOriginX, setOriginY,
+  setOpacity, setTextColor, setStroke, setStrokeWidth, setFontFamily,
+  setFontSize, setFontWeight, setFontStyle, setTextAlign, setUnderline,
+  setLinethrough, setFontStyleList, setFontWeightList,
+} = propertiesValue.actions;
 export default propertiesValue.reducer;

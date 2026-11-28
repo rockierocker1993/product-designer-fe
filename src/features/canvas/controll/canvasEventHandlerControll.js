@@ -1,9 +1,4 @@
-import {
-    setId, setType, setRotate, setSkewX, setSkewY, setFlipX, setFlipY,
-    setWidth, setHeight, setOpacity, setTextColor, setStroke, 
-    setStrokeWidth, setLeft, setTop, setOriginX, setOriginY, 
-    setFontFamily, setFontSize, setFontWeight, setFontStyle, setTextAlign
-} from "../../../store/PropertiesValue";
+import { clearSelectedProperties, initialProperties, setSelectedProperties } from "../../../store/PropertiesValue";
 export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) => {
 
     const handleObjectAdded = (event) => {
@@ -13,14 +8,36 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
         onObjectSelected(canvas.getActiveObject(), dispatch);
     };
     const handleObjectModified = (event) => {
-        onObjectSelected(event.target, dispatch);
+        if (event.target === canvas.getActiveObject()) {
+            onObjectSelected(event.target, dispatch);
+        }
     };
+    const handleSelectionCleared = () => dispatch(clearSelectedProperties());
 
     canvas.on("object:added", handleObjectAdded);
     canvas.on("object:selected", handleObjectSelected);
     canvas.on('selection:created', handleObjectSelected);
     canvas.on('selection:updated', handleObjectSelected);
+    canvas.on('selection:cleared', handleSelectionCleared);
     canvas.on('object:modified', handleObjectModified);
+    canvas.on('object:moving', handleObjectModified);
+    canvas.on('object:scaling', handleObjectModified);
+    canvas.on('object:rotating', handleObjectModified);
+    canvas.on('object:skewing', handleObjectModified);
+    canvas.on('text:changed', handleObjectModified);
+    return () => {
+        canvas.off("object:added", handleObjectAdded);
+        canvas.off("object:selected", handleObjectSelected);
+        canvas.off("selection:created", handleObjectSelected);
+        canvas.off("selection:updated", handleObjectSelected);
+        canvas.off("selection:cleared", handleSelectionCleared);
+        canvas.off("object:modified", handleObjectModified);
+        canvas.off("object:moving", handleObjectModified);
+        canvas.off("object:scaling", handleObjectModified);
+        canvas.off("object:rotating", handleObjectModified);
+        canvas.off("object:skewing", handleObjectModified);
+        canvas.off("text:changed", handleObjectModified);
+    };
 };
 
 const onObjectAdded = (canvas, event, maskImage, config) => {
@@ -49,60 +66,46 @@ const onObjectAdded = (canvas, event, maskImage, config) => {
     }
 };
 
-const onObjectSelected = (object, dispatch) => {
+export const onObjectSelected = (object, dispatch) => {
     if (!object) return;
-    const activeId = object.id;
-    const activeType = object.type;
-    const activeRotate = parseInt(object.angle) || 0;
-    const activeSkewY = object.skewY || 0;
-    const activeSkewX = object.skewX || 0;
-    const activeFlipY = object.flipY || false;
-    const activeFlipX = object.flipX || false;
-    const activeWidth = object.getScaledWidth() || 0;
-    const activeHeight = object.getScaledHeight() || 0;
-    const activeOpacity = object.opacity || 1;
-    const activeLeft = object.left || 0;
-    const activeTop = object.top || 0;
-    const activeOriginX = object.originX;
-    const activeOriginY = object.originY;
-    const activeFontFamily = object.fontFamily;
-    const activeFontSize = object.fontSize;
-    const activeFontWeight = object.fontWeight;
-    const activeFontStyle = object.fontStyle;
-    const activeTextAlign = object.textAlign;
-    const activeTextColor = object.fill;
-    const activeStroke = object.stroke;
-    const activeStrokeWidth = object.strokeWidth;
-    console.log("Active color:", activeTextColor);
-    dispatch(setId({ data: activeId, renderObject: false }));
-    dispatch(setType({ data: activeType, renderObject: false }));
-    dispatch(setTextColor({ data: activeTextColor, renderObject: false }));
-    dispatch(setStroke({ data: activeStroke, renderObject: false }));
-    dispatch(setStrokeWidth({ data: activeStrokeWidth, renderObject: false }));
-    dispatch(setRotate({ data: activeRotate, renderObject: false }));
-    dispatch(setSkewY({ data: activeSkewY, renderObject: false }));
-    dispatch(setSkewX({ data: activeSkewX, renderObject: false }));
-    dispatch(setFlipY({ data: activeFlipY, renderObject: false }));
-    dispatch(setFlipX({ data: activeFlipX, renderObject: false }));
-    dispatch(setWidth({ data: Math.trunc(activeWidth), renderObject: false }));
-    dispatch(setHeight({ data: Math.trunc(activeHeight), renderObject: false }));
-    dispatch(setOpacity({ data: activeOpacity * 100, renderObject: false }));
-    dispatch(setLeft({ data: activeLeft, renderObject: false }));
-    dispatch(setTop({ data: activeTop, renderObject: false }));
-    dispatch(setOriginX({ data: activeOriginX, renderObject: false }));
-    dispatch(setOriginY({ data: activeOriginY, renderObject: false }));
-    dispatch(setFontFamily({ data: activeFontFamily, renderObject: false }));
-    dispatch(setFontSize({ data: activeFontSize, renderObject: false }));
-    dispatch(setFontWeight({ data: activeFontWeight, renderObject: false }));
-    dispatch(setFontStyle({ data: activeFontStyle, renderObject: false }));
-    dispatch(setTextAlign({ data: activeTextAlign, renderObject: false }));
-};
-
-export const cleanCanvasEventHandlers = (canvas) => {
-    canvas.off("object:added");
-    canvas.off("object:selected");
-    canvas.off("selection:created");
-    canvas.off("selection:updated");
+    const isText = ["textbox", "i-text", "text"].includes(object.type);
+    const defaults = initialProperties;
+    dispatch(setSelectedProperties({
+        transform: {
+            angle: object.angle ?? defaults.transform.angle,
+            skewX: object.skewX ?? defaults.transform.skewX,
+            skewY: object.skewY ?? defaults.transform.skewY,
+            flipX: object.flipX ?? defaults.transform.flipX,
+            flipY: object.flipY ?? defaults.transform.flipY,
+            left: object.left ?? defaults.transform.left,
+            top: object.top ?? defaults.transform.top,
+            width: Math.trunc(object.getScaledWidth()),
+            height: Math.trunc(object.getScaledHeight()),
+            originX: object.originX ?? defaults.transform.originX,
+            originY: object.originY ?? defaults.transform.originY,
+        },
+        typography: isText ? {
+            fontFamily: object.fontFamily ?? defaults.typography.fontFamily,
+            fontSize: object.fontSize ?? defaults.typography.fontSize,
+            fontWeight: object.fontWeight ?? defaults.typography.fontWeight,
+            fontStyle: object.fontStyle ?? defaults.typography.fontStyle,
+            textAlign: object.textAlign ?? defaults.typography.textAlign,
+            underline: object.underline ?? defaults.typography.underline,
+            linethrough: object.linethrough ?? defaults.typography.linethrough,
+        } : { ...defaults.typography },
+        appearance: {
+            opacity: (object.opacity ?? 1) * 100,
+            textColor: object.fill ?? defaults.appearance.textColor,
+            stroke: object.stroke ?? defaults.appearance.stroke,
+            strokeWidth: object.strokeWidth ?? defaults.appearance.strokeWidth,
+        },
+        metadata: {
+            id: object.id ?? null,
+            type: object.type ?? null,
+            fontStyleList: isText ? (object.get("fontStyleList") ?? []) : [],
+            fontWeightList: isText ? (object.get("fontWeightList") ?? []) : [],
+        },
+    }));
 };
 
 export const applyImageShapeTransparency = (

@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { alignment } from "../../../store/ObjectAlignment";
-import { setRotate, setSkewX, setSkewY, setFlipX, setFlipY, setWidth, setHeight, setOpacity } from "../../../store/PropertiesValue";
+import { setAngle, setSkewX, setSkewY, setFlipX, setFlipY, setWidth, setHeight, setOpacity } from "../../../store/PropertiesValue";
 import {
     ALIGNMENT_LEFT, ALIGNMENT_CENTER,
     ALIGNMENT_RIGHT, ALIGNMENT_TOP,
@@ -17,7 +17,7 @@ import InputRange from "../../../components/InputRange.jsx";
 const DefaultProperties = () => {
 
     const dispatch = useDispatch();
-    const propertiesValue = useSelector((state) => state.propertiesValue);
+    const { transform, appearance } = useSelector((state) => state.propertiesValue);
 
     const alignActions = [
         { alignment: ALIGNMENT_LEFT, label: "Align Left", glyph: "left", active: true },
@@ -55,19 +55,19 @@ const DefaultProperties = () => {
             <div className="grid-2">
                 <label className="field-label">
                     <span>Width</span>
-                    <input className="input remove-spinner-number" type="number" min="0" step="1" value={propertiesValue.width} aria-label="Width" onChange={(e) => dispatch(setWidth({ data: parseInt(e.target.value), renderObject: true }))} />
+                    <input className="input remove-spinner-number" type="number" min="0" step="1" value={transform.width} aria-label="Width" onChange={(e) => dispatch(setWidth({ data: parseInt(e.target.value), renderObject: true }))} />
                 </label>
                 <label className="field-label">
                     <span>Height</span>
-                    <input className="input remove-spinner-number" type="number" min="0" step="1" value={propertiesValue.height} aria-label="Height" onChange={(e) => dispatch(setHeight({ data: parseInt(e.target.value), renderObject: true }))} />
+                    <input className="input remove-spinner-number" type="number" min="0" step="1" value={transform.height} aria-label="Height" onChange={(e) => dispatch(setHeight({ data: parseInt(e.target.value), renderObject: true }))} />
                 </label>
             </div>
             <div className="btn-row" role="group" aria-label="Transform actions">
-                <button className={`chip-btn ${propertiesValue.flipX ? "is-active" : ""}`.trim()} type="button" title="Flip X" onClick={() => dispatch(setFlipX({ data: !propertiesValue.flipX, renderObject: true }))}>
+                <button className={`chip-btn ${transform.flipX ? "is-active" : ""}`.trim()} type="button" title="Flip X" onClick={() => dispatch(setFlipX({ data: !transform.flipX, renderObject: true }))}>
                     <FlipHorizontal size={13} />
                     <span>Flip X</span>
                 </button>
-                <button className={`chip-btn ${propertiesValue.flipY ? "is-active" : ""}`.trim()} type="button" title="Flip Y" onClick={() => dispatch(setFlipY({ data: !propertiesValue.flipY, renderObject: true }))}>
+                <button className={`chip-btn ${transform.flipY ? "is-active" : ""}`.trim()} type="button" title="Flip Y" onClick={() => dispatch(setFlipY({ data: !transform.flipY, renderObject: true }))}>
                     <FlipVertical size={13} />
                     <span>Flip Y</span>
                 </button>
@@ -75,15 +75,15 @@ const DefaultProperties = () => {
             <InputRange
                 min={0}
                 max={360}
-                value={propertiesValue.rotate}
-                onChange={(e) => dispatch(setRotate({ data: parseInt(e.target.value), renderObject: true }))}
+                value={transform.angle}
+                onChange={(e) => dispatch(setAngle({ data: parseInt(e.target.value), renderObject: true }))}
                 label="Rotate"
                 numberFormat="degrees"
             />
             <InputRange
                 min={-45}
                 max={45}
-                value={propertiesValue.skewX}
+                value={transform.skewX}
                 onChange={(e) => dispatch(setSkewX({ data: parseInt(e.target.value), renderObject: true }))}
                 label="Skew X"
                 numberFormat="degrees"
@@ -91,7 +91,7 @@ const DefaultProperties = () => {
             <InputRange
                 min={-45}
                 max={45}
-                value={propertiesValue.skewY}
+                value={transform.skewY}
                 onChange={(e) => dispatch(setSkewY({ data: parseInt(e.target.value), renderObject: true }))}
                 label="Skew Y"
                 numberFormat="degrees"
@@ -101,7 +101,7 @@ const DefaultProperties = () => {
             <InputRange
                 min={0}
                 max={100}
-                value={propertiesValue.opacity}
+                value={appearance.opacity}
                 onChange={(e) => dispatch(setOpacity({ data: parseInt(e.target.value), renderObject: true }))}
                 label="Opacity"
                 numberFormat="percentage"

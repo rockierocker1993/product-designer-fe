@@ -5,12 +5,15 @@ import { addImage, addText } from "./controll/canvasAddItemControll";
 import "../../assets/css/canvas.css";
 import ZoomControl from "./ZoomControl";
 import { alignment } from "../../store/ObjectAlignment";
+import { acknowledgeChanges, clearSelectedProperties } from "../../store/PropertiesValue";
+import { onObjectSelected } from "./controll/canvasEventHandlerControll";
 
 export default function Canvas({ isActive = true, config, canvasWorkspaceRef }) {
   const dispatch = useDispatch();
   const canvasRef = useRef(null);
   const fabricRef = useRef(null);
   const calculatedBoundaryRef = useRef(null); //first set on initializeCanvas function
+  const wasActiveRef = useRef(isActive);
   const [canvasZoom, setCanvasZoom] = useState(null);
 
   let originalWorkspaceWidth = null;
@@ -53,11 +56,28 @@ export default function Canvas({ isActive = true, config, canvasWorkspaceRef }) 
   // Redux state for object transform
   const propertiesValue = useSelector((state) => state.propertiesValue);
   useEffect(() => {
+    const justActivated = isActive && !wasActiveRef.current;
+    wasActiveRef.current = isActive;
     if (!fabricRef.current || !isActive) return;
+    if (justActivated) {
+      const activeObject = fabricRef.current.getActiveObject();
+      if (activeObject) {
+        onObjectSelected(activeObject, dispatch);
+      } else {
+        dispatch(clearSelectedProperties());
+      }
+      return;
+    }
     if (propertiesValue && propertiesValue.renderObject) {
       transformSelectedObject(fabricRef.current, propertiesValue);
+      const activeObject = fabricRef.current.getActiveObject();
+      if (activeObject) {
+        onObjectSelected(activeObject, dispatch);
+      } else {
+        dispatch(acknowledgeChanges());
+      }
     }
-  }, [propertiesValue]);
+  }, [propertiesValue, isActive, dispatch]);
 
 
   useEffect(() => {
@@ -75,6 +95,7 @@ export default function Canvas({ isActive = true, config, canvasWorkspaceRef }) 
   useEffect(() => {
     if (canvasWorkspaceRef.current === null) return;
     let cleanCanvasEventHandlers;
+    let cancelled = false;
     const setup = async () => {
       const cleanup = await initializeCanvas(canvasWorkspaceRef, fabricRef, canvasRef, calculatedBoundaryRef, {
         height: config.height,
@@ -86,7 +107,11 @@ export default function Canvas({ isActive = true, config, canvasWorkspaceRef }) 
         outsideOpacity: config.outsideOpacity,
         boundary: config.boundary
       }, dispatch);
-      cleanCanvasEventHandlers = cleanup?.cleanCanvasEventHandlers;
+      if (cancelled) {
+        cleanup?.();
+      } else {
+        cleanCanvasEventHandlers = cleanup;
+      }
     };
     setup();
     originalWorkspaceHeight = canvasWorkspaceRef.current.clientHeight;
@@ -94,6 +119,7 @@ export default function Canvas({ isActive = true, config, canvasWorkspaceRef }) 
     resizeCanvas(fabricRef, canvasWorkspaceRef, originalWorkspaceHeight, originalWorkspaceWidth);
     setCanvasZoom(fabricRef.current);
     return () => {
+      cancelled = true;
       cleanCanvasEventHandlers?.();
       const canvas = fabricRef.current;
       if (canvas) {

@@ -216,6 +216,20 @@ of the page theme: `--primary-color` and other application theme variables can
 be overridden by the `VITE_*` theme settings, while editor colors such as
 `--editor-accent` are defined in `tokens.css`.
 
+## Editor properties
+
+The selected object's Redux state in `src/store/PropertiesValue.jsx` groups
+position, dimensions and origin under `transform`; text properties under
+`typography`; opacity, fill and stroke under `appearance`; and object identity
+and font variants under `metadata`. `renderObject` and `changes` track pending
+UI edits. Fabric objects retain their native flat properties, with font lists
+and IDs serialized as custom properties. Selecting or modifying an object maps
+those properties back into the editor state.
+
+The editor currently has no design save/load or persisted Redux-state workflow.
+Fabric JSON remains flat and existing objects without font metadata use empty
+lists, so no Redux-state migration is necessary.
+
 ## 📦 Available Scripts
 
 ```bash

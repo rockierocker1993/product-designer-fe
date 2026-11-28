@@ -1,17 +1,34 @@
 import { fabric } from "fabric";
 import { customTransformControl, setupControlsVisibility } from "./canvasObjectSellectionControll.js"
-import { createCanvasEventHandlers, cleanCanvasEventHandlers } from "./canvasEventHandlerControll.js"
+import { createCanvasEventHandlers } from "./canvasEventHandlerControll.js"
 import {
     ALIGNMENT_LEFT, ALIGNMENT_CENTER,
     ALIGNMENT_RIGHT, ALIGNMENT_TOP,
     ALIGNMENT_MIDDLE, ALIGNMENT_BOTTOM
 } from "../../../constant.jsx";
 
+export const registerFabricMetadata = () => {
+    const prototype = fabric.Object.prototype;
+    const marker = Symbol.for("product-designer.fabric-metadata");
+    if (prototype[marker]) return;
+
+    const toObject = prototype.toObject;
+    prototype.toObject = function (propertiesToInclude = []) {
+        return toObject.call(this, [
+            ...(propertiesToInclude ?? []),
+            "id",
+            "fontWeightList",
+            "fontStyleList",
+        ]);
+    };
+    Object.defineProperty(prototype, marker, { value: true });
+};
+
 export const initializeCanvas = async (containerRef, fabricRef, canvasRef, calculatedBoundaryRef, config, dispatch) => {
     const container = containerRef.current;
 
     if (!container || !canvasRef.current) return;
-    let eventHandlersInitialized = false;
+    registerFabricMetadata();
     const workspaceWidth = container.clientWidth;
     const workspaceHeight = container.clientHeight;
     const productTop = (workspaceHeight - config.height) / 2;
@@ -67,8 +84,7 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, calcu
     // 3. Object Added Event
     // ==================================
 
-    createCanvasEventHandlers(canvas, maskImage, config, dispatch);
-    eventHandlersInitialized = true;
+    const cleanCanvasEventHandlers = createCanvasEventHandlers(canvas, maskImage, config, dispatch);
 
     customTransformControl();
     setupControlsVisibility();
@@ -81,9 +97,7 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, calcu
     canvas.requestRenderAll();
 
     return () => {
-        if (eventHandlersInitialized) {
-            cleanCanvasEventHandlers(canvas);
-        }
+        cleanCanvasEventHandlers();
     };
 };
 
@@ -288,73 +302,46 @@ export const alignmentSelectedObject = (
 };
 
 export const transformSelectedObject = (canvas, propertiesValue) => {
-    if (!canvas || !propertiesValue) return;
-
+    if (!canvas || !propertiesValue?.changes?.length) return;
     const activeObject = canvas.getActiveObject();
     if (!activeObject) return;
-
-    const {
-        id,
-        type,
-        rotate,
-        skewX,
-        skewY,
-        flipX,
-        flipY,
-        width,
-        height,
-        opacity,
-        left,
-        top,
-        originX,
-        originY,
-        fontSize,
-        fontFamily,
-        textAlign,
-        fontWeight,
-        fontStyle,
-        textColor,
-        stroke,
-        strokeWidth,
-    } = propertiesValue;
-
-    const properties = {
-        id,
-        type,
-        left,
-        top,
-        originX,
-        originY,
-        skewX,
-        skewY,
-        flipX,
-        flipY,
-        angle: rotate,
-        opacity: opacity / 100,
-        stroke,
-        strokeWidth,
-    };
-
-    // Resize
-    if (width != null && activeObject.width) {
-        properties.scaleX = width / activeObject.width;
-    }
-
-    if (height != null && activeObject.height) {
-        properties.scaleY = height / activeObject.height;
-    }
-
-    // Text properties
-    if (activeObject.isType("textbox", "i-text", "text")) {
-        Object.assign(properties, {
-            fontSize,
-            fontFamily,
-            textAlign,
-            fontWeight,
-            fontStyle,
-            fill: textColor,
-        });
-    }
+    const isTextObject = ["textbox", "i-text", "text"].includes(activeObject.type);
+    const properties = {};
+    propertiesValue.changes.forEach(({ domain, key }) => {
+        const value = propertiesValue[domain]?.[key];
+        if (value == null || (typeof value === "number" && !Number.isFinite(value))) {
+            console.warn(`Invalid ${domain}.${key} value:`, value);
+            return;
+        }
+        if ((domain === "typography" || domain === "metadata") && !isTextObject) return;
+        if (domain === "appearance" && key === "textColor" && !isTextObject) return;
+        if (domain === "transform" && key === "width") {
+            const currentWidth = activeObject.getScaledWidth();
+            if (currentWidth > 0) {
+                properties.scaleX = activeObject.scaleX * value / currentWidth;
+            } else {
+                console.warn("Cannot resize an object with zero width.");
+            }
+        } else if (domain === "transform" && key === "height") {
+            const currentHeight = activeObject.getScaledHeight();
+            if (currentHeight > 0) {
+                properties.scaleY = activeObject.scaleY * value / currentHeight;
+            } else {
+                console.warn("Cannot resize an object with zero height.");
+            }
+        } else if (domain === "appearance" && key === "opacity") {
+            properties.opacity = value / 100;
+        } else if (domain === "appearance" && key === "textColor") {
+            properties.fill = value;
+        } else {
+            properties[key] = value;
+        }
+        if (domain === "typography" && key === "fontFamily") {
+            properties.fontStyleList = propertiesValue.metadata.fontStyleList;
+            properties.fontWeightList = propertiesValue.metadata.fontWeightList;
+        }
+    });
+    if (!Object.keys(properties).length) return;
     activeObject.set(properties);
     activeObject.setCoords();
     canvas.requestRenderAll();

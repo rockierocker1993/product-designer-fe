@@ -32,8 +32,8 @@ export class FontModel {
       id: item.id || null,
       name: item.name || '',
       url: item.url || '',
-      weight: item.fontWeight || [],
-      style: item.fontStyle || []
+      fontWeight: item.fontWeight || [],
+      fontStyle: item.fontStyle || []
     });
   }
 }

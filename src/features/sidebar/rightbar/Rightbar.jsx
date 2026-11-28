@@ -4,7 +4,7 @@ import { PropertiesAnimationSkeleton } from "../../../components/SkeletonAnimati
 import { MoveLeft } from "lucide-react";
 import Properties from "./Properties";
 import FontPicker from "./FontPicker";
-import { setFontFamily } from "../../../store/PropertiesValue";
+import { setFontFamily, setFontStyleList, setFontWeightList } from "../../../store/PropertiesValue";
 import { useDispatch } from "react-redux";
 
 const Rightbar = () => {
@@ -27,7 +27,10 @@ const Rightbar = () => {
     }
 
     const handleFontSelect = (font) => {
-        dispatch(setFontFamily({ data: font.name, renderObject: true }))
+        console.log(font);
+        dispatch(setFontStyleList({ data: font.fontStyle, renderObject: false }));
+        dispatch(setFontWeightList({ data: font.fontWeight, renderObject: false }));
+        dispatch(setFontFamily({ data: font.name, renderObject: true }));
     };
     const showProperties = () => {
         setTitle(<h3>Text Properties</h3>);
