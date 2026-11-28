@@ -1,18 +1,14 @@
-import { useEffect, useState, useRef, useCallback } from "react";
-import TextProperties from "./TextProperties";
+import { useEffect, useState } from "react";
 import "../../../assets/css/rightbar.css"
 import { PropertiesAnimationSkeleton } from "../../../components/SkeletonAnimation";
 import { MoveLeft } from "lucide-react";
 import Properties from "./Properties";
 import FontPicker from "./FontPicker";
-import { fetchFonts } from "./controll/righbarControll";
+import { setFontFamily } from "../../../store/PropertiesValue";
+import { useDispatch } from "react-redux";
 
 const Rightbar = () => {
-    const FONT_PAGE_SIZE = 30;
-    const [pageFont, setPageFont] = useState(1);
-    const [searchTermFont, setSearchTermFont] = useState("");
-    const [selectedCategoryFont, setSelectedCategoryFont] = useState("");
-
+    const dispatch = useDispatch();
     const [loading, setLoading] = useState(true);
     const [title, setTitle] = useState("Text Properties");
     const [subtitle, setSubtitle] = useState("Control your selected text style");
@@ -25,16 +21,14 @@ const Rightbar = () => {
                 <MoveLeft size={24} />
             </button>
         );
-        setLoading(false);    
+        setLoading(false);
         setSubtitle(<h4 className="section-title">Font</h4>);
-        setRightbarContent(<FontPicker/>);
+        setRightbarContent(<FontPicker onSelect={handleFontSelect} />);
     }
 
-    useEffect(() => {
-        showFontPicker();
-    }, [pageFont, searchTermFont, selectedCategoryFont]);
-
-
+    const handleFontSelect = (font) => {
+        dispatch(setFontFamily({ data: font.name, renderObject: true }))
+    };
     const showProperties = () => {
         setTitle(<h3>Text Properties</h3>);
         setSubtitle(<p className="section-title">Control your selected text style</p>);

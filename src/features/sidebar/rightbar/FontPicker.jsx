@@ -10,7 +10,7 @@ import { useFontPickerController } from "./controll/fontPickerControll";
 const SKELETON_ANIMATION_SIZE = 9;
 
 const FontPicker = ({ onSelect }) => {
-
+    
     const {
         selectedCategory,
         categoryItems,
@@ -55,7 +55,7 @@ const FontPicker = ({ onSelect }) => {
                                 key={font?.name}
                                 font={font}
                                 selected={font?.selected}
-                                onClick={() => onSelect?.(font)}
+                                onSelect={() => onSelect?.(font)}
                             />
                         ))}
 

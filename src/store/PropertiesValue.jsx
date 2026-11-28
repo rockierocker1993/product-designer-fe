@@ -23,6 +23,10 @@ const propertiesValue = createSlice({
     fontFamily: null,
     fontSize: null,
     fontWeight: "normal",
+    fontWeightList: [],
+    fontStyleList: [],
+    underline : false,
+    linethrough: false,
     fontStyle: "normal",
     textAlign: "center",
     renderObject: false
@@ -116,8 +120,16 @@ const propertiesValue = createSlice({
       state.textAlign = action.payload.data;
       state.renderObject = action.payload.renderObject;
     },
+  },
+  setUnderline: (state, action) => {
+    state.underline = action.payload.data;
+    state.renderObject = action.payload.renderObject;
+  },
+  setLinethrough: (state, action) => {
+    state.linethrough = action.payload.data;
+    state.renderObject = action.payload.renderObject;
   }
 })
 
-export const { setId, setType, setRotate, setSkewX, setSkewY, setFlipX, setFlipY, setWidth, setHeight, setOpacity, setTextColor, setStroke, setStrokeWidth, setLeft, setTop, setOriginX, setOriginY, setFontFamily, setFontSize, setFontWeight, setFontStyle, setTextAlign } = propertiesValue.actions;
+export const { setId, setType, setRotate, setSkewX, setSkewY, setFlipX, setFlipY, setWidth, setHeight, setOpacity, setTextColor, setStroke, setStrokeWidth, setLeft, setTop, setOriginX, setOriginY, setFontFamily, setFontSize, setFontWeight, setFontStyle, setTextAlign, setUnderline, setLinethrough } = propertiesValue.actions;
 export default propertiesValue.reducer;

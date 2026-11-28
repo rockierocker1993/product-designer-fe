@@ -22,7 +22,7 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, calcu
         height: workspaceHeight,
         backgroundColor: null,
     });
-    
+
     fabricRef.current = canvas;
 
     // ==================================
@@ -288,23 +288,74 @@ export const alignmentSelectedObject = (
 };
 
 export const transformSelectedObject = (canvas, propertiesValue) => {
-  if (!canvas) return;
-  
-  const activeObject = canvas.getActiveObject();
-  if (!activeObject) return;
+    if (!canvas || !propertiesValue) return;
 
-  const { rotate, skewX, skewY, flipX, flipY, width, height, opacity } = propertiesValue;
-   activeObject.set({
-    skewX,
-    skewY,
-    flipX,
-    flipY,
-    scaleX: width / activeObject.width,
-    scaleY: height / activeObject.height,
-    angle: rotate,
-    opacity: opacity / 100.0
-  });
+    const activeObject = canvas.getActiveObject();
+    if (!activeObject) return;
 
-  activeObject.setCoords();
-  canvas.requestRenderAll();
+    const {
+        id,
+        type,
+        rotate,
+        skewX,
+        skewY,
+        flipX,
+        flipY,
+        width,
+        height,
+        opacity,
+        left,
+        top,
+        originX,
+        originY,
+        fontSize,
+        fontFamily,
+        textAlign,
+        fontWeight,
+        fontStyle,
+        textColor,
+        stroke,
+        strokeWidth,
+    } = propertiesValue;
+
+    const properties = {
+        id,
+        type,
+        left,
+        top,
+        originX,
+        originY,
+        skewX,
+        skewY,
+        flipX,
+        flipY,
+        angle: rotate,
+        opacity: opacity / 100,
+        stroke,
+        strokeWidth,
+    };
+
+    // Resize
+    if (width != null && activeObject.width) {
+        properties.scaleX = width / activeObject.width;
+    }
+
+    if (height != null && activeObject.height) {
+        properties.scaleY = height / activeObject.height;
+    }
+
+    // Text properties
+    if (activeObject.isType("textbox", "i-text", "text")) {
+        Object.assign(properties, {
+            fontSize,
+            fontFamily,
+            textAlign,
+            fontWeight,
+            fontStyle,
+            fill: textColor,
+        });
+    }
+    activeObject.set(properties);
+    activeObject.setCoords();
+    canvas.requestRenderAll();
 };

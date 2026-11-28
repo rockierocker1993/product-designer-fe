@@ -5,7 +5,7 @@ import {
   searchImages,
 } from "../../../api/designDataToolsApi";
 
-import { LeftbarPanelShell } from "../";
+import { PanelShell } from "../";
 import { CardPreviewAnimationSkeleton, UploadImageSkeleton } from "../../../components/SkeletonAnimation";
 import { addImage } from "../../../store/CanvasAddItem";
 

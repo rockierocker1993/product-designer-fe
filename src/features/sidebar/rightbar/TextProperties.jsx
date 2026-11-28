@@ -44,7 +44,7 @@ const TextProperties = ({ showFontPicker }) => {
 			<CollapsibleSection title="Border">
 				<ColorPicker
 					colorHex={propertiesValue.stroke}
-					onChange={(colorHex) => {console.log("onchange"); dispatch(setStroke({ data: colorHex, renderObject: true }))}}
+					onChange={(colorHex) => { console.log("onchange"); dispatch(setStroke({ data: colorHex, renderObject: true })) }}
 				/>
 				<InputRange
 					min={0}
@@ -59,20 +59,33 @@ const TextProperties = ({ showFontPicker }) => {
 			<CollapsibleSection title="Text Style">
 				<label className="field-label">
 					<span>Font Family</span>
-					<button className="outline-btn" type="button" onClick={showFontPicker}>Browse Fonts</button>
+					<button className="outline-btn" style={{ fontFamily: propertiesValue.fontFamily, fontSize: 20, fontWeight: "700" }} type="button" onClick={showFontPicker}>{propertiesValue.fontFamily ?? "Font Family"}</button>
+				</label>
+				<label className="field-label">
+					<span>Size</span>
+					<select
+						className="input"
+						value="test"
+						onChange={(e) => setSize(e.target.value)}
+					>
+						<option value="12">12</option>
+						<option value="16">16</option>
+						<option value="24">24</option>
+						<option value="32">32</option>
+					</select>
 				</label>
 				<div className="grid-3">
 					<label className="field-label">
-						<span>Font size</span>
+						<span>Size</span>
 						<input className="input" value={propertiesValue.fontSize} onChange={(e) => dispatch(setFontSize({ data: Number(e.target.value), renderObject: true }))} aria-label="Font size" />
 					</label>
 					<label className="field-label">
-						<span>Letter spacing</span>
-						<input className="input" defaultValue="-50" aria-label="Line height" />
+						<span>Spacing</span>
+						<input className="input" defaultValue="-50" aria-label="Line spacing" />
 					</label>
 					<label className="field-label">
-						<span>Line height</span>
-						<input className="input" defaultValue="292" aria-label="Letter spacing" />
+						<span>Height</span>
+						<input className="input" defaultValue="292" aria-label="Letter height" />
 					</label>
 				</div>
 				<div className="btn-row" role="group" aria-label="Text style actions">

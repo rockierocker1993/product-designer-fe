@@ -6,8 +6,7 @@ import {
   searchProduct,
 } from "../../../api/designDataToolsApi";
 
-import { LeftbarPanelShell } from "../";
-import { useLoadableData } from "../../../hooks";
+import { PanelShell } from "../";
 import { CardPreviewAnimationSkeleton } from "../../../components/SkeletonAnimation";
 
 const PAGE_SIZE = 30;

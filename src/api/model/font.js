@@ -3,14 +3,14 @@ export class FontModel {
     id = null,
     name = '',
     url = '',
-    weight = "400",
-    style = "normal"
+    fontWeight = [],
+    fontStyle = []
   } = {}) {
     this.id = id;
     this.name = name;
     this.url = url;
-    this.weight = weight;
-    this.style = style;
+    this.fontWeight = fontWeight;
+    this.fontStyle = fontStyle;
   }
 
   toJSON() {
@@ -18,8 +18,8 @@ export class FontModel {
       id: this.id,
       name: this.name,
       url: this.url,
-      weight: this.weight,
-      style: this.style
+      fontWeight: this.fontWeight,
+      fontStyle: this.fontStyle
     };
   }
 
@@ -32,8 +32,8 @@ export class FontModel {
       id: item.id || null,
       name: item.name || '',
       url: item.url || '',
-      weight: item.weight || '400',
-      style: item.style || 'normal'
+      weight: item.fontWeight || [],
+      style: item.fontStyle || []
     });
   }
 }
