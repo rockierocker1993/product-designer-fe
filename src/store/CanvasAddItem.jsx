@@ -24,6 +24,9 @@ const addCanvasItem = createSlice({
         addClipart: (state, action) => {
             state.canvasItem = action.payload;
         },
+        addProduct: (state, action) => {
+            state.canvasItem = action.payload;
+        },
         breakStateAddShape: (state) => {
             state.canvasItem = {
                 type: null,
@@ -39,6 +42,7 @@ export const {
     addText,
     addTemplate,
     addClipart,
+    addProduct,
     breakStateAddShape
 } = addCanvasItem.actions;
 

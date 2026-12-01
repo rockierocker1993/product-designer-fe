@@ -254,11 +254,16 @@
 // };
 
 // export default CanvasEditor;
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import Canvas from "./Canvas";
 import MockupSwitcher from "./MockupSwitcher";
+import ThreeDPreview from "../3dpreview/ThreeDPreview";
 const CanvasEditor = () => {
     const product = {
+        threeDConfig: {
+            modelUrl : "http://localhost:8877/api/storage/preview/3d/tshirt.glb",
+            cameraPosition: [0, 0.15, 4.6],
+        },
         configs: [
             {   
                 position: "FRONT",
@@ -315,6 +320,12 @@ const CanvasEditor = () => {
     }
     const [productMockupView, setProductMockupView] = useState(product.configs[0].position);
     const canvasWorkspaceRef = useRef(null);
+    const activeFabricCanvasRef = useRef(null);
+    const [activeFabricCanvas, setActiveFabricCanvas] = useState(null);
+    const handleCanvasReady = useCallback((canvas) => {
+        activeFabricCanvasRef.current = canvas;
+        setActiveFabricCanvas(canvas);
+    }, []);
     return (
         <div className="editor-container">
             <div className="canvas-workspace" ref={canvasWorkspaceRef}>
@@ -324,8 +335,10 @@ const CanvasEditor = () => {
                         isActive={config.position === productMockupView}
                         config={config}
                         canvasWorkspaceRef={canvasWorkspaceRef}
+                        onCanvasReady={handleCanvasReady}
                     />
                 ))}
+                <ThreeDPreview config={product.threeDConfig} /> 
             </div>
             <MockupSwitcher
                 mockupViews={product.configs}

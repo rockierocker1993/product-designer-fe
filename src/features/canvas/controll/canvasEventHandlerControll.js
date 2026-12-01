@@ -92,6 +92,8 @@ export const onObjectSelected = (object, dispatch) => {
             textAlign: object.textAlign ?? defaults.typography.textAlign,
             underline: object.underline ?? defaults.typography.underline,
             linethrough: object.linethrough ?? defaults.typography.linethrough,
+            charSpacing: object.charSpacing ?? defaults.typography.charSpacing,
+            lineHeight: object.lineHeight ?? defaults.typography.lineHeight,
         } : { ...defaults.typography },
         appearance: {
             opacity: (object.opacity ?? 1) * 100,

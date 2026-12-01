@@ -22,6 +22,8 @@ export const initialProperties = {
     textAlign: "center",
     underline: false,
     linethrough: false,
+    charSpacing: 0,
+    lineHeight: 1.16
   },
   appearance: {
     opacity: 100,
@@ -90,6 +92,8 @@ const propertiesValue = createSlice({
     setLinethrough: updateProperty("typography", "linethrough"),
     setFontStyleList: updateProperty("metadata", "fontStyleList"),
     setFontWeightList: updateProperty("metadata", "fontWeightList"),
+    setCharSpacing: updateProperty("typography", "charSpacing"),
+    setLineHeight: updateProperty("typography", "lineHeight"),
   },
 });
 
@@ -98,6 +102,6 @@ export const {
   setWidth, setHeight, setLeft, setTop, setOriginX, setOriginY,
   setOpacity, setTextColor, setStroke, setStrokeWidth, setFontFamily,
   setFontSize, setFontWeight, setFontStyle, setTextAlign, setUnderline,
-  setLinethrough, setFontStyleList, setFontWeightList,
+    setLinethrough, setFontStyleList, setFontWeightList, setCharSpacing, setLineHeight,
 } = propertiesValue.actions;
 export default propertiesValue.reducer;

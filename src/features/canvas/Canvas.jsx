@@ -8,7 +8,7 @@ import { alignment } from "../../store/ObjectAlignment";
 import { acknowledgeChanges, clearSelectedProperties } from "../../store/PropertiesValue";
 import { onObjectSelected } from "./controll/canvasEventHandlerControll";
 
-export default function Canvas({ isActive = true, config, canvasWorkspaceRef }) {
+export default function Canvas({ isActive = true, config, canvasWorkspaceRef, onCanvasReady }) {
   const dispatch = useDispatch();
   const canvasRef = useRef(null);
   const fabricRef = useRef(null);
@@ -79,6 +79,11 @@ export default function Canvas({ isActive = true, config, canvasWorkspaceRef }) 
     }
   }, [propertiesValue, isActive, dispatch]);
 
+  useEffect(() => {
+    if (!onCanvasReady || !isActive) return;
+    onCanvasReady(fabricRef.current);
+  }, [isActive, onCanvasReady]);
+
 
   useEffect(() => {
     // belum fix
@@ -111,9 +116,15 @@ export default function Canvas({ isActive = true, config, canvasWorkspaceRef }) 
         cleanup?.();
       } else {
         cleanCanvasEventHandlers = cleanup;
+        if (onCanvasReady && isActive) onCanvasReady(fabricRef.current);
       }
     };
     setup();
+    const notifyCanvasReady = () => {
+      if (onCanvasReady && isActive) onCanvasReady(fabricRef.current);
+    };
+    notifyCanvasReady();
+    if (fabricRef.current) notifyCanvasReady();
     originalWorkspaceHeight = canvasWorkspaceRef.current.clientHeight;
     originalWorkspaceWidth = canvasWorkspaceRef.current.clientWidth;
     resizeCanvas(fabricRef, canvasWorkspaceRef, originalWorkspaceHeight, originalWorkspaceWidth);
@@ -126,6 +137,7 @@ export default function Canvas({ isActive = true, config, canvasWorkspaceRef }) 
         fabricRef.current = null;
         canvas.dispose();
       }
+      if (onCanvasReady && isActive) onCanvasReady(null);
     };
   }, []);
 

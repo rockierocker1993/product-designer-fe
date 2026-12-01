@@ -1,213 +1,54 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Plus } from "lucide-react";
 import {
-  searchImages,
-} from "../../../api/designDataToolsApi";
+  useImageControll,
+} from "./controll/imagesControll";
 
 import { PanelShell } from "../";
 import { CardPreviewAnimationSkeleton, UploadImageSkeleton } from "../../../components/SkeletonAnimation";
-import { addImage } from "../../../store/CanvasAddItem";
 
-const PAGE_SIZE = 30;
 const SKELETON_ANIMATION_SIZE = 9;
 
 const Images = () => {
-  const dispatch = useDispatch();
+  const {
+    // Search
+    searchTerm,
+    setSearchTerm,
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
-  // Upload progress handler
-  const [uploadImagesPreview, setUploadImagesPreview] = useState([]);
+    // Category
+    selectedCategory,
+    categoryItems,
+    setCategoryItems,
 
+    // Upload
+    uploadImagesPreview,
 
-  const [imageItems, setImageItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState(null);
-  const [loadMoreError, setLoadMoreError] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
+    // Images
+    imageItems,
 
-  // Refs
-  const scrollContainerRef = useRef(null);
-  const observerRef = useRef(null);
-  const loadMoreRef = useRef(null);
+    // Loading
+    loading,
+    hasMore,
 
-  const pageRef = useRef(1);
-  const hasMoreRef = useRef(true);
-  const loadingMoreRef = useRef(false);
-  const requestIdRef = useRef(0);
+    // Error
+    error,
+    loadMoreError,
 
-  // Fetch first page when search/category changes
-  useEffect(() => {
-    let cancelled = false;
+    // Actions
+    loadMore,
 
-    const requestId = ++requestIdRef.current;
+    // Refs
+    scrollContainerRef,
+    loadMoreRef,
 
-    pageRef.current = 1;
-    hasMoreRef.current = true;
-    loadingMoreRef.current = false;
-
-    setImageItems([]);
-    setHasMore(true);
-    setLoading(true);
-    setLoadingMore(false);
-    setError(null);
-    setLoadMoreError(false);
-
-    const fetchFirstPage = async () => {
-      try {
-        const items = await searchImages(
-          1,
-          PAGE_SIZE,
-          searchTerm,
-          selectedCategory
-        );
-
-        if (cancelled) return;
-
-        setImageItems(items);
-        const moreAvailable = items.length >= PAGE_SIZE;
-
-        pageRef.current = 1;
-        hasMoreRef.current = moreAvailable;
-        setHasMore(moreAvailable);
-      } catch (err) {
-        if (cancelled) return;
-        setError(err);
-        setImageItems([]);
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchFirstPage();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [searchTerm, selectedCategory]);
-
-  // Fetch next page
-  const loadMore = useCallback(async () => {
-    if (
-      loadingMoreRef.current ||
-      !hasMoreRef.current ||
-      loading
-    ) {
-      return;
-    }
-
-    loadingMoreRef.current = true;
-    setLoadingMore(true);
-    setLoadMoreError(false);
-
-    const nextPage = pageRef.current + 1;
-    const requestId = requestIdRef.current;
-
-    try {
-      const items = await searchImages(
-        nextPage,
-        PAGE_SIZE,
-        searchTerm,
-        selectedCategory
-      );
-
-      // Ignore stale requests
-      if (requestId !== requestIdRef.current) return;
-
-      // Append new data
-      setImageItems((previousItems) => [
-        ...previousItems,
-        ...items,
-      ]);
-
-      pageRef.current = nextPage;
-
-      const moreAvailable = items.length >= PAGE_SIZE;
-
-      hasMoreRef.current = moreAvailable;
-      setHasMore(moreAvailable);
-
-    } catch (err) {
-      if (requestId === requestIdRef.current) {
-        setLoadMoreError(true);
-      }
-    } finally {
-      if (requestId === requestIdRef.current) {
-        loadingMoreRef.current = false;
-        setLoadingMore(false);
-      }
-    }
-  }, [loading, searchTerm, selectedCategory]);
-
-  // IntersectionObserver
-  useEffect(() => {
-    const target = loadMoreRef.current;
-    const root = scrollContainerRef.current;
-
-    if (!target || !root || loading || !hasMore) {
-      return;
-    }
-
-    observerRef.current?.disconnect();
-
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          loadMore();
-        }
-      },
-      {
-        root,
-        rootMargin: "150px",
-        threshold: 0,
-      }
-    );
-
-    observerRef.current.observe(target);
-
-    return () => {
-      observerRef.current?.disconnect();
-    };
-  }, [loadMore, loading, hasMore, imageItems.length]);
-
-  // Handle image selection
-  const handleImageClick = (image) => {
-    dispatch(addImage({ type: "image", data: image.toJSON() }));
-  };
-
-
-  // HandleUploadImage
-  const onProgressUpload = async (progress) => {
-  }
-  const onUpload = async (upload) => {
-    selectedCategory !== "Uploads" && setSelectedCategory("Uploads");
-    setUploadImagesPreview(prev => [
-      ...prev,
-      upload
-    ]);
-  }
-  const onSuccessUpload = async (id, imageItem) => {
-    setUploadImagesPreview(prev =>
-      prev.filter(item => String(item.id) !== String(id))
-    );
-    setImageItems(prev => {
-      if (prev.some(item => item.id === imageItem.id)) {
-        return prev;
-      }
-      prev.unshift(imageItem);
-      return prev;
-    });
-  }
-  const onFailedUpload = async () => {
-  }
-
-  const handleCategoryChange = async (category) => {
-    setSelectedCategory(category);
-  }
+    // Handlers
+    handleImageClick,
+    onProgressUpload,
+    onUpload,
+    onSuccessUpload,
+    onFailedUpload,
+    handleCategoryChange
+  } = useImageControll();
 
   return (
     <PanelShell
@@ -219,6 +60,8 @@ const Images = () => {
       categoryFilter={{
         categoryName: "IMAGE",
         selectedCategory: selectedCategory,
+        categoryItems: categoryItems,
+        setCategoryItems: setCategoryItems,
         handleCategoryChange: handleCategoryChange
       }}
       uploadImage={{

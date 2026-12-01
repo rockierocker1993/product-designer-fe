@@ -195,6 +195,7 @@ export const buildProductMockup = (
                 );
 
                 productGroup.isProductBackground = true;
+                productGroup.excludeFromExport = true;
 
                 canvas.add(productGroup);
                 canvas.sendToBack(productGroup);

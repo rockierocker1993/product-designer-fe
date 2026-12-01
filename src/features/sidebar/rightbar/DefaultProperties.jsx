@@ -55,11 +55,11 @@ const DefaultProperties = () => {
             <div className="grid-2">
                 <label className="field-label">
                     <span>Width</span>
-                    <input className="input remove-spinner-number" type="number" min="0" step="1" value={transform.width} aria-label="Width" onChange={(e) => dispatch(setWidth({ data: parseInt(e.target.value), renderObject: true }))} />
+                    <input className="input" type="number" min="0" step="1" value={transform.width} aria-label="Width" onChange={(e) => dispatch(setWidth({ data: parseInt(e.target.value), renderObject: true }))} />
                 </label>
                 <label className="field-label">
                     <span>Height</span>
-                    <input className="input remove-spinner-number" type="number" min="0" step="1" value={transform.height} aria-label="Height" onChange={(e) => dispatch(setHeight({ data: parseInt(e.target.value), renderObject: true }))} />
+                    <input className="input" type="number" min="0" step="1" value={transform.height} aria-label="Height" onChange={(e) => dispatch(setHeight({ data: parseInt(e.target.value), renderObject: true }))} />
                 </label>
             </div>
             <div className="btn-row" role="group" aria-label="Transform actions">

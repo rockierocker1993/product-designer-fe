@@ -1,4 +1,3 @@
-import { use, useEffect, useState } from "react";
 import {
 	Bold,
 	Italic,
@@ -11,7 +10,7 @@ import {
 import CollapsibleSection from "../../../components/CollapsibleSection";
 import InputRange from "../../../components/InputRange";
 import ColorPicker from "../../../components/ColortPicker";
-import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight } from "../../../store/PropertiesValue";
+import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough } from "../../../store/PropertiesValue";
 import { useDispatch, useSelector } from "react-redux";
 
 const effectActions = [
@@ -67,37 +66,80 @@ const TextProperties = ({ showFontPicker }) => {
 						className="input"
 						value={typography.fontWeight}
 						onChange={(e) => dispatch(setFontWeight({ data: e.target.value, renderObject: true }))}
-					>	
-					{metadata.fontWeightList?.map((weight) => (
-						<option key={weight.key} value={weight.value}>{weight.label}</option>
-					))}		
+					>
+						{metadata.fontWeightList?.map((weight) => (
+							<option key={weight.key} value={weight.value}>{weight.label}</option>
+						))}
 					</select>
 				</label>
 				<div className="grid-3">
 					<label className="field-label">
 						<span>Size</span>
-						<input className="input" value={typography.fontSize ?? ""} onChange={(e) => dispatch(setFontSize({ data: Number(e.target.value), renderObject: true }))} aria-label="Font size" />
+						<input
+							className="input"
+							type="number"
+							min="0"
+							max="100"
+							step="1"
+							value={typography.fontSize ?? ""}
+							onChange={(e) => dispatch(setFontSize({ data: Number(e.target.value), renderObject: true }))}
+							aria-label="Font size" />
 					</label>
 					<label className="field-label">
 						<span>Spacing</span>
-						<input className="input" defaultValue="-50" aria-label="Line spacing" />
+						<input
+							className="input"
+							value={typography.charSpacing ?? 0}
+							type="number"
+							min="0"
+							max="100"
+							step="1"
+							aria-label="Line spacing"
+							onChange={(e) => dispatch(setCharSpacing({ data: Number(e.target.value), renderObject: true }))}
+						/>
 					</label>
 					<label className="field-label">
 						<span>Height</span>
-						<input className="input" defaultValue="292" aria-label="Letter height" />
+						<input
+							className="input"
+							value={typography.lineHeight ?? 1.16}
+							type="number"
+							min="0.1"
+							max="10.0"
+							step="0.1"
+							aria-label="Line height"
+							onChange={(e) =>
+								dispatch(
+									setLineHeight({
+										data: Number(e.target.value),
+										renderObject: true,
+									})
+								)
+							}
+						/>
 					</label>
 				</div>
 				<div className="btn-row" role="group" aria-label="Text style actions">
-					<button className="icon-btn is-active" type="button" aria-label="Bold">
+					{/* <button className="icon-btn is-active" type="button" aria-label="Bold">
 						<Bold size={14} />
 					</button>
-					<button className="icon-btn" type="button" aria-label="Italic">
+					<button className={`icon-btn ${typography.underline ? "is-active" : ""}`.trim()} type="button" aria-label="Italic">
 						<Italic size={14} />
-					</button>
-					<button className="icon-btn" type="button" aria-label="Underline">
+					</button> */}
+					<button
+						className={`icon-btn ${typography.underline ? "is-active" : ""}`.trim()}
+						type="button"
+						aria-label="Underline"
+						onClick={() => dispatch(setUnderline({ data: !typography.underline, renderObject: true }))}
+					>
 						<Underline size={14} />
 					</button>
-					<button className="icon-btn" type="button" aria-label="Strike through">
+					<button
+						className={`icon-btn ${typography.linethrough ? "is-active" : ""}`.trim()}
+						type="button"
+						aria-label="Strike through"
+						onClick={() => dispatch(setLinethrough({ data: !typography.linethrough, renderObject: true }))}
+					>
 						<Strikethrough size={14} />
 					</button>
 				</div>
