@@ -1,6 +1,3 @@
-import React from "react";
-
-
 const MockupSwitcher = ({
     mockupViews,
     activeView,
@@ -26,6 +23,7 @@ const MockupSwitcher = ({
     return (
         <div className="mockup-switcher">
             <button
+                type="button"
                 className="mockup-switcher-arrow"
                 onClick={handlePrevious}
                 disabled={currentIndex <= 0}
@@ -37,8 +35,9 @@ const MockupSwitcher = ({
             <div className="mockup-switcher-list">
                 {mockupViews.map((view) => (
                     <button
+                        type="button"
                         key={view.position}
-                        className={`mockup-switcher-item ${activeView === view.id ? "active" : ""
+                        className={`mockup-switcher-item ${activeView === view.position ? "active" : ""
                             }`}
                         onClick={() => onChange(view.position)}
                     >
@@ -54,6 +53,7 @@ const MockupSwitcher = ({
             </div>
 
             <button
+                type="button"
                 className="mockup-switcher-arrow"
                 onClick={handleNext}
                 disabled={currentIndex >= mockupViews.length - 1}

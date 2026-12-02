@@ -1,7 +1,7 @@
 import { searchFonts } from "../../../../api/propertiesApi"
 import { fontManager } from "../../../../utils/FontManager";
 
-export const fetchFonts = async (page = 1, size = 10, query = "", category = "") => {
+export const fetchFonts = async (page = 1, size = 10, query = "") => {
     const response = await searchFonts(page, size, query);
     const loadPromises = [];
 

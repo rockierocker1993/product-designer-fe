@@ -79,8 +79,8 @@ export const handleApiError = async (response) => {
     if (errorData.message) {
       errorMessage = errorData.message;
     }
-  } catch (e) {
-    // If response body is not JSON, use default message
+  } catch {
+    // Keep the generic HTTP message when the response body is not JSON.
   }
 
   // Show popup alert

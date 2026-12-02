@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
     getCategory,
@@ -8,19 +8,38 @@ export const CategoryFilter = ({
     selectedCategory,
     categoryName,
     handleCategoryChange,
-    categoryItems = [],
-    setCategoryItems
 }) => {
+    const [categoryItems, setCategoryItems] = useState([]);
+    const [categoryError, setCategoryError] = useState(false);
     const [showCategoryScrollButtons, setShowCategoryScrollButtons] = useState(false);
     const tabListRef = useRef(null);
-    // Fetch categories
+
     useEffect(() => {
+        let cancelled = false;
+
         const fetchCategories = async () => {
-            const items = await getCategory(categoryName);
-            setCategoryItems(items);
+            try {
+                const items = await getCategory(categoryName);
+                if (!cancelled) {
+                    setCategoryItems(items ?? []);
+                    setCategoryError(false);
+                }
+            } catch (error) {
+                if (!cancelled) {
+                    console.error(`Unable to load ${categoryName} categories:`, error);
+                    setCategoryError(true);
+                }
+            }
         };
+
         fetchCategories();
-    }, []);
+
+        return () => {
+            cancelled = true;
+        };
+    }, [categoryName]);
+
+    const activeCategory = selectedCategory ?? "";
 
     // Scroll category tabs
     const scrollCategoryTabs = (direction) => {
@@ -76,9 +95,9 @@ export const CategoryFilter = ({
             <div ref={tabListRef} className="sidebar-tabs">
                 <button
                     type="button"
-                    className={`sidebar-tab-btn ${selectedCategory.category === "" ? "active" : ""}`}
-                    onClick={() => handleCategoryChange({ category: "" })}
-                    aria-pressed={selectedCategory.category === ""}
+                    className={`sidebar-tab-btn ${activeCategory === "" ? "active" : ""}`}
+                    onClick={() => handleCategoryChange("")}
+                    aria-pressed={activeCategory === ""}
                 >
                     All
                 </button>
@@ -87,10 +106,10 @@ export const CategoryFilter = ({
                     <button
                         key={category.category}
                         type="button"
-                        className={`sidebar-tab-btn ${selectedCategory.category === category.category ? "active" : ""
+                        className={`sidebar-tab-btn ${activeCategory === category.category ? "active" : ""
                             }`}
-                        onClick={() => handleCategoryChange(category)}
-                        aria-pressed={selectedCategory.category === category.category}
+                        onClick={() => handleCategoryChange(category.category)}
+                        aria-pressed={activeCategory === category.category}
                         title={`Filter ${category.category}`}
                     >
                         {category.category}
@@ -107,6 +126,11 @@ export const CategoryFilter = ({
                 >
                     <ChevronRight size={14} />
                 </button>
+            )}
+            {categoryError && (
+                <span className="visually-hidden" role="alert">
+                    Unable to load categories.
+                </span>
             )}
         </div>
     );

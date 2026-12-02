@@ -1,6 +1,6 @@
 
 import { API_CONFIG } from '../config';
-import { apiRequest, toBaseResponse, toResponse } from './apiUtils';
+import { apiRequest, toResponse } from './apiUtils';
 import {
     ClipartDtoModel,
 } from './model/cliparts';

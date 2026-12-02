@@ -13,7 +13,6 @@ const FontPicker = ({ onSelect }) => {
     
     const {
         selectedCategory,
-        categoryItems,
         searchTerm,
         fonts,
         hasMore,
@@ -22,11 +21,11 @@ const FontPicker = ({ onSelect }) => {
         error,
         loadMoreError,
 
-        setCategoryItems,
         setSearchTerm,
 
         handleCategoryChange,
         loadMore,
+        retrySearch,
 
         scrollContainerRef,
         loadMoreRef
@@ -42,8 +41,6 @@ const FontPicker = ({ onSelect }) => {
             categoryFilter={{
                 categoryName: "FONT",
                 selectedCategory,
-                categoryItems,
-                setCategoryItems,
                 handleCategoryChange
             }}
         >
@@ -71,15 +68,16 @@ const FontPicker = ({ onSelect }) => {
                 {loading && !error && (
                     <CardPreviewAnimationSkeleton
                         count={SKELETON_ANIMATION_SIZE}
+                        className="sidebar"
                     />
                 )}
 
-                {error && !fonts.length && (
-                    <div className="load-more-error">
+                {error && (
+                    <div className="load-more-error" role="alert">
                         <span>Failed to load fonts.</span>
                         <button
                             type="button"
-                            onClick={() => setSearchTerm(value => value)}
+                            onClick={retrySearch}
                         >
                             Retry
                         </button>

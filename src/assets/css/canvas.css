@@ -39,7 +39,13 @@
 
 /* Canvas zoom controls and dock */
 .canvas-zoom-control {
-    position: relative;
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    z-index: 10;
+    max-width: calc(100% - 16px);
+    box-sizing: border-box;
+    transform: translateX(-50%);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -67,6 +73,8 @@
 
 .canvas-zoom-range {
     width: 120px;
+    min-width: 0;
+    flex: 1 1 120px;
     accent-color: var(--editor-accent);
 }
 

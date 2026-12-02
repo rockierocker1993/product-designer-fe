@@ -14,7 +14,8 @@ const buildUrl = (path) => `${API_BASE_URL}/design/properties/${path}`;
  * @returns {Promise<import('./model/baseResponse').BaseResponse<FontModel[]>>} Base response containing matching fonts
  */
 export const searchFonts = async (page = 1, size = 10, query = "") => {
-    const cached = getCache(`fonts?page=${page}&size=${size}&filter=${query}`);
+    const cacheKey = `fonts?page=${page}&size=${size}&filter=${query}`;
+    const cached = getCache(cacheKey);
     if (cached) {
         return cached;
     }
@@ -27,6 +28,6 @@ export const searchFonts = async (page = 1, size = 10, query = "") => {
         fallbackData: [],
         mapData: FontModel.from,
     });
-    putCache(`fonts?page=${page}&size=${size}&filter=${query}`, result);
+    putCache(cacheKey, result);
     return result;
 };

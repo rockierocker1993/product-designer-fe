@@ -62,22 +62,21 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, calcu
 
     if (!productMockup) return;
 
-    const { productGroup, maskImage } = productMockup;
+    const { maskImage } = productMockup;
     // ==================================
     // 2. Design Boundary
     // ==================================
 
     if (config.designMode === "BOUNDARY") {
-        config.boundary.top = config.boundary.top + productTop;
-        config.boundary.left = config.boundary.left + productLeft;
-        calculatedBoundaryRef.current = config.boundary;
+        const boundary = {
+            ...config.boundary,
+            top: config.boundary.top + productTop,
+            left: config.boundary.left + productLeft,
+        };
+        calculatedBoundaryRef.current = boundary;
         const designArea = buildDesignAreaBoundary({
-            top: config.boundary.top,
-            left: config.boundary.left,
-            width: config.boundary.width,
-            height: config.boundary.height,
+            ...boundary,
         });
-        console.log("boundary", config.boundary);
         canvas.add(designArea);
     }
     // ==================================
@@ -102,41 +101,33 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, calcu
 };
 
 // Responsive canvas
-export const resizeCanvas = (canvasRef, containerRef, originalWorkspaceHeight, originalWorkspaceWidth) => {
-    /*
+export const resizeCanvas = (canvasRef, containerRef, originalSize) => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
 
-    if (!container || !canvas) return;
+    if (!container || !canvas || !originalSize?.width || !originalSize?.height) return;
 
     const containerWidth = container.clientWidth;
     const containerHeight = container.clientHeight;
+    if (!containerWidth || !containerHeight) return;
 
     canvas.setDimensions({
         width: containerWidth,
         height: containerHeight,
     });
 
-    // Original workspace size
-    // const originalWidth = 1200;
-    // const originalHeight = 800;
-
     const scale = Math.min(
-        containerWidth / originalWorkspaceWidth,
-        containerHeight / originalWorkspaceHeight
+        containerWidth / originalSize.width,
+        containerHeight / originalSize.height,
     );
-
-    const offsetX = (containerWidth - originalWorkspaceWidth * scale) / 2;
-    const offsetY = (containerHeight - originalWorkspaceHeight * scale) / 2;
+    const offsetX = (containerWidth - originalSize.width * scale) / 2;
+    const offsetY = (containerHeight - originalSize.height * scale) / 2;
 
     canvas.setViewportTransform([
-        scale, 0,
-        0, scale,
-        offsetX, offsetY,
+        scale, 0, 0, scale, offsetX, offsetY,
     ]);
-
-    canvas.renderAll();
-    */
+    canvas.calcOffset();
+    canvas.requestRenderAll();
 };
 
 export const buildProductMockup = (
@@ -144,7 +135,7 @@ export const buildProductMockup = (
     fabricRef,
     config
 ) => {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
         fabric.Image.fromURL(
             config.productUrl,
             (img) => {
@@ -179,7 +170,6 @@ export const buildProductMockup = (
                 });
 
                 // Combine background and product image
-                console.log(config.productLeft, config.productTop);
                 const productGroup = new fabric.Group(
                     [background, img],
                     {

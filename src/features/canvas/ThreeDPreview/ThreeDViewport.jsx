@@ -49,6 +49,8 @@ const ThreeDViewport = forwardRef(function ThreeDViewport(
   const hostRef = useRef(null);
   const runtimeRef = useRef(null);
   const textureManagerRef = useRef(new GarmentTextureManager());
+  const garmentColorRef = useRef(garmentColor);
+  garmentColorRef.current = garmentColor;
   const [status, setStatus] = useState({ type: "loading", message: "Loading preview..." });
 
   useImperativeHandle(ref, () => ({
@@ -120,7 +122,7 @@ const ThreeDViewport = forwardRef(function ThreeDViewport(
     scene.add(floor);
 
     const textureManager = textureManagerRef.current;
-    const texture = textureManager.createTexture();
+    textureManager.createTexture();
 
     const runtime = {
       scene,
@@ -150,7 +152,7 @@ const ThreeDViewport = forwardRef(function ThreeDViewport(
         const materials = Array.isArray(child.material) ? child.material : [child.material];
         child.material = materials.map((original) => {
           const material = new THREE.MeshBasicMaterial({
-            color: productConfig.garmentColor,
+            color: garmentColorRef.current,
             side: THREE.DoubleSide,
           });
           material.name = original.name;
@@ -163,7 +165,7 @@ const ThreeDViewport = forwardRef(function ThreeDViewport(
 
     const loadModel = () => {
       if (!productConfig.modelUrl) {
-        model = createFallbackGarment(productConfig.garmentColor);
+        model = createFallbackGarment(garmentColorRef.current);
         model.add(new THREE.Mesh(
           new THREE.CapsuleGeometry(0.34, 0.04, 4, 16),
           new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.8 }),
@@ -176,7 +178,7 @@ const ThreeDViewport = forwardRef(function ThreeDViewport(
       }
 
       const loader = new GLTFLoader();
-      const fallbackModel = createFallbackGarment(productConfig.garmentColor);
+      const fallbackModel = createFallbackGarment(garmentColorRef.current);
       applyColorAndTexture(fallbackModel);
       scene.add(fallbackModel);
       loader.load(

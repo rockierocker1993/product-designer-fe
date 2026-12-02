@@ -2,22 +2,21 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-export const initialzeThreeD = ({ config }) => {
+export const initializeThreeD = ({ config }) => {
     const renderer = buildWebGLRender();
     if (!renderer) {
-        console.error("WebGL is unavailable in this browser.");
         return;
     }
     const rendererDomElement = renderer.domElement;
     const scene = buildScene();
     const camera = buildCamera(config.cameraPosition);
-    const controls = buildControll(camera, rendererDomElement);
+    const controls = buildControls(camera, rendererDomElement);
     return { renderer, rendererDomElement, scene, camera, controls, render: () => renderer.render(scene, camera) };
 };
 
 function buildWebGLRender() {
     try {
-        let renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: false });
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: false });
         // Mengatur pixel ratio renderer berdasarkan kepadatan pixel layar.
         // Maksimal 2 untuk menjaga keseimbangan kualitas visual dan performa GPU.
         /*
@@ -56,6 +55,7 @@ function buildWebGLRender() {
         renderer.shadowMap.type = THREE.PCFShadowMap;
         return renderer;
     } catch (error) {
+        console.error("Unable to initialize the WebGL renderer:", error);
         return null;
     }
 }
@@ -77,7 +77,7 @@ function buildCamera(cameraPosition) {
     return camera;
 }
 
-function buildControll(camera, rendererDomElement) {
+function buildControls(camera, rendererDomElement) {
     // Membuat OrbitControls untuk mengontrol pergerakan kamera
     // melalui interaksi mouse atau touch pada HTML Canvas.
     const controls = new OrbitControls(camera, rendererDomElement);
@@ -163,15 +163,18 @@ function buildScene() {
     return scene;
 }
 
-export const loadModel = (runtime, modelUrl, disposed = false) => {
+export const loadModel = (runtime, modelUrl, { onLoaded, onError } = {}) => {
     const loader = new GLTFLoader();
+    let disposed = false;
 
     loader.load(
         modelUrl,
         (gltf) => {
-            if (disposed) return;
-
             const model = gltf.scene;
+            if (disposed) {
+                disposeModel(model);
+                return;
+            }
 
             // Transformasi model.
             model.scale.setScalar(3.746);
@@ -201,37 +204,38 @@ export const loadModel = (runtime, modelUrl, disposed = false) => {
             const box = new THREE.Box3().setFromObject(model);
             const center = box.getCenter(new THREE.Vector3());
 
+            runtime.controls.target.copy(center);
             runtime.camera.position.set(
                 center.x,
                 center.y,
                 center.z + 6
             );
 
-            runtime.camera.lookAt(center);
-
+            runtime.controls.update();
             runtime.render();
+            onLoaded?.();
 
             console.log("Garment loaded:", model);
         },
         undefined,
         (error) => {
+            if (disposed) return;
             console.error("Unable to load garment:", error);
+            onError?.(error);
         }
     );
+
+    return () => {
+        disposed = true;
+    };
 };
-const applyColorAndTexture = (root) => {
+
+function disposeModel(root) {
     root.traverse((child) => {
-        if (!child.isMesh) return;
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        child.material = materials.map((original) => {
-            const material = new THREE.MeshBasicMaterial({
-                color: "#fc0000",
-                side: THREE.DoubleSide,
-            });
-            material.name = original.name;
-            return material;
-        });
-        child.castShadow = true;
-        child.receiveShadow = true;
+        child.geometry?.dispose();
+        const materials = Array.isArray(child.material)
+            ? child.material
+            : [child.material];
+        materials.forEach((material) => material?.dispose());
     });
-};
+}

@@ -3,19 +3,19 @@ export default function InputRange({
     max = 100,
     value = 100,
     step = 1,
-    onChange = (e) => {},
+    onChange = () => {},
     label = "Range",
     numberFormat = "number"
 }) {
+    let formattedValue = value;
+    if (numberFormat === "percentage") formattedValue = `${value}%`;
+    if (numberFormat === "degrees") formattedValue = `${value}°`;
+
     return (
         <div>
             <div className="input-range-header">
                 <span>{label}</span>
-                <strong>{
-                    numberFormat === "percentage" ? `${value}%` : 
-                    numberFormat === "degrees" ? `${value}°` : 
-                    value
-                }</strong>
+                <strong>{formattedValue}</strong>
             </div>
             <input className="input-range" type="range" min={min} max={max} value={value} step={step} onChange={onChange} />
         </div>

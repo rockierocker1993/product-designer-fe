@@ -110,7 +110,7 @@ export const initTheme = () => {
   
   // Listen for system theme changes
   if (window.matchMedia) {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
       const currentMode = getThemeMode();
       if (currentMode === 'auto') {
         applyThemeMode('auto');

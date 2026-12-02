@@ -47,4 +47,4 @@ export function cleanupCache() {
 }
 
 // Run cleanup periodically
-const cleanupTimer = setInterval(cleanupCache, CLEANUP_INTERVAL);
+setInterval(cleanupCache, CLEANUP_INTERVAL);

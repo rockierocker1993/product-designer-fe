@@ -1,17 +1,33 @@
 import "../../assets/css/three-d-preview.css"
-import { useRef, useState, useEffect } from "react";
-import { initialzeThreeD, loadModel } from "./controll/previewControll";
+import {
+    forwardRef,
+    useEffect,
+    useImperativeHandle,
+    useRef,
+    useState,
+} from "react";
+import { initializeThreeD, loadModel } from "./controll/previewControll";
 
-export const Viewport = ({ config }) => {
+export const Viewport = forwardRef(function Viewport({ config }, ref) {
     const hostRef = useRef(null);
     const runtimeRef = useRef(null);
     const [status, setStatus] = useState({ type: "loading", message: "Loading preview..." });
 
+    useImperativeHandle(ref, () => ({
+        reset() {
+            const runtime = runtimeRef.current;
+            if (!runtime) return;
+            runtime.controls.reset();
+            runtime.controls.update();
+            runtime.render();
+        },
+    }), []);
 
     useEffect(() => {
         const host = hostRef.current;
         if (!host) return;
-        const runtime = initialzeThreeD({ config });
+        setStatus({ type: "loading", message: "Loading preview..." });
+        const runtime = initializeThreeD({ config });
         if (!runtime) {
             setStatus({ type: "error", message: "WebGL is unavailable in this browser." });
             return;
@@ -46,16 +62,20 @@ export const Viewport = ({ config }) => {
         runtime.controls.addEventListener("change", runtime.render);
         frameId = window.requestAnimationFrame(animate);
 
-        loadModel(runtime, config.modelUrl);
-        setStatus({ type: "ready", message: "Preview loaded." });
+        const cancelModelLoad = loadModel(runtime, config.modelUrl, {
+            onLoaded: () => setStatus({ type: "ready", message: "Preview loaded." }),
+            onError: () => setStatus({ type: "error", message: "Garment model could not be loaded." }),
+        });
 
         return () => {
             disposed = true;
+            cancelModelLoad();
             window.cancelAnimationFrame(frameId);
             resizeObserver.disconnect();
             runtime.controls.removeEventListener("change", runtime.render);
             runtime.controls.dispose();
             runtime.renderer.dispose();
+            runtime.renderer.forceContextLoss();
             if (runtime.rendererDomElement.parentNode === host) {
                 host.removeChild(runtime.rendererDomElement);
             }
@@ -71,4 +91,4 @@ export const Viewport = ({ config }) => {
             )}
         </div>
     );
-};
+});

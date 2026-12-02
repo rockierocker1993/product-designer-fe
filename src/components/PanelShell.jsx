@@ -37,8 +37,6 @@ const PanelShell = ({
       categoryName={categoryFilter.categoryName}
       selectedCategory={categoryFilter.selectedCategory}
       handleCategoryChange={categoryFilter.handleCategoryChange}
-      categoryItems={categoryFilter.categoryItems}
-      setCategoryItems={categoryFilter.setCategoryItems}
     />
   );
 
@@ -53,7 +51,7 @@ const PanelShell = ({
             {customAction ? customAction : null}
           </div>
         </div>
-        {categoryFilterBar ? categoryFilterBar : <><div>tak ada</div></>}
+        {categoryFilterBar}
         {children}
         {footer ? <div className="sidebar-footer">{footer}</div> : null}
       </div>
