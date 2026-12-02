@@ -1,24 +1,53 @@
 import { clearSelectedProperties, initialProperties, setSelectedProperties } from "../../../store/PropertiesValue";
+import {
+    ensureCanvasLayerIds,
+    findCanvasLayerByObject,
+    getLayerSelectionMetadata,
+} from "./layerSelectionController";
+
 export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) => {
 
     const handleObjectAdded = (event) => {
+        ensureCanvasLayerIds(canvas);
         onObjectAdded(canvas, event, maskImage, config);
     };
     const handleObjectSelected = () => {
-        onObjectSelected(canvas.getActiveObject(), dispatch);
+        onObjectSelected(canvas.getActiveObject(), dispatch, canvas);
     };
     const handleObjectModified = (event) => {
         if (event.target === canvas.getActiveObject()) {
-            onObjectSelected(event.target, dispatch);
+            onObjectSelected(event.target, dispatch, canvas);
         }
     };
     const handleSelectionCleared = () => dispatch(clearSelectedProperties());
+    const handleGroupChildSelection = (event) => {
+        if (!event?.isClick || canvas.getActiveObject()?.type === "activeSelection") {
+            return;
+        }
 
+        const selectionKeys = Array.isArray(canvas.selectionKey)
+            ? canvas.selectionKey
+            : [canvas.selectionKey ?? "shiftKey"];
+        if (selectionKeys.some((key) => event.e?.[key])) return;
+
+        const subTargets = event.currentSubTargets?.length
+            ? event.currentSubTargets
+            : event.subTargets ?? [];
+        const child = [...subTargets].reverse().find(
+            (target) => findCanvasLayerByObject(canvas, target)?.parent,
+        );
+        if (!child || canvas.getActiveObject() === child) return;
+
+        canvas.setActiveObject(child, event.e);
+        canvas.requestRenderAll();
+    };
+
+    ensureCanvasLayerIds(canvas);
     canvas.on("object:added", handleObjectAdded);
-    canvas.on("object:selected", handleObjectSelected);
     canvas.on('selection:created', handleObjectSelected);
     canvas.on('selection:updated', handleObjectSelected);
     canvas.on('selection:cleared', handleSelectionCleared);
+    canvas.on('mouse:up', handleGroupChildSelection);
     canvas.on('object:modified', handleObjectModified);
     canvas.on('object:moving', handleObjectModified);
     canvas.on('object:scaling', handleObjectModified);
@@ -27,10 +56,10 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
     canvas.on('text:changed', handleObjectModified);
     return () => {
         canvas.off("object:added", handleObjectAdded);
-        canvas.off("object:selected", handleObjectSelected);
         canvas.off("selection:created", handleObjectSelected);
         canvas.off("selection:updated", handleObjectSelected);
         canvas.off("selection:cleared", handleSelectionCleared);
+        canvas.off('mouse:up', handleGroupChildSelection);
         canvas.off("object:modified", handleObjectModified);
         canvas.off("object:moving", handleObjectModified);
         canvas.off("object:scaling", handleObjectModified);
@@ -66,10 +95,11 @@ const onObjectAdded = (canvas, event, maskImage, config) => {
     }
 };
 
-export const onObjectSelected = (object, dispatch) => {
+export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
     if (!object) return;
     const isText = ["textbox", "i-text", "text"].includes(object.type);
     const defaults = initialProperties;
+    const layerMetadata = getLayerSelectionMetadata(canvas, object);
     dispatch(setSelectedProperties({
         transform: {
             angle: object.angle ?? defaults.transform.angle,
@@ -102,8 +132,7 @@ export const onObjectSelected = (object, dispatch) => {
             strokeWidth: object.strokeWidth ?? defaults.appearance.strokeWidth,
         },
         metadata: {
-            id: object.id ?? null,
-            type: object.type ?? null,
+            ...layerMetadata,
             fontStyleList: isText ? (object.get("fontStyleList") ?? []) : [],
             fontWeightList: isText ? (object.get("fontWeightList") ?? []) : [],
         },
@@ -276,7 +305,9 @@ export const applyImageShapeTransparency = (
  *
  * Objek tetap satu instance Fabric.js.
  */
-export const applyPartialTransparency = async (object, DESIGN_BOUNDARY, CANVAS_WIDTH, CANVAS_HEIGHT, OUTSIDE_OPACITY) => {
+const OUTSIDE_EXTENT = 100000;
+
+export const applyPartialTransparency = async (object, DESIGN_BOUNDARY, _canvasWidth, _canvasHeight, OUTSIDE_OPACITY) => {
     if (object.__partialTransparencyApplied) return;
     const originalRender = object.render.bind(object);
     object.__partialTransparencyApplied = true;
@@ -287,23 +318,16 @@ export const applyPartialTransparency = async (object, DESIGN_BOUNDARY, CANVAS_W
             return;
         }
         const { left, top, width, height } = DESIGN_BOUNDARY;
-        const right = left + width;
-        const bottom = top + height;
         ctx.save();
         // ==================================
         // 1. Render area luar opacity ${OUTSIDE_OPACITY}
         // ==================================
         ctx.globalAlpha *= OUTSIDE_OPACITY;
         ctx.beginPath();
-        // Area atas
-        ctx.rect(0, 0, CANVAS_WIDTH, top);
-        // Area bawah
-        ctx.rect(0, bottom, CANVAS_WIDTH, CANVAS_HEIGHT - bottom);
-        // Area kiri
-        ctx.rect(0, top, left, height);
-        // Area kanan
-        ctx.rect(right, top, CANVAS_WIDTH - right, height);
-        ctx.clip();
+        // Seluruh scene dikurangi area desain (even-odd), sehingga tetap benar saat zoom/pan.
+        ctx.rect(-OUTSIDE_EXTENT, -OUTSIDE_EXTENT, OUTSIDE_EXTENT * 2, OUTSIDE_EXTENT * 2);
+        ctx.rect(left, top, width, height);
+        ctx.clip("evenodd");
         originalRender(ctx);
         ctx.restore();
         // ==================================

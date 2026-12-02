@@ -9,6 +9,7 @@ const Text = lazy(() => import("./Text"));
 const Templates = lazy(() => import("./Templates"));
 const Cliparts = lazy(() => import("./Cliparts"));
 const Shape = lazy(() => import("./Shape"));
+const Layers = lazy(() => import("./Layers"));
 
 const panelByMenu = {
   product: Product,
@@ -17,11 +18,13 @@ const panelByMenu = {
   templates: Templates,
   cliparts: Cliparts,
   shapes: Shape,
+  layers: Layers,
 };
 
-const Leftbar = () => {
+const Leftbar = ({ canvas }) => {
   const [activeMenu, setActiveMenu] = useState(null);
-  const activeMenuItem = primaryMenuItems.find((item) => item.id === activeMenu);
+  const activeMenuItem = [...primaryMenuItems, ...secondaryMenuItems]
+    .find((item) => item.id === activeMenu);
   const ActivePanel = activeMenu ? panelByMenu[activeMenu] : null;
 
   const handleMenuClick = (menuId) => {
@@ -64,12 +67,16 @@ const Leftbar = () => {
         <div className="menu-secondary-list">
           {secondaryMenuItems.map((item) => {
             const Icon = item.icon;
+            const isLayersMenu = item.id === "layers";
+            const isActive = activeMenu === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                className="item-menu item-menu-secondary center-text"
+                onClick={isLayersMenu ? () => handleMenuClick(item.id) : undefined}
+                className={`item-menu item-menu-secondary center-text ${isActive ? "active" : ""}`}
                 aria-label={item.ariaLabel}
+                aria-pressed={isLayersMenu ? isActive : undefined}
               >
                 <Icon size={20} strokeWidth={1.8} />
                 <span>{item.label}</span>
@@ -102,7 +109,7 @@ const Leftbar = () => {
                 </div>
               }
             >
-              <ActivePanel />
+              <ActivePanel canvas={canvas} />
             </Suspense>
           </div>
         </div>

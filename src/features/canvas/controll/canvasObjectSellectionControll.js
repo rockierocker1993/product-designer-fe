@@ -34,6 +34,22 @@ function renderTransformControlIcon(svgString, prop) {
   };
 }
 
+function removeCanvasObject(canvas, object) {
+  const parentGroup = canvas.getObjects().find(
+    (candidate) =>
+      candidate.type === "group" &&
+      candidate.getObjects().includes(object),
+  );
+
+  if (parentGroup) {
+    parentGroup.removeWithUpdate(object);
+    canvas.fire("object:removed", { target: object });
+    return;
+  }
+
+  canvas.remove(object);
+}
+
 /**
  * Setup custom transform controls for Fabric.js objects
  */
@@ -50,12 +66,14 @@ export function customTransformControl() {
       
       // Check if this is active selection (multiple objects)
       if (target.type === 'activeSelection') {
-        target.forEachObject((obj) => {
-          canvas.remove(obj);
-        });
+        const objects = target.getObjects();
         canvas.discardActiveObject();
+        objects.forEach((object) => removeCanvasObject(canvas, object));
       } else {
-        canvas.remove(target);
+        removeCanvasObject(canvas, target);
+        if (canvas.getActiveObject() === target) {
+          canvas.discardActiveObject();
+        }
       }
       canvas.requestRenderAll();
     },

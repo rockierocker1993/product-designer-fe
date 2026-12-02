@@ -33,7 +33,9 @@ export const initialProperties = {
   },
   metadata: {
     id: null,
+    parentId: null,
     type: null,
+    selectedIds: [],
     fontWeightList: [],
     fontStyleList: [],
   },

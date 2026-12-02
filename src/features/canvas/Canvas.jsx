@@ -20,6 +20,7 @@ export default function Canvas({
   isActive = true,
   config,
   canvasWorkspaceRef,
+  onActiveCanvasChange,
 }) {
   const dispatch = useDispatch();
   const canvasRef = useRef(null);
@@ -71,7 +72,7 @@ export default function Canvas({
     if (justActivated) {
       const activeObject = fabricRef.current.getActiveObject();
       if (activeObject) {
-        onObjectSelected(activeObject, dispatch);
+        onObjectSelected(activeObject, dispatch, fabricRef.current);
       } else {
         dispatch(clearSelectedProperties());
       }
@@ -83,7 +84,7 @@ export default function Canvas({
     transformSelectedObject(fabricRef.current, propertiesValue);
     const activeObject = fabricRef.current.getActiveObject();
     if (activeObject) {
-      onObjectSelected(activeObject, dispatch);
+      onObjectSelected(activeObject, dispatch, fabricRef.current);
     } else {
       dispatch(acknowledgeChanges());
     }
@@ -156,6 +157,13 @@ export default function Canvas({
       canvas.dispose();
     };
   }, [canvasWorkspaceRef, config, dispatch]);
+
+  useEffect(() => {
+    if (!isActive || !canvasZoom || !onActiveCanvasChange) return undefined;
+
+    onActiveCanvasChange(canvasZoom);
+    return () => onActiveCanvasChange(null);
+  }, [canvasZoom, isActive, onActiveCanvasChange]);
 
   return (
     <div hidden={!isActive} style={{ display: "flex", justifyContent: "center" }}>

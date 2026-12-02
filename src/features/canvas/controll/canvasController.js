@@ -17,6 +17,7 @@ export const registerFabricMetadata = () => {
         return toObject.call(this, [
             ...(propertiesToInclude ?? []),
             "id",
+            "layerLocked",
             "fontWeightList",
             "fontStyleList",
         ]);
@@ -83,7 +84,12 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, calcu
     // 3. Object Added Event
     // ==================================
 
-    const cleanCanvasEventHandlers = createCanvasEventHandlers(canvas, maskImage, config, dispatch);
+    const cleanCanvasEventHandlers = createCanvasEventHandlers(
+        canvas,
+        maskImage,
+        { ...config, boundary: calculatedBoundaryRef.current ?? config.boundary },
+        dispatch,
+    );
 
     customTransformControl();
     setupControlsVisibility();

@@ -31,7 +31,7 @@ const PRODUCT_CONFIG = {
   })),
 };
 
-const CanvasEditor = () => {
+const CanvasEditor = ({ onActiveCanvasChange }) => {
   const [activeView, setActiveView] = useState(PRODUCT_CONFIG.mockupViews[0].position);
   const canvasWorkspaceRef = useRef(null);
 
@@ -44,6 +44,7 @@ const CanvasEditor = () => {
             isActive={config.position === activeView}
             config={config}
             canvasWorkspaceRef={canvasWorkspaceRef}
+            onActiveCanvasChange={onActiveCanvasChange}
           />
         ))}
         <ThreeDPreview config={PRODUCT_CONFIG.threeDConfig} />
