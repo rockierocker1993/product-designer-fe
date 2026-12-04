@@ -1,4 +1,4 @@
-const isLayerObject = (object) =>
+﻿export const isLayerObject = (object) =>
   object &&
   !object.isDesignBoundary &&
   !object.isProductBackground &&

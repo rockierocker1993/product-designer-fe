@@ -67,8 +67,28 @@
     line-height: 1;
 }
 
-.canvas-zoom-btn:hover {
+.canvas-zoom-btn:hover:not(:disabled) {
     background: var(--editor-hover-strong);
+}
+
+.canvas-zoom-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex: 0 0 auto;
+}
+
+.canvas-zoom-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.canvas-zoom-divider {
+    width: 1px;
+    height: 20px;
+    flex: 0 0 1px;
+    background: var(--editor-border-strong);
 }
 
 .canvas-zoom-range {

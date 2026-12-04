@@ -1,0 +1,12 @@
+export { default as TransformArch } from "./transform-arch.svg?react";
+export { default as TransformAngle } from "./transform-angle.svg?react";
+export { default as TransformCircle } from "./transform-circle.svg?react";
+export { default as TransformCustom } from "./transform-custom.svg?react";
+export { default as TransformDistort } from "./transform-distort.svg?react";
+export { default as TransformFlag } from "./transform-flag.svg?react";
+export { default as TransformRise } from "./transform-rise.svg?react";
+export { default as TransformWave } from "./transform-wave.svg?react";
+export { default as TextShadowExtrude } from "./TextShadowExtrude.svg?react";
+export { default as TextShadowDoubleOutline } from "./TextShadowDoubleOutline.svg?react";
+export { default as TextShadowDrop } from "./TextShadowDrop.svg?react";
+export { default as TextShadowOutline } from "./TextShadowOutline.svg?react";

@@ -8,7 +8,7 @@ import {
 } from "./controll/canvasController";
 import { addImage, addText } from "./controll/canvasAddItemControll";
 import "../../assets/css/canvas.css";
-import ZoomControl from "./ZoomControl";
+import CanvasControls from "./CanvasControls";
 import { alignment } from "../../store/ObjectAlignment";
 import {
   acknowledgeChanges,
@@ -168,7 +168,7 @@ export default function Canvas({
   return (
     <div hidden={!isActive} style={{ display: "flex", justifyContent: "center" }}>
       <canvas ref={canvasRef} />
-      {canvasZoom && <ZoomControl canvas={canvasZoom} />}
+      {canvasZoom && <CanvasControls canvas={canvasZoom} />}
     </div>
   );
 }

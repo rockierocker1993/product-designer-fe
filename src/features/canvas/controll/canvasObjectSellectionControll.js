@@ -1,5 +1,5 @@
 import { fabric } from "fabric";
-import { LUCIDE_ICONS, renderLucideSvgIcon } from "../../../IconConstant.jsx";
+import { CUSTOM_CONTROL_ICONS, renderSvgIcon } from "../../../IconConstant.jsx";
 
 const iconCache = {};
 
@@ -8,7 +8,7 @@ const iconCache = {};
  */
 function renderTransformControlIcon(svgString, prop) {
   if (!iconCache[svgString]) {
-    const lucideIcon = renderLucideSvgIcon(svgString, prop);
+    const lucideIcon = renderSvgIcon(svgString, prop);
     const svg = new Blob([lucideIcon], { type: "image/svg+xml" });
     const url = URL.createObjectURL(svg);
 
@@ -77,7 +77,7 @@ export function customTransformControl() {
       }
       canvas.requestRenderAll();
     },
-    render: renderTransformControlIcon(LUCIDE_ICONS.TRANSFORM_CONTROL_DELETE, { size: 18, color: '#E5484D' }),
+    render: renderTransformControlIcon(CUSTOM_CONTROL_ICONS.TRANSFORM_CONTROL_DELETE, { size: 18, color: '#E5484D' }),
     cornerSize: 30
   });
 
@@ -127,7 +127,7 @@ export function customTransformControl() {
         });
       }
     },
-    render: renderTransformControlIcon(LUCIDE_ICONS.TRANSFORM_CONTROL_DUPLICATE, { size: 18, color: '#3B82F6' }),
+    render: renderTransformControlIcon(CUSTOM_CONTROL_ICONS.TRANSFORM_CONTROL_DUPLICATE, { size: 18, color: '#3B82F6' }),
     cornerSize: 30
   });
 
@@ -138,7 +138,7 @@ export function customTransformControl() {
     cursorStyle: 'crosshair',
     actionHandler: fabric.controlsUtils.rotationWithSnapping,
     actionName: 'rotate',
-    render: renderTransformControlIcon(LUCIDE_ICONS.TRANSFORM_CONTROL_ROTATE, { size: 18, color: '#F59E0B' }),
+    render: renderTransformControlIcon(CUSTOM_CONTROL_ICONS.TRANSFORM_CONTROL_ROTATE, { size: 18, color: '#F59E0B' }),
     cornerSize: 30
   });
 
@@ -149,7 +149,7 @@ export function customTransformControl() {
     cursorStyle: 'se-resize',
     actionHandler: fabric.controlsUtils.scalingEqually,
     actionName: 'resize',
-    render: renderTransformControlIcon(LUCIDE_ICONS.TRANSFORM_CONTROL_RESIZE, { size: 18, color: '#10B981' }),
+    render: renderTransformControlIcon(CUSTOM_CONTROL_ICONS.TRANSFORM_CONTROL_RESIZE, { size: 18, color: '#10B981' }),
     cornerSize: 30
   });
 }
