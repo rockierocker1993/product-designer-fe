@@ -2,6 +2,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import addCanvasItemReducer from './CanvasAddItem';
 import propertiesValueReducer from './PropertiesValue';
 import objectAligmentReducer from './ObjectAlignment';
+import propertiesReducer from './Properties';
 
 
 const store = configureStore({
@@ -9,6 +10,7 @@ const store = configureStore({
     addCanvasItem: addCanvasItemReducer,
     propertiesValue: propertiesValueReducer,
     objectAligment: objectAligmentReducer,
+    properties: propertiesReducer,
   },
 });
 

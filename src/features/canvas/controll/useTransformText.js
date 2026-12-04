@@ -104,7 +104,7 @@ function clearDistortion(text) {
 }
 
 export function transformText(text, value) {
-    if (!value || !["normal", "circle", "distort", ...PATH_TYPES].includes(value.type)) {
+    if (!value || !["normal", "circle", "distort", "custom", ...PATH_TYPES].includes(value.type)) {
         console.warn("Unsupported text transformation:", value?.type);
         return false;
     }
@@ -120,10 +120,18 @@ export function transformText(text, value) {
     const width = Math.max(text.getLineWidth(0), 1);
     const fontSize = text.fontSize || 30;
     const curve = clampCurve(value.curve ?? 50);
+    const previousPath = text.path;
     text.textTransform = { ...value, curve };
 
     let path = null;
-    if (value.type === "circle") {
+    if (value.type === "custom") {
+        // Keep the current path so it can be refined; seed one when there is none.
+        const commands = value.fabricPath ?? previousPath?.path;
+        path = commands
+            ? makePath(JSON.parse(JSON.stringify(commands)))
+            : createTransformPath("rise", width, fontSize, curve);
+        text.textTransform.fabricPath = JSON.parse(JSON.stringify(path.path));
+    } else if (value.type === "circle") {
         path = createCirclePath(width, fontSize, value.directionInverted);
     } else if (PATH_TYPES.has(value.type)) {
         path = createTransformPath(value.type, width, fontSize, curve);

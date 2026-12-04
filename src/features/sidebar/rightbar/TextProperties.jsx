@@ -20,7 +20,7 @@ const transforActions = [
 	{ id: "wave", label: "Wave", icon: <TransformWave width={36} height={36} /> },
 	{ id: "angle", label: "Angle", icon: <TransformAngle width={36} height={36} /> },
 	{ id: "rise", label: "Rise", icon: <TransformRise width={36} height={36} /> },
-	{ id: "custom", label: "Custom (coming soon)", icon: <TransformCustom width={36} height={36} /> },
+	{ id: "custom", label: "Custom", icon: <TransformCustom width={36} height={36} /> },
 	{ id: "circle", label: "Circle", icon: <TransformCircle width={36} height={36} /> },
 	{ id: "flag", label: "Flag", icon: <TransformFlag width={36} height={36} /> },
 ];
@@ -32,7 +32,7 @@ const textShadow = [
 	{ id: "double-outline", label: "Double Outline", icon: <TextShadowDoubleOutline width={36} height={36} fill="var(--editor-text)" /> },
 ];
 
-const TextProperties = ({ showFontPicker }) => {
+const TextProperties = ({ setFontFickerIsOpen }) => {
 	const dispatch = useDispatch();
 	const { typography, appearance, metadata } = useSelector((state) => state.propertiesValue);
 	return (
@@ -63,7 +63,7 @@ const TextProperties = ({ showFontPicker }) => {
 			<CollapsibleSection title="Text Style">
 				<label className="field-label">
 					<span>Font Family</span>
-					<button className="outline-btn" style={{ fontFamily: typography.fontFamily, fontSize: 20, fontWeight: "700" }} type="button" onClick={showFontPicker}>{typography.fontFamily ?? "Font Family"}</button>
+					<button className="outline-btn" style={{ fontFamily: typography.fontFamily, fontSize: 20, fontWeight: "700" }} type="button" onClick={() => setFontFickerIsOpen(true)}>{typography.fontFamily ?? "Font Family"}</button>
 				</label>
 				<label className="field-label">
 					<span>Weight</span>
@@ -182,7 +182,6 @@ const TextProperties = ({ showFontPicker }) => {
 									key={item.id}
 									className="chip-btn"
 									type="button"
-									disabled={item.id === "custom"}
 									title={item.label}>
 									{item.icon}
 								</button>

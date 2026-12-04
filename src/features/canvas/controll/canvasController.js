@@ -7,6 +7,7 @@ import {
     ALIGNMENT_MIDDLE, ALIGNMENT_BOTTOM
 } from "../../../constant.jsx";
 import { transformText } from "./useTransformText.js";
+import { startPathEdit, stopPathEdit } from "./pathEditor.js";
 import { useEffect, useRef } from "react";
 import { addImage, addText } from "./canvasAddItemControll";
 
@@ -391,6 +392,11 @@ export const transformSelectedObject = (canvas, propertiesValue) => {
     if (Object.keys(properties).length) activeObject.set(properties);
     if (requestedTextTransform || (textLayoutChanged && activeObject.textTransform)) {
         transformText(activeObject, requestedTextTransform ?? activeObject.textTransform);
+    }
+    if (requestedTextTransform?.type === "custom") {
+        startPathEdit(canvas, activeObject);
+    } else if (requestedTextTransform) {
+        stopPathEdit(canvas);
     }
     activeObject.setCoords();
     canvas.requestRenderAll();

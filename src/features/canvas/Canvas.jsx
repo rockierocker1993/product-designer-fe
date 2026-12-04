@@ -33,7 +33,7 @@ export default function Canvas({
   const canvasItem = useSelector((state) => state.addCanvasItem.canvasItem);
   const objectAlignment = useSelector((state) => state.objectAligment.alignment);
   const propertiesValue = useSelector((state) => state.propertiesValue);
-
+  
   useCanvas(canvasItem, isActive, canvasZoom, fabricRef, calculatedBoundaryRef, initialConfig);
 
   useEffect(() => {

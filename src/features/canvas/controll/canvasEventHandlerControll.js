@@ -5,6 +5,7 @@ import {
     findCanvasLayerByObject,
     getLayerSelectionMetadata,
 } from "./layerSelectionController";
+import { showProperties, setFontFickerIsOpen } from "../../../store/Properties";
 
 const restoreTextDistortions = (object) => {
     if (object?.textTransform?.type === "distort") {
@@ -39,7 +40,11 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
         }
         handleObjectModified(event);
     };
-    const handleSelectionCleared = () => dispatch(clearSelectedProperties());
+    const handleSelectionCleared = () => {
+        dispatch(clearSelectedProperties());
+        dispatch(showProperties(null));
+        dispatch(setFontFickerIsOpen(false));
+    };
     const handleGroupChildSelection = (event) => {
         if (!event?.isClick || canvas.getActiveObject()?.type === "activeSelection") {
             return;
@@ -158,6 +163,11 @@ export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
             fontWeightList: isText ? (object.get("fontWeightList") ?? []) : [],
         },
     }));
+    
+    dispatch(showProperties(isText ? "text" : null));
+    if (!isText) {
+        dispatch(setFontFickerIsOpen(false));
+    }
 };
 
 export const applyImageShapeTransparency = (
