@@ -1,4 +1,9 @@
 import { fabric } from "fabric";
+import {
+  setFontStyleList,
+  setFontWeightList,
+} from "../../../store/PropertiesValue";
+
 
 export const addImage = (
     canvas, 
@@ -18,6 +23,10 @@ export const addImage = (
                     reject(new Error("Failed to load image from URL"));
                     return;
                 }
+                if (options.shouldAdd && !options.shouldAdd()) {
+                    resolve(null);
+                    return;
+                }
                 const { scale } = calculateSizeItem(canvas, options, img.width, img.height);
                 const { left, top } = getMiddleCenterBoundary(img.width, img.height, options.boundary);
                 img.set({
@@ -35,7 +44,9 @@ export const addImage = (
                 });
 
                 canvas.add(img);
-                canvas.setActiveObject(img);
+                if (!options.shouldSelect || options.shouldSelect()) {
+                    canvas.setActiveObject(img);
+                }
                 canvas.requestRenderAll();
 
                 resolve(img);
@@ -54,11 +65,13 @@ export const addText = async (
     options = {}
 ) => {
     if (!canvas) return null;
-
-    const fontFamily = options.fontFamily ?? "Arial";
-    const fontSize = options.fontSize ?? 40;
+    
+    const { shouldAdd, shouldSelect, ...textOptions } = options;
+    const fontFamily = options.config?.fontFamily ?? "Arial";
+    const fontSize = options.config?.fontSize ?? 40;
 
     await document.fonts.load(`${options.fontWeight ?? "normal"} ${fontSize}px "${fontFamily}"`);
+    if (shouldAdd && !shouldAdd()) return null;
     const { left, top } = getMiddleCenterBoundary(100, 30, options.boundary);
     const text = new fabric.IText(textValue, {
         id: id,
@@ -68,20 +81,23 @@ export const addText = async (
         originY: "center",
         fontFamily,
         fontSize,
-        fontWeight: options.fontWeight ?? "normal",
-        fontStyle: options.fontStyle ?? "normal",
-        fill: options.fill ?? "#000000",
-        textAlign: options.textAlign ?? "center",
+        fontWeight: options.config?.fontWeight ?? "normal",
+        fontStyle: options.config?.fontStyle ?? "normal",
+        fill: options.config?.textColor ?? "#000000",
+        textAlign: options.config?.textAlign ?? "center",
         selectable: true,
         editable: true,
         evented: true,
-        ...options,
+        fontStyleList: options.config?.fontStyles,
+        fontWeightList: options.config?.fontWeights,
+        ...textOptions,
     });
 
     canvas.add(text);
-    canvas.setActiveObject(text);
+    if (!shouldSelect || shouldSelect()) {
+        canvas.setActiveObject(text);
+    }
     canvas.requestRenderAll();
-
     return text;
 };
 

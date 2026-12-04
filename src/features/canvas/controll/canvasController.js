@@ -6,6 +6,46 @@ import {
     ALIGNMENT_RIGHT, ALIGNMENT_TOP,
     ALIGNMENT_MIDDLE, ALIGNMENT_BOTTOM
 } from "../../../constant.jsx";
+import { transformText } from "./useTransformText.js";
+import { useEffect, useRef } from "react";
+import { addImage, addText } from "./canvasAddItemControll";
+
+export function useCanvas(canvasItem, isActive, canvas, fabricRef, boundaryRef, initialConfig) {
+  const lastItemRef = useRef(canvasItem);
+  const pendingItemsRef = useRef([]);
+  const isActiveRef = useRef(isActive);
+  isActiveRef.current = isActive;
+
+  useEffect(() => {
+    if (lastItemRef.current !== canvasItem) {
+      lastItemRef.current = canvasItem;
+      if (isActive && (canvasItem?.type === "image" || canvasItem?.type === "text")) {
+        pendingItemsRef.current.push(canvasItem);
+      }
+    }
+
+    if (!canvas || fabricRef.current !== canvas) return;
+
+    const items = pendingItemsRef.current.splice(0);
+    for (const item of items) {
+      const options = {
+        boundary: boundaryRef.current,
+        shouldAdd: () => fabricRef.current === canvas,
+        shouldSelect: () => isActiveRef.current,
+      };
+      let operation;
+      if (item.type === "text") {
+        options.config = initialConfig.text;
+        operation = addText(canvas, item.data.id, item.data.text, options);
+      } else if (item.type === "image") {
+        operation = addImage(canvas, item.data.id, item.data.urlThumbnail, options);
+      } else {
+        continue;
+      }
+      operation.catch((error) => console.error(`Unable to add ${item.type} to canvas:`, error));
+    }
+  }, [canvasItem, isActive, canvas, fabricRef, boundaryRef, initialConfig]);
+}
 
 export const registerFabricMetadata = () => {
     const prototype = fabric.Object.prototype;
@@ -20,6 +60,7 @@ export const registerFabricMetadata = () => {
             "layerLocked",
             "fontWeightList",
             "fontStyleList",
+            "textTransform",
         ]);
     };
     Object.defineProperty(prototype, marker, { value: true });
@@ -304,14 +345,17 @@ export const transformSelectedObject = (canvas, propertiesValue) => {
     if (!activeObject) return;
     const isTextObject = ["textbox", "i-text", "text"].includes(activeObject.type);
     const properties = {};
+    let requestedTextTransform;
+    let textLayoutChanged = false;
     propertiesValue.changes.forEach(({ domain, key }) => {
+
         const value = propertiesValue[domain]?.[key];
         if (value == null || (typeof value === "number" && !Number.isFinite(value))) {
             console.warn(`Invalid ${domain}.${key} value:`, value);
             return;
         }
         if ((domain === "typography" || domain === "metadata") && !isTextObject) return;
-        if (domain === "appearance" && key === "textColor" && !isTextObject) return;
+
         if (domain === "transform" && key === "width") {
             const currentWidth = activeObject.getScaledWidth();
             if (currentWidth > 0) {
@@ -328,18 +372,27 @@ export const transformSelectedObject = (canvas, propertiesValue) => {
             }
         } else if (domain === "appearance" && key === "opacity") {
             properties.opacity = value / 100;
-        } else if (domain === "appearance" && key === "textColor") {
+        } else if (domain === "typography" && key === "textColor" && isTextObject) {
             properties.fill = value;
+        } else if (domain === "typography" && key === "textTransform" && isTextObject) {
+            requestedTextTransform = value;
         } else {
             properties[key] = value;
+        }
+        if (domain === "typography" && ["fontFamily", "fontSize", "fontWeight", "fontStyle", "charSpacing", "textAlign"].includes(key)) {
+            textLayoutChanged = true;
         }
         if (domain === "typography" && key === "fontFamily") {
             properties.fontStyleList = propertiesValue.metadata.fontStyleList;
             properties.fontWeightList = propertiesValue.metadata.fontWeightList;
         }
     });
-    if (!Object.keys(properties).length) return;
-    activeObject.set(properties);
+    if (!Object.keys(properties).length && !requestedTextTransform) return;
+    if (Object.keys(properties).length) activeObject.set(properties);
+    if (requestedTextTransform || (textLayoutChanged && activeObject.textTransform)) {
+        transformText(activeObject, requestedTextTransform ?? activeObject.textTransform);
+    }
     activeObject.setCoords();
     canvas.requestRenderAll();
 };
+

@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Canvas from "./Canvas";
 import MockupSwitcher from "./MockupSwitcher";
 import ThreeDPreview from "../3dpreview/ThreeDPreview";
+import { getInitialConfig } from "../../api/configApi"
 
 const PRODUCT_CONFIG = {
   threeDConfig: {
@@ -34,6 +35,14 @@ const PRODUCT_CONFIG = {
 const CanvasEditor = ({ onActiveCanvasChange }) => {
   const [activeView, setActiveView] = useState(PRODUCT_CONFIG.mockupViews[0].position);
   const canvasWorkspaceRef = useRef(null);
+  const [initialConfig, setInitialConfig] = useState({});
+
+  useEffect(() => {
+    getInitialConfig().then((config) => {
+      console.log(config);
+      setInitialConfig(config)
+    }).catch(console.error);
+  }, []);
 
   return (
     <div className="editor-container">
@@ -45,6 +54,7 @@ const CanvasEditor = ({ onActiveCanvasChange }) => {
             config={config}
             canvasWorkspaceRef={canvasWorkspaceRef}
             onActiveCanvasChange={onActiveCanvasChange}
+            initialConfig={initialConfig}
           />
         ))}
         <ThreeDPreview config={PRODUCT_CONFIG.threeDConfig} />

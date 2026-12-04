@@ -1,14 +1,25 @@
 import { clearSelectedProperties, initialProperties, setSelectedProperties } from "../../../store/PropertiesValue";
+import { restoreDistortion, transformText } from "./useTransformText";
 import {
     ensureCanvasLayerIds,
     findCanvasLayerByObject,
     getLayerSelectionMetadata,
 } from "./layerSelectionController";
 
+const restoreTextDistortions = (object) => {
+    if (object?.textTransform?.type === "distort") {
+        restoreDistortion(object);
+        object.initDimensions();
+        object.setCoords();
+    }
+    if (object?.type === "group") object.getObjects().forEach(restoreTextDistortions);
+};
+
 export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) => {
 
     const handleObjectAdded = (event) => {
         ensureCanvasLayerIds(canvas);
+        restoreTextDistortions(event.target);
         onObjectAdded(canvas, event, maskImage, config);
     };
     const handleObjectSelected = () => {
@@ -18,6 +29,15 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
         if (event.target === canvas.getActiveObject()) {
             onObjectSelected(event.target, dispatch, canvas);
         }
+    };
+    const handleTextChanged = (event) => {
+        if (event.target?.textTransform?.type && event.target.textTransform.type !== "normal") {
+            if (!transformText(event.target, event.target.textTransform)) {
+                transformText(event.target, { type: "normal" });
+            }
+            canvas.requestRenderAll();
+        }
+        handleObjectModified(event);
     };
     const handleSelectionCleared = () => dispatch(clearSelectedProperties());
     const handleGroupChildSelection = (event) => {
@@ -53,7 +73,7 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
     canvas.on('object:scaling', handleObjectModified);
     canvas.on('object:rotating', handleObjectModified);
     canvas.on('object:skewing', handleObjectModified);
-    canvas.on('text:changed', handleObjectModified);
+    canvas.on('text:changed', handleTextChanged);
     return () => {
         canvas.off("object:added", handleObjectAdded);
         canvas.off("selection:created", handleObjectSelected);
@@ -65,7 +85,7 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
         canvas.off("object:scaling", handleObjectModified);
         canvas.off("object:rotating", handleObjectModified);
         canvas.off("object:skewing", handleObjectModified);
-        canvas.off("text:changed", handleObjectModified);
+        canvas.off("text:changed", handleTextChanged);
     };
 };
 
@@ -124,10 +144,11 @@ export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
             linethrough: object.linethrough ?? defaults.typography.linethrough,
             charSpacing: object.charSpacing ?? defaults.typography.charSpacing,
             lineHeight: object.lineHeight ?? defaults.typography.lineHeight,
+            textColor: object.fill ?? defaults.typography.textColor,
+            textTransform: object.get("textTransform") ?? defaults.typography.textTransform,
         } : { ...defaults.typography },
         appearance: {
             opacity: (object.opacity ?? 1) * 100,
-            textColor: object.fill ?? defaults.appearance.textColor,
             stroke: object.stroke ?? defaults.appearance.stroke,
             strokeWidth: object.strokeWidth ?? defaults.appearance.strokeWidth,
         },

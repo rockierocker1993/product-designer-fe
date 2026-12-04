@@ -1,40 +1,35 @@
 import {
-	Bold,
-	Italic,
 	Underline,
 	Strikethrough,
-	Sparkles,
-	Waves,
-	SlidersHorizontal,
 } from "lucide-react";
 import CollapsibleSection from "../../../components/CollapsibleSection";
 import InputRange from "../../../components/InputRange";
 import ColorPicker from "../../../components/ColortPicker";
-import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough } from "../../../store/PropertiesValue";
+import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough, setTextTransform } from "../../../store/PropertiesValue";
 import { useDispatch, useSelector } from "react-redux";
 import {
-	TransformArch, TransformWave, TransformAngle, TransformDistort, 
+	TransformArch, TransformWave, TransformAngle, TransformDistort,
 	TransformCircle, TransformCustom, TransformFlag, TransformRise,
-	TextShadowExtrude,TextShadowDoubleOutline,
+	TextShadowExtrude, TextShadowDoubleOutline,
 	TextShadowDrop, TextShadowOutline,
 } from "../../../assets/images/icon";
 
 const transforActions = [
-	{ id: "arch", label: "Arc", icon: <TransformArch width={36} height={36}/> },
+	{ id: "arch", label: "Arc", icon: <TransformArch width={36} height={36} /> },
 	{ id: "distort", label: "Distort", icon: <TransformDistort width={36} height={36} /> },
 	{ id: "wave", label: "Wave", icon: <TransformWave width={36} height={36} /> },
-	{ id: "angle", label: "Wave", icon: <TransformAngle width={36} height={36}/> },
-	{ id: "rise", label: "Wave", icon: <TransformRise width={36} height={36}/> },
-	{ id: "custom", label: "Wave", icon: <TransformCustom width={36} height={36}/> },
-	{ id: "circle", label: "Wave", icon: <TransformCircle width={36} height={36}/> },
-	{ id: "flag", label: "Wave", icon: <TransformFlag width={36} height={36}/> },
+	{ id: "angle", label: "Angle", icon: <TransformAngle width={36} height={36} /> },
+	{ id: "rise", label: "Rise", icon: <TransformRise width={36} height={36} /> },
+	{ id: "custom", label: "Custom (coming soon)", icon: <TransformCustom width={36} height={36} /> },
+	{ id: "circle", label: "Circle", icon: <TransformCircle width={36} height={36} /> },
+	{ id: "flag", label: "Flag", icon: <TransformFlag width={36} height={36} /> },
 ];
 
 const textShadow = [
-	{ id: "outline", label: "Outline", icon: <TextShadowOutline width={36} height={36} fill="var(--editor-text)"/> },
-	{ id: "drop", label: "Shadow", icon: <TextShadowDrop width={36} height={36} fill="var(--editor-text)"/> },
-	{ id: "extrude", label: "3D Shadow", icon: <TextShadowExtrude width={36} height={36} fill="var(--editor-text)"/> },
-	{ id: "double-outline", label: "Double Outline", icon: <TextShadowDoubleOutline width={36} height={36} fill="var(--editor-text)"/> },
+	{ id: "outline", label: "Outline", icon: <TextShadowOutline width={36} height={36} fill="var(--editor-text)" /> },
+	{ id: "drop", label: "Shadow", icon: <TextShadowDrop width={36} height={36} fill="var(--editor-text)" /> },
+	{ id: "extrude", label: "3D Shadow", icon: <TextShadowExtrude width={36} height={36} fill="var(--editor-text)" /> },
+	{ id: "double-outline", label: "Double Outline", icon: <TextShadowDoubleOutline width={36} height={36} fill="var(--editor-text)" /> },
 ];
 
 const TextProperties = ({ showFontPicker }) => {
@@ -157,13 +152,18 @@ const TextProperties = ({ showFontPicker }) => {
 
 			<CollapsibleSection title="Transformation">
 				<div className="btn-row" role="group" aria-label="Transformation effects">
+					<button type="button" className="chip-btn" onClick={() => dispatch(setTextTransform({ data: { type: "normal" }, renderObject: true }))}>Normal</button>
 					{(() => {
 						const buttons = [];
 						for (let i = 0; i < 4; i++) {
 							const item = transforActions[i];
-							const Icon = item.icon;
 							buttons.push(
-								<button key={item.id} className="chip-btn" type="button" title={item.label}>
+								<button
+									onClick={() => dispatch(setTextTransform({ data: { type: item.id }, renderObject: true }))}
+									key={item.id}
+									className="chip-btn"
+									type="button"
+									title={item.label}>
 									{item.icon}
 								</button>
 							);
@@ -176,9 +176,14 @@ const TextProperties = ({ showFontPicker }) => {
 						const buttons = [];
 						for (let i = 4; i < transforActions.length; i++) {
 							const item = transforActions[i];
-							const Icon = item.icon;
 							buttons.push(
-								<button key={item.id} className="chip-btn" type="button" title={item.label}>
+								<button
+									onClick={() => dispatch(setTextTransform({ data: { type: item.id }, renderObject: true }))}
+									key={item.id}
+									className="chip-btn"
+									type="button"
+									disabled={item.id === "custom"}
+									title={item.label}>
 									{item.icon}
 								</button>
 							);
@@ -253,7 +258,7 @@ const TextProperties = ({ showFontPicker }) => {
 						const Icon = item.icon;
 						return (
 							<button key={item.id} className="chip-btn" type="button" title={item.label}>
-								{Icon}	
+								{Icon}
 							</button>
 						);
 					})}

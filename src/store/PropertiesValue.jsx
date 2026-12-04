@@ -23,11 +23,17 @@ export const initialProperties = {
     underline: false,
     linethrough: false,
     charSpacing: 0,
-    lineHeight: 1.16
+    lineHeight: 1.16,
+    textColor: "#000000",
+    textTransform: {
+      type: "normal",
+      fabricPath: null,
+      directionInverted: false, //for type circle
+      curve: 50, //for type angle,arch,rise ,wave and flag
+    },
   },
   appearance: {
     opacity: 100,
-    textColor: "#000000",
     stroke: "#000000",
     strokeWidth: 0,
   },
@@ -82,7 +88,6 @@ const propertiesValue = createSlice({
     setOriginX: updateProperty("transform", "originX"),
     setOriginY: updateProperty("transform", "originY"),
     setOpacity: updateProperty("appearance", "opacity"),
-    setTextColor: updateProperty("appearance", "textColor"),
     setStroke: updateProperty("appearance", "stroke"),
     setStrokeWidth: updateProperty("appearance", "strokeWidth"),
     setFontFamily: updateProperty("typography", "fontFamily"),
@@ -96,14 +101,16 @@ const propertiesValue = createSlice({
     setFontWeightList: updateProperty("metadata", "fontWeightList"),
     setCharSpacing: updateProperty("typography", "charSpacing"),
     setLineHeight: updateProperty("typography", "lineHeight"),
+    setTextTransform: updateProperty("typography", "textTransform"),
+    setTextColor: updateProperty("typography", "textColor"),
   },
 });
 
 export const {
   clearSelectedProperties, setSelectedProperties, acknowledgeChanges, setAngle, setSkewX, setSkewY, setFlipX, setFlipY,
   setWidth, setHeight, setLeft, setTop, setOriginX, setOriginY,
-  setOpacity, setTextColor, setStroke, setStrokeWidth, setFontFamily,
+  setOpacity, setStroke, setStrokeWidth, setFontFamily,
   setFontSize, setFontWeight, setFontStyle, setTextAlign, setUnderline,
-    setLinethrough, setFontStyleList, setFontWeightList, setCharSpacing, setLineHeight,
+  setLinethrough, setFontStyleList, setFontWeightList, setCharSpacing, setLineHeight, setTextTransform, setTextColor,
 } = propertiesValue.actions;
 export default propertiesValue.reducer;

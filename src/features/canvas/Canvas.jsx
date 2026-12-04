@@ -6,7 +6,7 @@ import {
   resizeCanvas,
   transformSelectedObject,
 } from "./controll/canvasController";
-import { addImage, addText } from "./controll/canvasAddItemControll";
+import { useCanvas } from "./controll/canvasController";
 import "../../assets/css/canvas.css";
 import CanvasControls from "./CanvasControls";
 import { alignment } from "../../store/ObjectAlignment";
@@ -21,6 +21,7 @@ export default function Canvas({
   config,
   canvasWorkspaceRef,
   onActiveCanvasChange,
+  initialConfig,
 }) {
   const dispatch = useDispatch();
   const canvasRef = useRef(null);
@@ -33,25 +34,7 @@ export default function Canvas({
   const objectAlignment = useSelector((state) => state.objectAligment.alignment);
   const propertiesValue = useSelector((state) => state.propertiesValue);
 
-  useEffect(() => {
-    if (!fabricRef.current || !isActive || !canvasItem) return;
-
-    if (canvasItem.type === "image") {
-      addImage(
-        fabricRef.current,
-        canvasItem.data.id,
-        canvasItem.data.urlThumbnail,
-        { boundary: calculatedBoundaryRef.current },
-      );
-    } else if (canvasItem.type === "text") {
-      addText(
-        fabricRef.current,
-        canvasItem.data.id,
-        canvasItem.data.text,
-        { boundary: calculatedBoundaryRef.current },
-      );
-    }
-  }, [canvasItem, isActive]);
+  useCanvas(canvasItem, isActive, canvasZoom, fabricRef, calculatedBoundaryRef, initialConfig);
 
   useEffect(() => {
     if (!fabricRef.current || !isActive || !objectAlignment) return;
