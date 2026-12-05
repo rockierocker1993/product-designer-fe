@@ -1,11 +1,17 @@
 import {
 	Underline,
 	Strikethrough,
+	Italic,
+	AlignCenter,
+	AlignLeft,
+	AlignRight,
+	AlignJustify,
+	Bold,
 } from "lucide-react";
 import CollapsibleSection from "../../../components/CollapsibleSection";
 import InputRange from "../../../components/InputRange";
 import ColorPicker from "../../../components/ColortPicker";
-import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough, setTextTransform } from "../../../store/PropertiesValue";
+import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough, setTextTransform, setFontStyle, setTextAlign } from "../../../store/PropertiesValue";
 import { useDispatch, useSelector } from "react-redux";
 import { useState } from "react";
 import {
@@ -41,9 +47,9 @@ const TextProperties = ({ showProperties }) => {
 	const handleTransformSelect = (id) => {
 		setTransformSelected((prev) => {
 			const newValue = prev === id ? null : id;
-			dispatch(setTextTransform({ data:{ type: newValue ?? "normal" }, renderObject: true }));
+			dispatch(setTextTransform({ data: { type: newValue ?? "normal" }, renderObject: true }));
 			return newValue;
-		});		
+		});
 	};
 
 	return (
@@ -77,7 +83,7 @@ const TextProperties = ({ showProperties }) => {
 					<button className="outline-btn" style={{ fontFamily: typography.fontFamily, fontSize: 20, fontWeight: "700" }} type="button" onClick={() => showProperties("font-picker")}>{typography.fontFamily ?? "Font Family"}</button>
 				</label>
 				<label className="field-label">
-					<span>Weight</span>
+					<span>Font Weight</span>
 					<select
 						className="input"
 						value={typography.fontWeight}
@@ -95,7 +101,6 @@ const TextProperties = ({ showProperties }) => {
 							className="input"
 							type="number"
 							min="0"
-							max="100"
 							step="1"
 							value={typography.fontSize ?? ""}
 							onChange={(e) => dispatch(setFontSize({ data: Number(e.target.value), renderObject: true }))}
@@ -108,7 +113,6 @@ const TextProperties = ({ showProperties }) => {
 							value={typography.charSpacing ?? 0}
 							type="number"
 							min="0"
-							max="100"
 							step="1"
 							aria-label="Line spacing"
 							onChange={(e) => dispatch(setCharSpacing({ data: Number(e.target.value), renderObject: true }))}
@@ -137,7 +141,65 @@ const TextProperties = ({ showProperties }) => {
 				</div>
 				<div className="btn-row" role="group" aria-label="Text style actions">
 					<button
-						className={`icon-btn ${typography.underline ? "is-active" : ""}`.trim()}
+						className={`icon-btn-border ${typography.textAlign === "left" ? "is-active" : ""}`.trim()}
+						type="button"
+						aria-label="Left"
+						onClick={() => dispatch(setTextAlign({ data: typography.textAlign === "left" ? "left" : "left", renderObject: true }))}
+					>
+						<AlignLeft size={14} />
+					</button>
+					<button
+						className={`icon-btn-border ${typography.textAlign === "center" ? "is-active" : ""}`.trim()}
+						type="button"
+						aria-label="Center"
+						onClick={() => dispatch(setTextAlign({ data: typography.textAlign === "center" ? "left" : "center", renderObject: true }))}
+					>
+						<AlignCenter size={14} />
+					</button>
+					<button
+						className={`icon-btn-border ${typography.textAlign === "right" ? "is-active" : ""}`.trim()}
+						type="button"
+						aria-label="Right"
+						onClick={() => dispatch(setTextAlign({ data: typography.textAlign === "right" ? "left" : "right", renderObject: true }))}
+					>
+						<AlignRight size={14} />
+					</button>
+					<button
+						className={`icon-btn-border ${typography.textAlign === "justify" ? "is-active" : ""}`.trim()}
+						type="button"
+						aria-label="Justify"
+						onClick={() => dispatch(setTextAlign({ data: typography.textAlign === "justify" ? "left" : "justify", renderObject: true }))}
+					>
+						<AlignJustify size={14} />
+					</button>
+				</div>
+				<div className="btn-row" role="group" aria-label="Text style actions">
+					{
+						metadata.fontWeightList.some((item) => item.key === "bold") && (
+							<button
+								className={`icon-btn-border ${typography.fontWeight === "bold" ? "is-active" : ""}`.trim()}
+								type="button"
+								aria-label="Bold"
+								onClick={() => dispatch(setFontWeight({ data: typography.fontWeight === "bold" ? "normal" : "bold", renderObject: true }))}
+							>
+								<Bold size={14} />
+							</button>
+						)
+					}
+					{
+						metadata.fontStyleList.some((item) => item.key === "italic") && (
+							<button
+								className={`icon-btn-border ${typography.fontStyle === "italic" ? "is-active" : ""}`.trim()}
+								type="button"
+								aria-label="Italic"
+								onClick={() => dispatch(setFontStyle({ data: typography.fontStyle === "italic" ? "normal" : "italic", renderObject: true }))}
+							>
+								<Italic size={14} />
+							</button>
+						)
+					}
+					<button
+						className={`icon-btn-border ${typography.underline ? "is-active" : ""}`.trim()}
 						type="button"
 						aria-label="Underline"
 						onClick={() => dispatch(setUnderline({ data: !typography.underline, renderObject: true }))}
@@ -145,7 +207,7 @@ const TextProperties = ({ showProperties }) => {
 						<Underline size={14} />
 					</button>
 					<button
-						className={`icon-btn ${typography.linethrough ? "is-active" : ""}`.trim()}
+						className={`icon-btn-border ${typography.linethrough ? "is-active" : ""}`.trim()}
 						type="button"
 						aria-label="Strike through"
 						onClick={() => dispatch(setLinethrough({ data: !typography.linethrough, renderObject: true }))}

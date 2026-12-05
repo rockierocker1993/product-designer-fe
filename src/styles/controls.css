@@ -191,7 +191,8 @@
 }
 
 .icon-btn,
-.chip-btn {
+.chip-btn,
+.icon-btn-border {
   color: var(--editor-text);
   cursor: pointer;
 }
@@ -205,6 +206,19 @@
   justify-content: center;
   background: transparent;
   border: none;
+  border-radius: 4px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.icon-btn-border {
+  border: 1px solid var(--editor-border-strong);
+  width: 28px;
+  height: 28px;
+  padding: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
   border-radius: 4px;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -228,7 +242,9 @@
 .icon-btn:hover,
 .chip-btn:hover,
 .icon-btn.is-active,
-.chip-btn.is-active {
+.chip-btn.is-active,
+.icon-btn-border.is-active,
+.icon-btn-border:hover {
   border-color: var(--editor-focus);
   background: var(--editor-accent-soft);
 }

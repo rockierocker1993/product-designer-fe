@@ -1,4 +1,3 @@
-import { renderSvgIcon } from "../IconConstant"
 
 export const getImageDimensions = (file) => {
     return new Promise((resolve, reject) => {
@@ -19,13 +18,4 @@ export const getImageDimensions = (file) => {
 
         image.src = objectUrl;
     });
-};
-
-export const buildSvgIcon = (svgString, prop) => {
-    const svgContent = renderSvgIcon(svgString, prop);
-    const svg = new Blob([svgContent], { type: "image/svg+xml" });
-    const url = URL.createObjectURL(svg);
-    const img = new Image();
-    img.src = url;
-    return img;
 };

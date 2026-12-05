@@ -10,3 +10,7 @@ export { default as TextShadowExtrude } from "./TextShadowExtrude.svg?react";
 export { default as TextShadowDoubleOutline } from "./TextShadowDoubleOutline.svg?react";
 export { default as TextShadowDrop } from "./TextShadowDrop.svg?react";
 export { default as TextShadowOutline } from "./TextShadowOutline.svg?react";
+export { default as TransformControlDelete } from "./TransformControlDelete.svg?react";
+export { default as TransformControlDuplicate } from "./TransformControlDuplicate.svg?react";
+export { default as TransformControlRotate } from "./TransformControlRotate.svg?react";
+export { default as TransformControlResize } from "./TransformControlResize.svg?react";
