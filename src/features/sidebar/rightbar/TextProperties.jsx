@@ -7,6 +7,7 @@ import InputRange from "../../../components/InputRange";
 import ColorPicker from "../../../components/ColortPicker";
 import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough, setTextTransform } from "../../../store/PropertiesValue";
 import { useDispatch, useSelector } from "react-redux";
+import { useState } from "react";
 import {
 	TransformArch, TransformWave, TransformAngle, TransformDistort,
 	TransformCircle, TransformCustom, TransformFlag, TransformRise,
@@ -14,7 +15,7 @@ import {
 	TextShadowDrop, TextShadowOutline,
 } from "../../../assets/images/icon";
 
-const transforActions = [
+const transformActions = [
 	{ id: "arch", label: "Arc", icon: <TransformArch width={36} height={36} /> },
 	{ id: "distort", label: "Distort", icon: <TransformDistort width={36} height={36} /> },
 	{ id: "wave", label: "Wave", icon: <TransformWave width={36} height={36} /> },
@@ -32,14 +33,24 @@ const textShadow = [
 	{ id: "double-outline", label: "Double Outline", icon: <TextShadowDoubleOutline width={36} height={36} fill="var(--editor-text)" /> },
 ];
 
-const TextProperties = ({ setFontFickerIsOpen }) => {
+const TextProperties = ({ showProperties }) => {
+	const [transformSelected, setTransformSelected] = useState(null);
 	const dispatch = useDispatch();
 	const { typography, appearance, metadata } = useSelector((state) => state.propertiesValue);
+
+	const handleTransformSelect = (id) => {
+		setTransformSelected((prev) => {
+			const newValue = prev === id ? null : id;
+			dispatch(setTextTransform({ data:{ type: newValue ?? "normal" }, renderObject: true }));
+			return newValue;
+		});		
+	};
+
 	return (
 		<>
 			<h4 className="section-title mb-1 mt-2">Text Color</h4>
 			<ColorPicker
-				colorHex={appearance.textColor}
+				colorHex={typography.textColor}
 				onChange={(colorHex) => dispatch(setTextColor({ data: colorHex, renderObject: true }))}
 			/>
 			<button className="outline-btn" type="button">
@@ -63,7 +74,7 @@ const TextProperties = ({ setFontFickerIsOpen }) => {
 			<CollapsibleSection title="Text Style">
 				<label className="field-label">
 					<span>Font Family</span>
-					<button className="outline-btn" style={{ fontFamily: typography.fontFamily, fontSize: 20, fontWeight: "700" }} type="button" onClick={() => setFontFickerIsOpen(true)}>{typography.fontFamily ?? "Font Family"}</button>
+					<button className="outline-btn" style={{ fontFamily: typography.fontFamily, fontSize: 20, fontWeight: "700" }} type="button" onClick={() => showProperties("font-picker")}>{typography.fontFamily ?? "Font Family"}</button>
 				</label>
 				<label className="field-label">
 					<span>Weight</span>
@@ -125,12 +136,6 @@ const TextProperties = ({ setFontFickerIsOpen }) => {
 					</label>
 				</div>
 				<div className="btn-row" role="group" aria-label="Text style actions">
-					{/* <button className="icon-btn is-active" type="button" aria-label="Bold">
-						<Bold size={14} />
-					</button>
-					<button className={`icon-btn ${typography.underline ? "is-active" : ""}`.trim()} type="button" aria-label="Italic">
-						<Italic size={14} />
-					</button> */}
 					<button
 						className={`icon-btn ${typography.underline ? "is-active" : ""}`.trim()}
 						type="button"
@@ -152,16 +157,15 @@ const TextProperties = ({ setFontFickerIsOpen }) => {
 
 			<CollapsibleSection title="Transformation">
 				<div className="btn-row" role="group" aria-label="Transformation effects">
-					<button type="button" className="chip-btn" onClick={() => dispatch(setTextTransform({ data: { type: "normal" }, renderObject: true }))}>Normal</button>
 					{(() => {
 						const buttons = [];
 						for (let i = 0; i < 4; i++) {
-							const item = transforActions[i];
+							const item = transformActions[i];
 							buttons.push(
 								<button
-									onClick={() => dispatch(setTextTransform({ data: { type: item.id }, renderObject: true }))}
+									onClick={() => handleTransformSelect(item.id)}
 									key={item.id}
-									className="chip-btn"
+									className={`chip-btn ${item.id == transformSelected ? "is-active" : ""}`.trim()}
 									type="button"
 									title={item.label}>
 									{item.icon}
@@ -174,13 +178,13 @@ const TextProperties = ({ setFontFickerIsOpen }) => {
 				<div className="btn-row" role="group" aria-label="Transformation effects">
 					{(() => {
 						const buttons = [];
-						for (let i = 4; i < transforActions.length; i++) {
-							const item = transforActions[i];
+						for (let i = 4; i < transformActions.length; i++) {
+							const item = transformActions[i];
 							buttons.push(
 								<button
-									onClick={() => dispatch(setTextTransform({ data: { type: item.id }, renderObject: true }))}
+									onClick={() => handleTransformSelect(item.id)}
 									key={item.id}
-									className="chip-btn"
+									className={`chip-btn ${item.id == transformSelected ? "is-active" : ""}`.trim()}
 									type="button"
 									title={item.label}>
 									{item.icon}

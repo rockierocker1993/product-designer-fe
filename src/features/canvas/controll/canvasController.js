@@ -401,4 +401,3 @@ export const transformSelectedObject = (canvas, propertiesValue) => {
     activeObject.setCoords();
     canvas.requestRenderAll();
 };
-

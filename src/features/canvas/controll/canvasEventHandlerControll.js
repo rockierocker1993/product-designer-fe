@@ -5,7 +5,8 @@ import {
     findCanvasLayerByObject,
     getLayerSelectionMetadata,
 } from "./layerSelectionController";
-import { showProperties, setFontFickerIsOpen } from "../../../store/Properties";
+import { showProperties, setFontPickerIsOpen } from "../../../store/Properties";
+import { handleShowProperties } from "../../sidebar/rightbar/controll/righbarControll";
 
 const restoreTextDistortions = (object) => {
     if (object?.textTransform?.type === "distort") {
@@ -25,6 +26,8 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
     };
     const handleObjectSelected = () => {
         onObjectSelected(canvas.getActiveObject(), dispatch, canvas);
+        const isText = ["textbox", "i-text", "text"].includes(canvas.getActiveObject()?.type);
+        handleShowProperties(isText ? "text" : null, dispatch);
     };
     const handleObjectModified = (event) => {
         if (event.target === canvas.getActiveObject()) {
@@ -42,8 +45,7 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
     };
     const handleSelectionCleared = () => {
         dispatch(clearSelectedProperties());
-        dispatch(showProperties(null));
-        dispatch(setFontFickerIsOpen(false));
+        dispatch(showProperties("default"));
     };
     const handleGroupChildSelection = (event) => {
         if (!event?.isClick || canvas.getActiveObject()?.type === "activeSelection") {
@@ -163,11 +165,6 @@ export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
             fontWeightList: isText ? (object.get("fontWeightList") ?? []) : [],
         },
     }));
-    
-    dispatch(showProperties(isText ? "text" : null));
-    if (!isText) {
-        dispatch(setFontFickerIsOpen(false));
-    }
 };
 
 export const applyImageShapeTransparency = (

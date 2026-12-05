@@ -1,4 +1,5 @@
 import { searchFonts } from "../../../../api/propertiesApi"
+import { showProperties } from "../../../../store/Properties";
 import { fontManager } from "../../../../utils/FontManager";
 
 export const fetchFonts = async (page = 1, size = 10, query = "") => {
@@ -21,3 +22,6 @@ export const fetchFonts = async (page = 1, size = 10, query = "") => {
 
 };
 
+export const handleShowProperties = (properties, dispatch) => {
+    dispatch(showProperties(properties));
+};

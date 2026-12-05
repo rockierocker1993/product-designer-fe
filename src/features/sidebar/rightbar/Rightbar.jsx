@@ -9,15 +9,13 @@ import {
   setFontStyleList,
   setFontWeightList,
 } from "../../../store/PropertiesValue";
-import { setFontFickerIsOpen } from "../../../store/Properties";
 import { useDispatch } from "react-redux";
 import TextProperties from "./TextProperties";
+import { showProperties } from "../../../store/Properties";
 
 const Rightbar = () => {
   const dispatch = useDispatch();
-  const { properties, fontFickerIsOpen } = useSelector((state) => state.properties);
-
-  const handleFontPicker = (isOpen) => dispatch(setFontFickerIsOpen(isOpen));
+  const { properties } = useSelector((state) => state.properties);
 
   const handleFontSelect = useCallback((font) => {
     dispatch(setFontStyleList({ data: font.fontStyle, renderObject: false }));
@@ -25,37 +23,39 @@ const Rightbar = () => {
     dispatch(setFontFamily({ data: font.name, renderObject: true }));
   }, []);
 
+  const handleShowProperties = (property) => dispatch(showProperties(property));
+
   return (
     <aside className="rightbar-container" aria-label="Editor right sidebar">
       <header className="rightbar-container-header">
-        {fontFickerIsOpen && properties === "text" && (
+        {properties === "font-picker" &&
           <>
             <button
               type="button"
               className="icon-btn"
-              onClick={() => handleFontPicker(false)}
+              onClick={() => handleShowProperties("text")}
               aria-label="Back to text properties"
             >
               <MoveLeft size={24} />
             </button>
             <h4 className="section-title">Font</h4>
           </>
-        )}
-        {!fontFickerIsOpen && (
+        }
+        {properties === "text" &&
           <>
             <h3>Text Properties</h3>
             <p className="section-title">Control your selected text style</p>
           </>
-        )}
+        }
       </header>
-      {fontFickerIsOpen && properties === "text" && <FontPicker onSelect={handleFontSelect} />}
-      {(!fontFickerIsOpen || (fontFickerIsOpen && !properties)) && (
+      {properties === "font-picker" &&
+        <FontPicker onSelect={handleFontSelect} />
+      }
+      {properties === "text" &&
         <Properties >
-          {properties === "text" && (
-            <TextProperties setFontFickerIsOpen={handleFontPicker} />
-          )}
+          <TextProperties showProperties={handleShowProperties} />
         </Properties>
-      )}
+      }
     </aside>
   );
 };

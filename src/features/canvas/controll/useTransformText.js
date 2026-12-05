@@ -104,6 +104,7 @@ function clearDistortion(text) {
 }
 
 export function transformText(text, value) {
+
     if (!value || !["normal", "circle", "distort", "custom", ...PATH_TYPES].includes(value.type)) {
         console.warn("Unsupported text transformation:", value?.type);
         return false;
