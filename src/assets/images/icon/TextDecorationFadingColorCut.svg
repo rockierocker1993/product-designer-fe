@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <defs>
+    <clipPath id="decoration-fading-cut">
+      <path d="M16 4h4l10 27h-6l-2-5h-8l-2 5H6L16 4Zm2 9-2.5 8h5L18 13Z" clip-rule="evenodd"/>
+    </clipPath>
+    <linearGradient id="decoration-fading-gradient" x1="0" y1="8" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+      <stop offset="1" stop-color="currentColor"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 4h4l10 27h-6l-2-5h-8l-2 5H6L16 4Zm2 9-2.5 8h5L18 13Z" fill="currentColor" fill-rule="evenodd" opacity=".35"/>
+  <path d="M0 0h36v36H0z" fill="url(#decoration-fading-gradient)" clip-path="url(#decoration-fading-cut)"/>
+</svg>

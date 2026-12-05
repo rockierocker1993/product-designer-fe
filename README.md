@@ -226,6 +226,18 @@ UI edits. Fabric objects retain their native flat properties, with font lists
 and IDs serialized as custom properties. Selecting or modifying an object maps
 those properties back into the editor state.
 
+Text Shadow applies one effect at a time: drop shadow uses offset, angle and
+blur; 3D shadow uses offset and angle; outline and double outline use outline
+width. All effects share a color and opacity. Their settings are stored on the
+Fabric text object, so selection, duplication and undo/redo retain them without
+changing the text's existing border.
+
+Text Decoration applies one effect at a time: Color Cut and Fading Color Cut
+color the lower part of the text; Horizontal Line and Oblique Line add patterns
+inside the letters. Color and opacity are shared, while Distance controls the
+cut position or line spacing and Weight controls the fade or line thickness.
+Decoration settings are retained on the Fabric text object.
+
 The editor currently has no design save/load or persisted Redux-state workflow.
 Fabric JSON remains flat and existing objects without font metadata use empty
 lists, so no Redux-state migration is necessary.

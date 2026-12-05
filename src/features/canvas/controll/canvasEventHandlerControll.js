@@ -1,5 +1,6 @@
 import { clearSelectedProperties, initialProperties, setSelectedProperties } from "../../../store/PropertiesValue";
 import { restoreDistortion, transformText } from "./useTransformText";
+import { startPathEdit, stopPathEdit } from "./pathEditor";
 import {
     ensureCanvasLayerIds,
     findCanvasLayerByObject,
@@ -25,8 +26,12 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
         onObjectAdded(canvas, event, maskImage, config);
     };
     const handleObjectSelected = () => {
-        onObjectSelected(canvas.getActiveObject(), dispatch, canvas);
-        const isText = ["textbox", "i-text", "text"].includes(canvas.getActiveObject()?.type);
+        const object = canvas.getActiveObject();
+        onObjectSelected(object, dispatch, canvas);
+        const isText = ["textbox", "i-text", "text"].includes(object?.type);
+        if (isText && object.textTransform?.type === "custom") {
+            startPathEdit(canvas, object);
+        }
         handleShowProperties(isText ? "text" : null, dispatch);
     };
     const handleObjectModified = (event) => {
@@ -38,6 +43,7 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
         if (event.target?.textTransform?.type && event.target.textTransform.type !== "normal") {
             if (!transformText(event.target, event.target.textTransform)) {
                 transformText(event.target, { type: "normal" });
+                stopPathEdit(canvas);
             }
             canvas.requestRenderAll();
         }
@@ -82,6 +88,7 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
     canvas.on('object:skewing', handleObjectModified);
     canvas.on('text:changed', handleTextChanged);
     return () => {
+        stopPathEdit(canvas);
         canvas.off("object:added", handleObjectAdded);
         canvas.off("selection:created", handleObjectSelected);
         canvas.off("selection:updated", handleObjectSelected);
@@ -153,6 +160,8 @@ export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
             lineHeight: object.lineHeight ?? defaults.typography.lineHeight,
             textColor: object.fill ?? defaults.typography.textColor,
             textTransform: object.get("textTransform") ?? defaults.typography.textTransform,
+            textShadow: object.get("textShadow") ?? defaults.typography.textShadow,
+            textDecorationEffect: object.get("textDecorationEffect") ?? defaults.typography.textDecorationEffect,
         } : { ...defaults.typography },
         appearance: {
             opacity: (object.opacity ?? 1) * 100,

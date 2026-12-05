@@ -14,3 +14,7 @@ export { default as TransformControlDelete } from "./TransformControlDelete.svg?
 export { default as TransformControlDuplicate } from "./TransformControlDuplicate.svg?react";
 export { default as TransformControlRotate } from "./TransformControlRotate.svg?react";
 export { default as TransformControlResize } from "./TransformControlResize.svg?react";
+export { default as TextDecorationColorCut } from "./TextDecorationColorCut.svg?react";
+export { default as TextDecorationFadingColorCut } from "./TextDecorationFadingColorCut.svg?react";
+export { default as TextDecorationHorizontalLine } from "./TextDecorationHorizontalLine.svg?react";
+export { default as TextDecorationObliqueLine } from "./TextDecorationObliqueLine.svg?react";

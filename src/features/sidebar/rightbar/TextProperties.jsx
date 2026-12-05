@@ -11,23 +11,23 @@ import {
 import CollapsibleSection from "../../../components/CollapsibleSection";
 import InputRange from "../../../components/InputRange";
 import ColorPicker from "../../../components/ColortPicker";
-import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough, setTextTransform, setFontStyle, setTextAlign } from "../../../store/PropertiesValue";
+import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough, setTextTransform, setTextShadow, setTextDecorationEffect, setFontStyle, setTextAlign } from "../../../store/PropertiesValue";
 import { useDispatch, useSelector } from "react-redux";
-import { useState } from "react";
 import {
 	TransformArch, TransformWave, TransformAngle, TransformDistort,
 	TransformCircle, TransformCustom, TransformFlag, TransformRise,
 	TextShadowExtrude, TextShadowDoubleOutline,
 	TextShadowDrop, TextShadowOutline,
+	TextDecorationColorCut, TextDecorationFadingColorCut, TextDecorationHorizontalLine, TextDecorationObliqueLine,
 } from "../../../assets/images/icon";
 
 const transformActions = [
+	{ id: "custom", label: "Custom", icon: <TransformCustom width={36} height={36} /> },
 	{ id: "arch", label: "Arc", icon: <TransformArch width={36} height={36} /> },
 	{ id: "distort", label: "Distort", icon: <TransformDistort width={36} height={36} /> },
 	{ id: "wave", label: "Wave", icon: <TransformWave width={36} height={36} /> },
 	{ id: "angle", label: "Angle", icon: <TransformAngle width={36} height={36} /> },
 	{ id: "rise", label: "Rise", icon: <TransformRise width={36} height={36} /> },
-	{ id: "custom", label: "Custom", icon: <TransformCustom width={36} height={36} /> },
 	{ id: "circle", label: "Circle", icon: <TransformCircle width={36} height={36} /> },
 	{ id: "flag", label: "Flag", icon: <TransformFlag width={36} height={36} /> },
 ];
@@ -39,18 +39,38 @@ const textShadow = [
 	{ id: "double-outline", label: "Double Outline", icon: <TextShadowDoubleOutline width={36} height={36} fill="var(--editor-text)" /> },
 ];
 
+const textDecoration = [
+	{ id: "color-cut", label: "Color Cut", icon: <TextDecorationColorCut width={36} height={36} fill="var(--editor-text)" /> },
+	{ id: "fading-color-cut", label: "Fading Color Cut", icon: <TextDecorationFadingColorCut width={36} height={36} fill="var(--editor-text)" /> },
+	{ id: "horizontal-line", label: "Horizontal Line", icon: <TextDecorationHorizontalLine width={36} height={36} fill="var(--editor-text)" /> },
+	{ id: "oblique-line", label: "Oblique Line", icon: <TextDecorationObliqueLine width={36} height={36} fill="var(--editor-text)" /> },
+];
+
 const TextProperties = ({ showProperties }) => {
-	const [transformSelected, setTransformSelected] = useState(null);
 	const dispatch = useDispatch();
 	const { typography, appearance, metadata } = useSelector((state) => state.propertiesValue);
+	const boldWeight = metadata.fontWeightList.find((weight) =>
+		[weight.key, weight.value, weight.label].some((value) => ["bold", "700"].includes(String(value).toLowerCase()))
+	);
+	const normalWeight = metadata.fontWeightList.find((weight) =>
+		weight !== boldWeight && [weight.key, weight.value, weight.label].some((value) => ["normal", "regular", "400"].includes(String(value).toLowerCase()))
+	) ?? metadata.fontWeightList.find((weight) => weight !== boldWeight);
+	const isBold = boldWeight && String(typography.fontWeight) === String(boldWeight.value);
 
 	const handleTransformSelect = (id) => {
-		setTransformSelected((prev) => {
-			const newValue = prev === id ? null : id;
-			dispatch(setTextTransform({ data: { type: newValue ?? "normal" }, renderObject: true }));
-			return newValue;
-		});
+		const type = typography.textTransform?.type === id ? "normal" : id;
+		dispatch(setTextTransform({ data: { type }, renderObject: true }));
 	};
+	const shadow = typography.textShadow;
+	const updateShadow = (changes) => dispatch(setTextShadow({
+		data: { ...shadow, ...changes },
+		renderObject: true,
+	}));
+	const decoration = typography.textDecorationEffect;
+	const updateDecoration = (changes) => dispatch(setTextDecorationEffect({
+		data: { ...decoration, ...changes },
+		renderObject: true,
+	}));
 
 	return (
 		<>
@@ -175,12 +195,14 @@ const TextProperties = ({ showProperties }) => {
 				</div>
 				<div className="btn-row" role="group" aria-label="Text style actions">
 					{
-						metadata.fontWeightList.some((item) => item.key === "bold") && (
+						boldWeight && (
 							<button
-								className={`icon-btn-border ${typography.fontWeight === "bold" ? "is-active" : ""}`.trim()}
+								className={`icon-btn-border ${isBold ? "is-active" : ""}`.trim()}
 								type="button"
 								aria-label="Bold"
-								onClick={() => dispatch(setFontWeight({ data: typography.fontWeight === "bold" ? "normal" : "bold", renderObject: true }))}
+								aria-pressed={Boolean(isBold)}
+								disabled={isBold && !normalWeight}
+								onClick={() => dispatch(setFontWeight({ data: String(isBold ? normalWeight.value : boldWeight.value), renderObject: true }))}
 							>
 								<Bold size={14} />
 							</button>
@@ -227,7 +249,7 @@ const TextProperties = ({ showProperties }) => {
 								<button
 									onClick={() => handleTransformSelect(item.id)}
 									key={item.id}
-									className={`chip-btn ${item.id == transformSelected ? "is-active" : ""}`.trim()}
+									className={`chip-btn ${item.id === typography.textTransform?.type ? "is-active" : ""}`.trim()}
 									type="button"
 									title={item.label}>
 									{item.icon}
@@ -246,7 +268,7 @@ const TextProperties = ({ showProperties }) => {
 								<button
 									onClick={() => handleTransformSelect(item.id)}
 									key={item.id}
-									className={`chip-btn ${item.id == transformSelected ? "is-active" : ""}`.trim()}
+									className={`chip-btn ${item.id === typography.textTransform?.type ? "is-active" : ""}`.trim()}
 									type="button"
 									title={item.label}>
 									{item.icon}
@@ -259,108 +281,73 @@ const TextProperties = ({ showProperties }) => {
 			</CollapsibleSection>
 
 			<CollapsibleSection title="Text Shadow">
-				<div className="btn-row" role="group" aria-label="Transformation effects">
+				<div className="btn-row" role="group" aria-label="Text shadow effects">
 					{textShadow.map((item) => {
 						return (
-							<button key={item.id} className="chip-btn" type="button" title={item.label}>
+							<button
+								key={item.id}
+								className={`chip-btn ${shadow.type === item.id ? "is-active" : ""}`.trim()}
+								type="button"
+								title={item.label}
+								aria-label={item.label}
+								aria-pressed={shadow.type === item.id}
+								onClick={() => updateShadow({ type: shadow.type === item.id ? "none" : item.id })}
+							>
 								{item.icon}
 							</button>
 						);
 					})}
 				</div>
-				<div className="color-row">
-					<input
-						className="input-color-picker"
-						type="color"
-						defaultValue="#FFFFFF"
-						aria-label="Text color"
-					/>
-					<span className="percentage-badge">#FFFFFF</span>
-					<div className="percentage-badge input-percentage">
-						<input
-							type="number"
-							min="1"
-							max="100"
-							step="1"
-						/>
-						<span className="percentage-suffix">%</span>
-					</div>
-				</div>
-
-				<div className="mt-0">
-					<div className="input-range-header">
-						<span>Offset</span>
-						<strong>15</strong>
-					</div>
-					<input className="input-range" type="range" min="0" max="50" defaultValue="15" />
-				</div>
-				<div className="mt-0">
-					<div className="input-range-header">
-						<span>Angle</span>
-						<strong>15</strong>
-					</div>
-					<input className="input-range" type="range" min="0" max="50" defaultValue="15" />
-				</div>
-				<div className="mt-0">
-					<div className="input-range-header">
-						<span>Blur</span>
-						<strong>15</strong>
-					</div>
-					<input className="input-range" type="range" min="0" max="50" defaultValue="15" />
-				</div>
-				<div className="mt-0">
-					<div className="input-range-header">
-						<span>Otline width</span>
-						<strong>15</strong>
-					</div>
-					<input className="input-range" type="range" min="0" max="50" defaultValue="15" />
-				</div>
+				{shadow.type !== "none" && (
+					<>
+						<ColorPicker colorHex={shadow.color} ariaLabel="Text shadow color" onChange={(color) => updateShadow({ color })} />
+						{["drop", "extrude"].includes(shadow.type) && (
+							<>
+								<InputRange label="Offset" min={0} max={50} value={shadow.offset} onChange={(e) => updateShadow({ offset: Number(e.target.value) })} />
+								<InputRange label="Angle" min={0} max={360} value={shadow.angle} numberFormat="degrees" onChange={(e) => updateShadow({ angle: Number(e.target.value) })} />
+							</>
+						)}
+						{shadow.type === "drop" && (
+							<InputRange label="Blur" min={0} max={50} value={shadow.blur} onChange={(e) => updateShadow({ blur: Number(e.target.value) })} />
+						)}
+						{["outline", "double-outline"].includes(shadow.type) && (
+							<InputRange label="Outline width" min={0} max={20} value={shadow.outlineWidth} onChange={(e) => updateShadow({ outlineWidth: Number(e.target.value) })} />
+						)}
+					</>
+				)}
 			</CollapsibleSection>
 
 			<CollapsibleSection title="Text Decoration">
-				<div className="btn-row" role="group" aria-label="Transformation effects">
-					{textShadow.map((item) => {
-						const Icon = item.icon;
+				<div className="btn-row" role="group" aria-label="Text decoration effects">
+					{textDecoration.map((item) => {
 						return (
-							<button key={item.id} className="chip-btn" type="button" title={item.label}>
-								{Icon}
+							<button
+								key={item.id}
+								className={`chip-btn ${decoration.type === item.id ? "is-active" : ""}`.trim()}
+								type="button"
+								title={item.label}
+								aria-label={item.label}
+								aria-pressed={decoration.type === item.id}
+								onClick={() => updateDecoration({ type: decoration.type === item.id ? "none" : item.id })}
+							>
+								{item.icon}
 							</button>
 						);
 					})}
 				</div>
-				<div className="color-row">
-					<input
-						className="input-color-picker"
-						type="color"
-						defaultValue="#FFFFFF"
-						aria-label="Text color"
-					/>
-					<span className="percentage-badge">#FFFFFF</span>
-					<div className="percentage-badge input-percentage">
-						<input
-							type="number"
-							min="1"
-							max="100"
-							step="1"
-						/>
-						<span className="percentage-suffix">%</span>
-					</div>
-				</div>
-
-				<div className="mt-0">
-					<div className="input-range-header">
-						<span>Weight</span>
-						<strong>15</strong>
-					</div>
-					<input className="input-range" type="range" min="0" max="50" defaultValue="15" />
-				</div>
-				<div className="mt-0">
-					<div className="input-range-header">
-						<span>Distance</span>
-						<strong>15</strong>
-					</div>
-					<input className="input-range" type="range" min="0" max="50" defaultValue="15" />
-				</div>
+				{decoration.type !== "none" && (
+					<>
+						<ColorPicker colorHex={decoration.color} ariaLabel="Text decoration color" onChange={(color) => updateDecoration({ color })} />
+						{decoration.type !== "color-cut" && (
+							<InputRange label="Weight" min={0} max={50} value={decoration.weight} onChange={(e) => updateDecoration({ weight: Number(e.target.value) })} />
+						)}
+						{["color-cut", "fading-color-cut"].includes(decoration.type) ? (
+							<InputRange label="Distance" min={0} max={100} value={decoration.position} numberFormat="percentage" onChange={(e) => updateDecoration({ position: Number(e.target.value) })} />
+						) : (
+							<InputRange label="Distance" min={1} max={50} value={decoration.spacing} onChange={(e) => updateDecoration({ spacing: Number(e.target.value) })} />
+						)}
+					</>
+				)}
 			</CollapsibleSection>
 		</>
 	);

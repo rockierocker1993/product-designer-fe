@@ -139,14 +139,14 @@ export function movePathPoint(commands, point, x, y) {
 }
 
 /**
- * Fabric renders text on a path at `path point - first point - pathOffset`, relative to the text center.
+ * Match Fabric's path origin when mapping between path coordinates and the text center.
  * Converts between that space and scene coordinates.
  */
 export function createPathMapper(text) {
     const { path } = text;
-    const first = path.path[0];
-    const shiftX = first[1] + path.pathOffset.x;
-    const shiftY = first[2] + path.pathOffset.y;
+    const origin = fabric.util.getPointOnPath(path.path, 0, path.segmentsInfo);
+    const shiftX = origin.x + path.pathOffset.x;
+    const shiftY = origin.y + path.pathOffset.y;
     const matrix = text.calcTransformMatrix();
     const inverse = fabric.util.invertTransform(matrix);
     return {

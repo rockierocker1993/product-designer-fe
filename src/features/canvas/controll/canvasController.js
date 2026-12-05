@@ -8,6 +8,8 @@ import {
 } from "../../../constant.jsx";
 import { transformText } from "./useTransformText.js";
 import { startPathEdit, stopPathEdit } from "./pathEditor.js";
+import { registerTextShadowRendering } from "./textShadow.js";
+import { registerTextDecorationRendering } from "./textDecoration.js";
 import { useEffect, useRef } from "react";
 import { addImage, addText } from "./canvasAddItemControll";
 
@@ -49,6 +51,8 @@ export function useCanvas(canvasItem, isActive, canvas, fabricRef, boundaryRef, 
 }
 
 export const registerFabricMetadata = () => {
+    registerTextShadowRendering();
+    registerTextDecorationRendering();
     const prototype = fabric.Object.prototype;
     const marker = Symbol.for("product-designer.fabric-metadata");
     if (prototype[marker]) return;
@@ -62,6 +66,8 @@ export const registerFabricMetadata = () => {
             "fontWeightList",
             "fontStyleList",
             "textTransform",
+            "textShadow",
+            "textDecorationEffect",
         ]);
     };
     Object.defineProperty(prototype, marker, { value: true });

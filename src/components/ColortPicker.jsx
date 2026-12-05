@@ -2,7 +2,8 @@ import { hexToRgbaHex, rgbaHexToOpacity } from "../utils/colorUtil";
 
 export default function ColorPicker({
     colorHex = "#FFFFFFFF",
-    onChange
+    onChange,
+    ariaLabel
 }) {
     
     if(!colorHex) return null;
@@ -23,6 +24,7 @@ export default function ColorPicker({
                 className="input-color-picker"
                 type="color"
                 value={color}
+                aria-label={ariaLabel}
                 onChange={handleColorChange}
             />
 
@@ -38,6 +40,7 @@ export default function ColorPicker({
                     min="0"
                     max="100"
                     value={opacity}
+                    aria-label={ariaLabel ? `${ariaLabel} opacity` : undefined}
                     onChange={handleOpacityChange}
                 />
             </div>

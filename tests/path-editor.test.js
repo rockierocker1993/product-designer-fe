@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { createServer } from "vite";
 import { fabric } from "fabric";
+import { JSDOM } from "jsdom";
 
 const server = await createServer({
   configFile: false,
@@ -9,9 +10,12 @@ const server = await createServer({
   appType: "custom",
   optimizeDeps: { noDiscovery: true, include: [] },
 });
-const { normalizePathCommands, getPathPoints, movePathPoint, createPathMapper, movePointToScene } =
+const { normalizePathCommands, getPathPoints, movePathPoint, createPathMapper, movePointToScene, isPathEditing } =
   await server.ssrLoadModule("/src/features/canvas/controll/pathEditor.js");
 const { transformText } = await server.ssrLoadModule("/src/features/canvas/controll/useTransformText.js");
+const { createCanvasEventHandlers } = await server.ssrLoadModule(
+  "/src/features/canvas/controll/canvasEventHandlerControll.js",
+);
 const originalContext = fabric._measuringContext;
 fabric._measuringContext = { measureText: (text) => ({ width: text.length * 200 }) };
 after(async () => {
@@ -75,6 +79,27 @@ test("dragging a point lands exactly on the pointer even when the text is rotate
   assert.deepEqual(text.textTransform.fabricPath, JSON.parse(JSON.stringify(text.path.path)));
 });
 
+test("the editable curve aligns with Fabric's rendered text on a circle", () => {
+  for (const directionInverted of [false, true]) {
+    const text = new fabric.IText("Your Design Here", {
+      fontSize: 40, textAlign: "center", left: 300, top: 200, angle: 30, scaleX: 1.5,
+    });
+    transformText(text, { type: "circle", directionInverted });
+    transformText(text, { type: "custom" });
+    const width = text.getLineWidth(0);
+    const char = text.__charBounds[0][0];
+    const length = text.path.segmentsInfo[text.path.segmentsInfo.length - 1].length;
+    const pathPoint = fabric.util.getPointOnPath(
+      text.path.path, (length - width) / 2 + char.kernedWidth / 2, text.path.segmentsInfo,
+    );
+    const editorPoint = createPathMapper(text).toScene(pathPoint);
+    const renderedPoint = fabric.util.transformPoint(
+      { x: char.renderLeft, y: char.renderTop }, text.calcTransformMatrix(),
+    );
+    assert.ok(Math.hypot(editorPoint.x - renderedPoint.x, editorPoint.y - renderedPoint.y) < 1e-6);
+  }
+});
+
 test("custom keeps the edited path when the transformation is re-applied", () => {
   const text = customText();
   const point = getPathPoints(text.path.path).find((candidate) => candidate.kind === "control");
@@ -82,4 +107,93 @@ test("custom keeps the edited path when the transformation is re-applied", () =>
   const edited = JSON.stringify(text.path.path);
   transformText(text, text.textTransform);
   assert.equal(JSON.stringify(text.path.path), edited);
+});
+
+test("reselecting custom text restores its editable curve and switching selection cleans up", () => {
+  const dom = new JSDOM("<div id='wrapper'></div>");
+  const previousWindow = globalThis.window;
+  globalThis.window = dom.window;
+  const text = customText();
+  const otherText = customText({ left: 500 });
+  const normalText = new fabric.IText("NORMAL");
+  const point = getPathPoints(text.path.path).find((candidate) => candidate.kind === "control");
+  movePointToScene(text, point, { x: 500, y: 100 });
+  const edited = JSON.stringify(text.path.path);
+  const canvas = {
+    ...fabric.Observable,
+    wrapperEl: dom.window.document.getElementById("wrapper"),
+    activeObject: null,
+    getActiveObject() { return this.activeObject; },
+    getObjects() { return [text, otherText, normalText]; },
+    getZoom() { return 1; },
+    getPointer(event) { return { x: event.clientX, y: event.clientY }; },
+    requestRenderAll() {},
+  };
+  const cleanup = createCanvasEventHandlers(canvas, null, {}, () => {});
+
+  try {
+    canvas.activeObject = text;
+    canvas.fire("selection:created");
+    assert.equal(isPathEditing(canvas, text), true);
+    assert.equal(JSON.stringify(text.path.path), edited);
+
+    canvas.activeObject = null;
+    canvas.fire("selection:cleared");
+    assert.equal(isPathEditing(canvas), false);
+
+    canvas.activeObject = text;
+    canvas.fire("selection:created");
+    assert.equal(isPathEditing(canvas, text), true);
+    assert.equal(JSON.stringify(text.path.path), edited);
+
+    const anchor = getPathPoints(text.path.path).find((candidate) => candidate.kind === "anchor");
+    const command = text.path.path[anchor.cmd];
+    const position = createPathMapper(text).toScene({ x: command[anchor.idx], y: command[anchor.idx + 1] });
+    canvas.wrapperEl.dispatchEvent(new dom.window.MouseEvent("mousedown", {
+      bubbles: true, button: 0, clientX: position.x, clientY: position.y,
+    }));
+    dom.window.dispatchEvent(new dom.window.MouseEvent("mousemove", {
+      clientX: position.x + 30, clientY: position.y + 20,
+    }));
+    dom.window.dispatchEvent(new dom.window.MouseEvent("mouseup"));
+    assert.notEqual(JSON.stringify(text.path.path), edited);
+    assert.deepEqual(text.textTransform.fabricPath, text.path.path);
+
+    canvas.activeObject = otherText;
+    canvas.fire("selection:updated");
+    assert.equal(isPathEditing(canvas, otherText), true);
+    canvas.activeObject = normalText;
+    canvas.fire("selection:updated");
+    assert.equal(isPathEditing(canvas), false);
+
+    canvas.activeObject = text;
+    canvas.fire("selection:updated");
+    assert.equal(isPathEditing(canvas, text), true);
+    text.set("text", "Two\nlines");
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+      canvas.fire("text:changed", { target: text });
+    } finally {
+      console.warn = warn;
+    }
+    assert.equal(text.textTransform.type, "normal");
+    assert.equal(isPathEditing(canvas), false);
+
+    canvas.activeObject = otherText;
+    canvas.fire("selection:updated");
+    dom.window.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape" }));
+    assert.equal(isPathEditing(canvas), false);
+    canvas.activeObject = null;
+    canvas.fire("selection:cleared");
+    canvas.activeObject = otherText;
+    canvas.fire("selection:created");
+    assert.equal(isPathEditing(canvas, otherText), true);
+    cleanup();
+    assert.equal(isPathEditing(canvas), false);
+  } finally {
+    cleanup();
+    dom.window.close();
+    globalThis.window = previousWindow;
+  }
 });

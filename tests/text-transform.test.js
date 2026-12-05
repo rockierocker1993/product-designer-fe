@@ -2,9 +2,17 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { createServer } from "vite";
 import { fabric } from "fabric";
+import svgr from "vite-plugin-svgr";
+import { JSDOM } from "jsdom";
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
 
 const server = await createServer({
   configFile: false,
+  plugins: [svgr()],
+  esbuild: { jsx: "automatic" },
   server: { middlewareMode: true, hmr: false },
   appType: "custom",
   optimizeDeps: { noDiscovery: true, include: [] },
@@ -15,8 +23,14 @@ const { transformText, restoreDistortion } = await server.ssrLoadModule(
 const { registerFabricMetadata, transformSelectedObject } = await server.ssrLoadModule(
   "/src/features/canvas/controll/canvasController.js",
 );
-const { createCanvasEventHandlers } = await server.ssrLoadModule(
+const { createCanvasEventHandlers, onObjectSelected } = await server.ssrLoadModule(
   "/src/features/canvas/controll/canvasEventHandlerControll.js",
+);
+const { default: reducer, clearSelectedProperties } = await server.ssrLoadModule(
+  "/src/store/PropertiesValue.jsx",
+);
+const { default: TextProperties } = await server.ssrLoadModule(
+  "/src/features/sidebar/rightbar/TextProperties.jsx",
 );
 const originalContext = fabric._measuringContext;
 fabric._measuringContext = { measureText: (text) => ({ width: text.length * 200 }) };
@@ -118,4 +132,56 @@ test("editing transformed text rebuilds its path and multiline text returns to n
   assert.equal(text.path, null);
   assert.equal(text.textTransform.type, "normal");
   cleanup();
+});
+
+test("transformation buttons follow the selected text across deselection and reselection", () => {
+  const dom = new JSDOM("<div id='root'></div>");
+  const previousWindow = globalThis.window;
+  const previousDocument = globalThis.document;
+  const previousActEnvironment = globalThis.IS_REACT_ACT_ENVIRONMENT;
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const store = configureStore({ reducer: { propertiesValue: reducer } });
+  const root = createRoot(document.getElementById("root"));
+  const text = makeText();
+  const otherText = makeText("OTHER");
+  transformText(otherText, { type: "circle" });
+  const canvas = { getActiveObject: () => text, requestRenderAll() {} };
+
+  try {
+    act(() => {
+      onObjectSelected(text, store.dispatch);
+      root.render(React.createElement(Provider, { store }, React.createElement(TextProperties)));
+    });
+    const arc = document.querySelector('button[title="Arc"]');
+    const circle = document.querySelector('button[title="Circle"]');
+    act(() => arc.click());
+    assert.equal(arc.classList.contains("is-active"), true);
+    transformSelectedObject(canvas, store.getState().propertiesValue);
+    assert.equal(text.textTransform.type, "arch");
+
+    act(() => store.dispatch(clearSelectedProperties()));
+    assert.equal(arc.classList.contains("is-active"), false);
+    act(() => onObjectSelected(text, store.dispatch));
+    assert.equal(arc.classList.contains("is-active"), true);
+    assert.equal(store.getState().propertiesValue.renderObject, false);
+
+    act(() => onObjectSelected(otherText, store.dispatch));
+    assert.equal(arc.classList.contains("is-active"), false);
+    assert.equal(circle.classList.contains("is-active"), true);
+
+    act(() => onObjectSelected(text, store.dispatch));
+    act(() => arc.click());
+    assert.equal(arc.classList.contains("is-active"), false);
+    assert.equal(store.getState().propertiesValue.typography.textTransform.type, "normal");
+    transformSelectedObject(canvas, store.getState().propertiesValue);
+    assert.equal(text.textTransform.type, "normal");
+  } finally {
+    act(() => root.unmount());
+    dom.window.close();
+    globalThis.window = previousWindow;
+    globalThis.document = previousDocument;
+    globalThis.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
+  }
 });

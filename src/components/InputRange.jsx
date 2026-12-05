@@ -17,7 +17,7 @@ export default function InputRange({
                 <span>{label}</span>
                 <strong>{formattedValue}</strong>
             </div>
-            <input className="input-range" type="range" min={min} max={max} value={value} step={step} onChange={onChange} />
+            <input className="input-range" type="range" min={min} max={max} value={value} step={step} onChange={onChange} aria-label={label} />
         </div>
     );
 }
