@@ -1,17 +1,15 @@
 import {
     FlipHorizontal,
     FlipVertical,
-    RotateCw,
-    Menu,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { alignment } from "../../../store/ObjectAlignment";
 import { setAngle, setSkewX, setSkewY, setFlipX, setFlipY, setWidth, setHeight, setOpacity } from "../../../store/PropertiesValue";
+
+
 import {
-    ALIGNMENT_LEFT, ALIGNMENT_CENTER,
-    ALIGNMENT_RIGHT, ALIGNMENT_TOP,
-    ALIGNMENT_MIDDLE, ALIGNMENT_BOTTOM
-} from "../../../constant.jsx";
+    ALIGNMENT
+} from "../../../constant";
 import InputRange from "../../../components/InputRange.jsx";
 
 const DefaultProperties = () => {
@@ -20,12 +18,12 @@ const DefaultProperties = () => {
     const { transform, appearance } = useSelector((state) => state.propertiesValue);
 
     const alignActions = [
-        { alignment: ALIGNMENT_LEFT, label: "Align Left", glyph: "left", active: true },
-        { alignment: ALIGNMENT_CENTER, label: "Align Center", glyph: "center" },
-        { alignment: ALIGNMENT_RIGHT, label: "Align Right", glyph: "right" },
-        { alignment: ALIGNMENT_TOP, label: "Align Top", glyph: "top" },
-        { alignment: ALIGNMENT_MIDDLE, label: "Align Middle", glyph: "middle" },
-        { alignment: ALIGNMENT_BOTTOM, label: "Align Bottom", glyph: "bottom" }
+        { alignment: ALIGNMENT.LEFT, label: "Align Left", glyph: "left", active: true },
+        { alignment: ALIGNMENT.CENTER, label: "Align Center", glyph: "center" },
+        { alignment: ALIGNMENT.RIGHT, label: "Align Right", glyph: "right" },
+        { alignment: ALIGNMENT.TOP, label: "Align Top", glyph: "top" },
+        { alignment: ALIGNMENT.MIDDLE, label: "Align Middle", glyph: "middle" },
+        { alignment: ALIGNMENT.BOTTOM, label: "Align Bottom", glyph: "bottom" }
     ];
     
     return (

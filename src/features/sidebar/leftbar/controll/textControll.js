@@ -15,10 +15,10 @@ export const useTextControll = () => {
     }));
   }, [dispatch]);
 
-  const handleAddText = useCallback(() => {
+  const handleAddParagraphText = useCallback(() => {
     dispatch(addText({
       type: "text",
-      data: { text: "Your Design Here  " },
+      data: { text: "This is a sample paragraph.\nUse it to add multiple lines of text for your design"},
     }));
   }, [dispatch]);
 
@@ -26,6 +26,6 @@ export const useTextControll = () => {
     ...search,
     handleCategoryChange: search.setSelectedCategory,
     handleTextClick,
-    handleAddText,
+    handleAddParagraphText,
   };
 };

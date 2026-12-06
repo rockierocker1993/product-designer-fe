@@ -79,9 +79,9 @@ const TextProperties = ({ showProperties }) => {
 				colorHex={typography.textColor}
 				onChange={(colorHex) => dispatch(setTextColor({ data: colorHex, renderObject: true }))}
 			/>
-			<button className="outline-btn" type="button">
+			{/* <button className="outline-btn" type="button">
 				Browse Color Palettes
-			</button>
+			</button> */}
 			<CollapsibleSection title="Border">
 				<ColorPicker
 					colorHex={appearance.stroke}

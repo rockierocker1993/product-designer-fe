@@ -1,4 +1,9 @@
-﻿export const isLayerObject = (object) =>
+﻿import {
+  FABRIC_OBJECT_CATEGORY,
+  getFabricObjectCategory
+} from "../../../constant"
+
+export const isLayerObject = (object) =>
   object &&
   !object.isDesignBoundary &&
   !object.isProductBackground &&
@@ -65,7 +70,7 @@ const getLayerLabel = (object) => {
     return object.name.trim();
   }
   if (object.type === "group") return "New Group";
-  if (["textbox", "i-text", "text"].includes(object.type)) {
+  if (getFabricObjectCategory(object) === FABRIC_OBJECT_CATEGORY.TEXT) {
     return object.text?.trim() || "Text";
   }
 

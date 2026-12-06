@@ -1,3 +1,4 @@
+import { useState } from "react";
 
 import "../../../assets/css/font-picker.css";
 
@@ -6,11 +7,12 @@ import PanelShell from "../../../components/PanelShell";
 import { FontItem } from "../../../components/FontItem";
 
 import { useFontPickerController } from "./controll/fontPickerControll";
+import CollapsibleSection from "../../../components/CollapsibleSection";
 
 const SKELETON_ANIMATION_SIZE = 9;
 
 const FontPicker = ({ onSelect }) => {
-    
+    const [recentlyUsedFonts, setRecentlyUsedFonts] = useState([]);
     const {
         selectedCategory,
         searchTerm,
@@ -31,6 +33,37 @@ const FontPicker = ({ onSelect }) => {
         loadMoreRef
     } = useFontPickerController();
 
+    const handleFontSelect = (font) => {
+        setRecentlyUsedFonts(prev => [
+            font,
+            ...prev.filter(item => item?.name !== font?.name)
+        ]);
+        onSelect?.(font);
+    };
+
+    const recentlyUsedFontAction = (
+        <CollapsibleSection title="Recently Used" defaultCollapsed={true}>
+            {recentlyUsedFonts.length > 0 && (
+                <>
+                    {(() => {
+                        const items = [];
+                        const maxList = recentlyUsedFonts.length > 10 ? 10 : recentlyUsedFonts.length;
+                        for (let i = 0; i < maxList; i++) {
+                            const font = recentlyUsedFonts[i];
+                            items.push(
+                                <FontItem
+                                    key={font?.name}
+                                    font={font}
+                                    onSelect={() => handleFontSelect(font)}
+                                />
+                            );
+                        }
+                        return items;
+                    })()}
+                </>
+            )}
+        </CollapsibleSection>
+    );
     return (
         <PanelShell
             search={{
@@ -38,6 +71,7 @@ const FontPicker = ({ onSelect }) => {
                 setSearchTerm,
                 placeholder: "Search fonts..."
             }}
+            customAction={recentlyUsedFontAction}
             categoryFilter={{
                 categoryName: "FONT",
                 selectedCategory,
@@ -47,12 +81,11 @@ const FontPicker = ({ onSelect }) => {
             <div className="sidebar-showcase-content" ref={scrollContainerRef}>
                 {fonts.length > 0 && (
                     <>
-                        {fonts.map(font => (
+                        {fonts.map((font, index) => (
                             <FontItem
-                                key={font?.name}
+                                key={index}
                                 font={font}
-                                selected={font?.selected}
-                                onSelect={() => onSelect?.(font)}
+                                onSelect={() => handleFontSelect(font)}
                             />
                         ))}
 

@@ -43,7 +43,6 @@ export const usePagedDesignSearch = (search, pageSize = 30) => {
       try {
         const response = await fetchPage(1);
         if (cancelled || requestId !== requestIdRef.current) return;
-
         const pageItems = Array.isArray(response) ? response : [];
         setItems(pageItems);
         const moreAvailable = pageItems.length >= pageSize;
@@ -65,7 +64,7 @@ export const usePagedDesignSearch = (search, pageSize = 30) => {
     };
 
     fetchFirstPage();
-
+    console.log("fetchFirstPage");
     return () => {
       cancelled = true;
       if (requestId === requestIdRef.current) {

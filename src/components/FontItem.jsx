@@ -1,10 +1,13 @@
+import { useSelector } from "react-redux";
+
 export function FontItem({
     font,
-    selected,
     onSelect
 }) {
+    const { typography } = useSelector((state) => state.propertiesValue);
+    
     return (
-        <div className={`font-item ${selected ? "selected" : ""}`}>
+        <div className={`font-item ${typography.fontFamily === font?.name ? "selected" : ""}`}>
             <button className="font-preview"
                 style={{
                     fontFamily: font?.name ?? "inherit",

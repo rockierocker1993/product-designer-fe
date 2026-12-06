@@ -1,11 +1,12 @@
 import { fabric } from "fabric";
 import { customTransformControl, setupControlsVisibility } from "./canvasObjectSellectionControll.js"
 import { createCanvasEventHandlers } from "./canvasEventHandlerControll.js"
+
 import {
-    ALIGNMENT_LEFT, ALIGNMENT_CENTER,
-    ALIGNMENT_RIGHT, ALIGNMENT_TOP,
-    ALIGNMENT_MIDDLE, ALIGNMENT_BOTTOM
-} from "../../../constant.jsx";
+    ALIGNMENT,
+    FABRIC_OBJECT_CATEGORY,
+    getFabricObjectCategory
+} from "../../../constant";
 import { transformText } from "./useTransformText.js";
 import { startPathEdit, stopPathEdit } from "./pathEditor.js";
 import { registerTextShadowRendering } from "./textShadow.js";
@@ -13,41 +14,42 @@ import { registerTextDecorationRendering } from "./textDecoration.js";
 import { useEffect, useRef } from "react";
 import { addImage, addText } from "./canvasAddItemControll";
 
+
 export function useCanvas(canvasItem, isActive, canvas, fabricRef, boundaryRef, initialConfig) {
-  const lastItemRef = useRef(canvasItem);
-  const pendingItemsRef = useRef([]);
-  const isActiveRef = useRef(isActive);
-  isActiveRef.current = isActive;
+    const lastItemRef = useRef(canvasItem);
+    const pendingItemsRef = useRef([]);
+    const isActiveRef = useRef(isActive);
+    isActiveRef.current = isActive;
 
-  useEffect(() => {
-    if (lastItemRef.current !== canvasItem) {
-      lastItemRef.current = canvasItem;
-      if (isActive && (canvasItem?.type === "image" || canvasItem?.type === "text")) {
-        pendingItemsRef.current.push(canvasItem);
-      }
-    }
+    useEffect(() => {
+        if (lastItemRef.current !== canvasItem) {
+            lastItemRef.current = canvasItem;
+            if (isActive && (canvasItem?.type === "image" || canvasItem?.type === "text")) {
+                pendingItemsRef.current.push(canvasItem);
+            }
+        }
 
-    if (!canvas || fabricRef.current !== canvas) return;
+        if (!canvas || fabricRef.current !== canvas) return;
 
-    const items = pendingItemsRef.current.splice(0);
-    for (const item of items) {
-      const options = {
-        boundary: boundaryRef.current,
-        shouldAdd: () => fabricRef.current === canvas,
-        shouldSelect: () => isActiveRef.current,
-      };
-      let operation;
-      if (item.type === "text") {
-        options.config = initialConfig.text;
-        operation = addText(canvas, item.data.id, item.data.text, options);
-      } else if (item.type === "image") {
-        operation = addImage(canvas, item.data.id, item.data.urlThumbnail, options);
-      } else {
-        continue;
-      }
-      operation.catch((error) => console.error(`Unable to add ${item.type} to canvas:`, error));
-    }
-  }, [canvasItem, isActive, canvas, fabricRef, boundaryRef, initialConfig]);
+        const items = pendingItemsRef.current.splice(0);
+        for (const item of items) {
+            const options = {
+                boundary: boundaryRef.current,
+                shouldAdd: () => fabricRef.current === canvas,
+                shouldSelect: () => isActiveRef.current,
+            };
+            let operation;
+            if (item.type === "text") {
+                options.config = initialConfig.text;
+                operation = addText(canvas, item.data.id, item.data.text, options);
+            } else if (item.type === "image") {
+                operation = addImage(canvas, item.data.id, item.data.urlThumbnail, options);
+            } else {
+                continue;
+            }
+            operation.catch((error) => console.error(`Unable to add ${item.type} to canvas:`, error));
+        }
+    }, [canvasItem, isActive, canvas, fabricRef, boundaryRef, initialConfig]);
 }
 
 export const registerFabricMetadata = () => {
@@ -302,37 +304,37 @@ export const alignmentSelectedObject = (
     const centerY = top + (boundaryHeight / 2);
 
     switch (positionCode) {
-        case ALIGNMENT_LEFT:
+        case ALIGNMENT.LEFT:
             activeObject.set({
                 left: left
             });
             break;
 
-        case ALIGNMENT_RIGHT:
+        case ALIGNMENT.RIGHT:
             activeObject.set({
                 left: left + boundaryWidth - objWidth
             });
             break;
 
-        case ALIGNMENT_CENTER:
+        case ALIGNMENT.CENTER:
             activeObject.set({
                 left: centerX - (objWidth / 2)
             });
             break;
 
-        case ALIGNMENT_TOP:
+        case ALIGNMENT.TOP:
             activeObject.set({
                 top: top
             });
             break;
 
-        case ALIGNMENT_BOTTOM:
+        case ALIGNMENT.BOTTOM:
             activeObject.set({
                 top: top + boundaryHeight - objHeight
             });
             break;
 
-        case ALIGNMENT_MIDDLE:
+        case ALIGNMENT.MIDDLE:
             activeObject.set({
                 top: centerY - (objHeight / 2)
             });
@@ -350,7 +352,7 @@ export const transformSelectedObject = (canvas, propertiesValue) => {
     if (!canvas || !propertiesValue?.changes?.length) return;
     const activeObject = canvas.getActiveObject();
     if (!activeObject) return;
-    const isTextObject = ["textbox", "i-text", "text"].includes(activeObject.type);
+    const isTextObject = getFabricObjectCategory(activeObject) === FABRIC_OBJECT_CATEGORY.TEXT;
     const properties = {};
     let requestedTextTransform;
     let textLayoutChanged = false;

@@ -1,4 +1,4 @@
-import { TextInitialIcon } from "lucide-react";
+import { Heading, Heading4, TextInitialIcon } from "lucide-react";
 import { PanelShell } from "../";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";
 import { useTextControll } from "./controll/textControll";
@@ -19,7 +19,7 @@ const Text = () => {
     retrySearch,
     handleCategoryChange,
     handleTextClick,
-    handleAddText,
+    handleAddParagraphText,
   } = useTextControll();
 
   return (
@@ -35,16 +35,25 @@ const Text = () => {
         handleCategoryChange,
       }}
       customAction={
-        <div className="sidebar-wrapper">
+        <>
           <button
             className="chip-btn width-full content-left"
             type="button"
-            onClick={handleAddText}
+            onClick={handleAddParagraphText}
+          >
+            <Heading size={14} />
+            Add Headline
+          </button>
+          <button
+            className="chip-btn width-full content-left"
+            type="button"
+            onClick={handleAddParagraphText}
           >
             <TextInitialIcon size={14} />
-            Add Text
+            Add Paragraph
           </button>
-        </div>
+
+        </>
       }
     >
       <div className="sidebar-showcase-content" ref={scrollContainerRef}>

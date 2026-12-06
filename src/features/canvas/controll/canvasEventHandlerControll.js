@@ -8,6 +8,10 @@ import {
 } from "./layerSelectionController";
 import { showProperties, setFontPickerIsOpen } from "../../../store/Properties";
 import { handleShowProperties } from "../../sidebar/rightbar/controll/righbarControll";
+import {
+    FABRIC_OBJECT_CATEGORY,
+    getFabricObjectCategory
+} from "../../../constant";
 
 const restoreTextDistortions = (object) => {
     if (object?.textTransform?.type === "distort") {
@@ -28,7 +32,7 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
     const handleObjectSelected = () => {
         const object = canvas.getActiveObject();
         onObjectSelected(object, dispatch, canvas);
-        const isText = ["textbox", "i-text", "text"].includes(object?.type);
+        const isText = getFabricObjectCategory(object) === FABRIC_OBJECT_CATEGORY.TEXT;
         if (isText && object.textTransform?.type === "custom") {
             startPathEdit(canvas, object);
         }
@@ -131,7 +135,7 @@ const onObjectAdded = (canvas, event, maskImage, config) => {
 
 export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
     if (!object) return;
-    const isText = ["textbox", "i-text", "text"].includes(object.type);
+    const isText = getFabricObjectCategory(object) === FABRIC_OBJECT_CATEGORY.TEXT;
     const defaults = initialProperties;
     const layerMetadata = getLayerSelectionMetadata(canvas, object);
     dispatch(setSelectedProperties({
