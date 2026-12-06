@@ -1,4 +1,5 @@
 import { fabric } from "fabric";
+import { showMessage } from "../../../utils/showMessage.js";
 
 const PATH_TYPES = new Set(["angle", "arch", "rise", "wave", "flag"]);
 const clampCurve = (curve) => {
@@ -107,10 +108,12 @@ export function transformText(text, value) {
 
     if (!value || !["normal", "circle", "distort", "custom", ...PATH_TYPES].includes(value.type)) {
         console.warn("Unsupported text transformation:", value?.type);
+        showMessage.warning("Unsupported text transformation.");
         return false;
     }
     if (value.type !== "normal" && text.text.includes("\n")) {
         console.warn("Text transformations currently require a single line of text.");
+        showMessage.warning("Text transformations currently require a single line of text.");
         return false;
     }
 

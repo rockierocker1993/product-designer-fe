@@ -4,6 +4,7 @@ import './assets/css/button-custom.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
+import MessageCenter from './components/MessageCenter.jsx';
 import { Provider } from 'react-redux';
 import store from './store/store.jsx';
 import { initTheme } from './utils/theme.js';
@@ -15,6 +16,7 @@ createRoot(document.getElementById('content')).render(
   <StrictMode>
      <Provider store={store}>
       <App />
+      <MessageCenter />
     </Provider>
   </StrictMode>,
 )

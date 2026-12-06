@@ -49,3 +49,7 @@ export const FABRIC_OBJECT_TYPE_CATEGORY = Object.freeze({
 export const getFabricObjectCategory = (object) => {
   return FABRIC_OBJECT_TYPE_CATEGORY[object?.type] ?? null;
 };
+
+export const getFabricObjectCategoryByType = (type) => {
+  return FABRIC_OBJECT_TYPE_CATEGORY[type] ?? null;
+};

@@ -1,0 +1,96 @@
+.message-center {
+  position: fixed;
+  z-index: 2000;
+  top: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow-y: auto;
+  pointer-events: none;
+}
+
+.message-center__message {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--message-color);
+  border-radius: var(--radius-md);
+  background: var(--editor-card);
+  box-shadow: var(--shadow-lg);
+  color: var(--editor-text-strong);
+  font: var(--font-weight-medium) var(--font-size-base)/1.5 var(--font-base);
+  pointer-events: auto;
+  animation: message-enter 180ms ease-out both;
+}
+
+.message-center__message--warning { --message-color: var(--warning-color); }
+.message-center__message--info { --message-color: var(--info-color); }
+.message-center__message--error { --message-color: var(--error-color); }
+
+.message-center__progress {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--message-color);
+  opacity: 0.1;
+  transform-origin: left center;
+  animation-name: message-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.message-center__icon {
+  flex: none;
+  color: var(--message-color);
+}
+
+.message-center__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.message-center__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -4px -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.message-center__close:hover {
+  background: var(--editor-hover-strong);
+  color: var(--editor-text-strong);
+}
+
+@keyframes message-enter {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes message-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-center__message,
+  .message-center__progress {
+    animation: none;
+  }
+}

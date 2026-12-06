@@ -1,14 +1,14 @@
 import { fabric } from "fabric";
 import {
-  setFontStyleList,
-  setFontWeightList,
+    setFontStyleList,
+    setFontWeightList,
 } from "../../../store/PropertiesValue";
 
 
 export const addImage = (
-    canvas, 
-    id = "generated-" + crypto.randomUUID(), 
-    url, 
+    canvas,
+    id = "generated-" + crypto.randomUUID(),
+    url,
     options = {}
 ) => {
     return new Promise((resolve, reject) => {
@@ -58,48 +58,85 @@ export const addImage = (
     });
 };
 
+const TEXT_CLASS_MAP = {
+    text: fabric.Text,
+    "i-text": fabric.IText,
+    textbox: fabric.Textbox,
+};
 export const addText = async (
     canvas,
     id = "generated-" + crypto.randomUUID(),
     textValue = "Your Design",
-    options = {}
+    options = {},
+    type = "i-text"
 ) => {
+    console.log(type);
     if (!canvas) return null;
-    
-    const { shouldAdd, shouldSelect, ...textOptions } = options;
-    const fontFamily = options.config?.fontFamily ?? "Arial";
-    const fontSize = options.config?.fontSize ?? 40;
 
-    await document.fonts.load(`${options.fontWeight ?? "normal"} ${fontSize}px "${fontFamily}"`);
+    const TextClass = TEXT_CLASS_MAP[type];
+
+    if (!TextClass) {
+        throw new Error(`Unsupported text type: ${type}`);
+    }
+
+    const {
+        shouldAdd,
+        shouldSelect,
+        config = {},
+        ...textOptions
+    } = options;
+
+    const fontFamily = config.fontFamily ?? "Arial";
+    const fontSize = config.fontSize ?? 40;
+    const fontWeight = config.fontWeight ?? "normal";
+
+    await document.fonts.load(
+        `${fontWeight} ${fontSize}px "${fontFamily}"`
+    );
+
     if (shouldAdd && !shouldAdd()) return null;
-    const { left, top } = getMiddleCenterBoundary(100, 30, options.boundary);
-    const text = new fabric.IText(textValue, {
-        id: id,
-        left: left,
-        top: top,
+
+    const { left, top } = getMiddleCenterBoundary(
+        100,
+        30,
+        options.boundary
+    );
+
+    const text = new TextClass(textValue, {
+        id,
+        left,
+        top,
         originX: "center",
         originY: "center",
+
         fontFamily,
         fontSize,
-        fontWeight: options.config?.fontWeight ?? "normal",
-        fontStyle: options.config?.fontStyle ?? "normal",
-        fill: options.config?.textColor ?? "#000000",
-        textAlign: options.config?.textAlign ?? "center",
+        fontWeight,
+        fontStyle: config.fontStyle ?? "normal",
+        fill: config.textColor ?? "#000000",
+        textAlign: config.textAlign ?? "center",
+
         selectable: true,
         editable: true,
         evented: true,
-        fontStyleList: options.config?.fontStyles,
-        fontWeightList: options.config?.fontWeights,
+
+        fontStyleList: config.fontStyles,
+        fontWeightList: config.fontWeights,
+
         ...textOptions,
     });
 
     canvas.add(text);
+
     if (!shouldSelect || shouldSelect()) {
         canvas.setActiveObject(text);
     }
+
     canvas.requestRenderAll();
+
     return text;
 };
+
 
 
 function calculateSizeItem(canvas, options, objectWidth, objectHeight) {

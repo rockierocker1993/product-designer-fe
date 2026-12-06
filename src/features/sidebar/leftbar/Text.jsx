@@ -1,4 +1,4 @@
-import { Heading, Heading4, TextInitialIcon } from "lucide-react";
+import { Heading, Heading4, TextIcon, TextInitialIcon } from "lucide-react";
 import { PanelShell } from "../";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";
 import { useTextControll } from "./controll/textControll";
@@ -20,6 +20,7 @@ const Text = () => {
     handleCategoryChange,
     handleTextClick,
     handleAddParagraphText,
+    handleAddSingleLine,
   } = useTextControll();
 
   return (
@@ -36,21 +37,21 @@ const Text = () => {
       }}
       customAction={
         <>
-          <button
+          {/* <button
             className="chip-btn width-full content-left"
             type="button"
-            onClick={handleAddParagraphText}
+            onClick={handleAddSingleLine}
           >
-            <Heading size={14} />
-            Add Headline
-          </button>
+            <TextIcon size={14} />
+            Add Single Line
+          </button> */}
           <button
             className="chip-btn width-full content-left"
             type="button"
             onClick={handleAddParagraphText}
           >
             <TextInitialIcon size={14} />
-            Add Paragraph
+            Add Text
           </button>
 
         </>

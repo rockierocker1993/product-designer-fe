@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import { searchText } from "../../../../api/designDataToolsApi";
 import { addText } from "../../../../store/CanvasAddItem";
 import { usePagedDesignSearch } from "../../hooks/usePagedDesignSearch";
+import { FABRIC_OBJECT_TYPE } from "../../../../constant";
 
 export const useTextControll = () => {
   const dispatch = useDispatch();
@@ -10,15 +11,22 @@ export const useTextControll = () => {
 
   const handleTextClick = useCallback((text) => {
     dispatch(addText({
-      type: "text",
+      type: FABRIC_OBJECT_TYPE.TEXT,
       data: { ...text.toJSON(), text: "Your Design" },
     }));
   }, [dispatch]);
 
   const handleAddParagraphText = useCallback(() => {
     dispatch(addText({
-      type: "text",
-      data: { text: "This is a sample paragraph.\nUse it to add multiple lines of text for your design"},
+      type: FABRIC_OBJECT_TYPE.I_TEXT,
+      data: { text: "This is a sample text"},
+    }));
+  }, [dispatch]);
+
+  const handleAddSingleLine = useCallback(() => {
+    dispatch(addText({
+      type: FABRIC_OBJECT_TYPE.TEXT,
+      data: { text: "This is a sample text"},
     }));
   }, [dispatch]);
 
@@ -27,5 +35,6 @@ export const useTextControll = () => {
     handleCategoryChange: search.setSelectedCategory,
     handleTextClick,
     handleAddParagraphText,
+    handleAddSingleLine,
   };
 };

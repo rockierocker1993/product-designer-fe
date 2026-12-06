@@ -20,6 +20,22 @@ A powerful web-based product designer built with React, Redux, and Fabric.js. Th
 - ✂️ **Design Area**: Clipping area with 3:5 ratio (150x250px)
 - 🔧 **Custom Controls**: Delete, duplicate, rotate, and resize with icon controls
 
+## Messages
+
+Use the shared notification helper anywhere in the app:
+
+```js
+import { showMessage } from "./utils/showMessage";
+
+showMessage.info("Changes saved.");
+showMessage.warning("Please check your design.", { duration: 8000 });
+const id = showMessage.error("Upload failed.", { duration: 0 });
+showMessage.dismiss(id);
+```
+
+Messages close after 5 seconds by default. Set `duration` in milliseconds to
+change the timer, or to `0` to keep a message until it is dismissed.
+
 ## 🚀 Quick Start
 
 ### Prerequisites

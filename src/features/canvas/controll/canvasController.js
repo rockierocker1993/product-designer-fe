@@ -5,7 +5,8 @@ import { createCanvasEventHandlers } from "./canvasEventHandlerControll.js"
 import {
     ALIGNMENT,
     FABRIC_OBJECT_CATEGORY,
-    getFabricObjectCategory
+    getFabricObjectCategory,
+    getFabricObjectCategoryByType
 } from "../../../constant";
 import { transformText } from "./useTransformText.js";
 import { startPathEdit, stopPathEdit } from "./pathEditor.js";
@@ -22,15 +23,16 @@ export function useCanvas(canvasItem, isActive, canvas, fabricRef, boundaryRef, 
     isActiveRef.current = isActive;
 
     useEffect(() => {
+        // Queue new items only when the canvas is active.
         if (lastItemRef.current !== canvasItem) {
             lastItemRef.current = canvasItem;
-            if (isActive && (canvasItem?.type === "image" || canvasItem?.type === "text")) {
+            if (isActive && getFabricObjectCategory(canvasItem)) {
                 pendingItemsRef.current.push(canvasItem);
             }
         }
 
         if (!canvas || fabricRef.current !== canvas) return;
-
+        // Process queued items only after the canvas is ready.
         const items = pendingItemsRef.current.splice(0);
         for (const item of items) {
             const options = {
@@ -39,9 +41,9 @@ export function useCanvas(canvasItem, isActive, canvas, fabricRef, boundaryRef, 
                 shouldSelect: () => isActiveRef.current,
             };
             let operation;
-            if (item.type === "text") {
+            if (getFabricObjectCategoryByType(item.type) === FABRIC_OBJECT_CATEGORY.TEXT) {
                 options.config = initialConfig.text;
-                operation = addText(canvas, item.data.id, item.data.text, options);
+                operation = addText(canvas, item.data.id, item.data.text, options, item.type);
             } else if (item.type === "image") {
                 operation = addImage(canvas, item.data.id, item.data.urlThumbnail, options);
             } else {
