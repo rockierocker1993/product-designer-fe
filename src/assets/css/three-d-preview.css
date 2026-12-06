@@ -1,9 +1,9 @@
 .three-d-preview-panel {
   position: fixed;
-  top: 4px;
+  bottom: 14px;
   right: 320px;
   z-index: 40;
-  width: clamp(220px, 22vw, 280px);
+  width: clamp(120px, 22vw, 180px);
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border: 1px solid rgba(15, 23, 42, 0.08);

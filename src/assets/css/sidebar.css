@@ -684,3 +684,15 @@
     padding: 6px;
   }
 }
+
+.rightbar-back-button {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 2px 0px 0px;
+}
+
+.rightbar-back-button-title {
+  font-size: var(--font-size-base);
+  font-weight: bold;
+  margin-top: 3px;
+}

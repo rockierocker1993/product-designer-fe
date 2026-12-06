@@ -12,6 +12,7 @@ import {
 import { useDispatch } from "react-redux";
 import TextProperties from "./TextProperties";
 import { showProperties } from "../../../store/Properties";
+import { ProductProperties } from "./ProductProperties";
 
 const Rightbar = () => {
   const dispatch = useDispatch();
@@ -25,37 +26,41 @@ const Rightbar = () => {
 
   const handleShowProperties = (property) => dispatch(showProperties(property));
 
+  const fontPickerProperties = (
+    <>
+      <header className="rightbar-container-header">
+        <div className="rightbar-back-button">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => handleShowProperties("text")}
+            aria-label="Back to text properties"
+          >
+            <MoveLeft size={24} />
+          </button>
+          <h4 className="rightbar-back-button-title">Font</h4>
+        </div>
+      </header>
+      <FontPicker onSelect={handleFontSelect} />
+    </>
+  );
+
+  const mainProperties = (
+    <>
+      <header className="rightbar-container-header">
+        <ProductProperties />
+      </header>
+      <Properties>
+        {properties === "text" &&
+          <TextProperties showProperties={handleShowProperties} />
+        }
+      </Properties>
+    </>
+  );
+
   return (
     <aside className="rightbar-container" aria-label="Editor right sidebar">
-      <header className="rightbar-container-header">
-        {properties === "font-picker" &&
-          <>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => handleShowProperties("text")}
-              aria-label="Back to text properties"
-            >
-              <MoveLeft size={24} />
-            </button>
-            <h4 className="section-title">Font</h4>
-          </>
-        }
-        {properties === "text" &&
-          <>
-            <h3>Text Properties</h3>
-            <p className="section-title">Control your selected text style</p>
-          </>
-        }
-      </header>
-      {properties === "font-picker" &&
-        <FontPicker onSelect={handleFontSelect} />
-      }
-      {properties === "text" &&
-        <Properties >
-          <TextProperties showProperties={handleShowProperties} />
-        </Properties>
-      }
+      {properties === "font-picker" ? fontPickerProperties : mainProperties}
     </aside>
   );
 };

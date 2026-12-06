@@ -54,7 +54,7 @@ const FontPicker = ({ onSelect }) => {
                                 <FontItem
                                     key={font?.name}
                                     font={font}
-                                    onSelect={() => handleFontSelect(font)}
+                                    onSelect={() => onSelect(font)}
                                 />
                             );
                         }
@@ -81,9 +81,9 @@ const FontPicker = ({ onSelect }) => {
             <div className="sidebar-showcase-content" ref={scrollContainerRef}>
                 {fonts.length > 0 && (
                     <>
-                        {fonts.map((font, index) => (
+                        {fonts.map(font => (
                             <FontItem
-                                key={index}
+                                key={font?.name}
                                 font={font}
                                 onSelect={() => handleFontSelect(font)}
                             />

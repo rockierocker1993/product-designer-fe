@@ -86,7 +86,7 @@ const Leftbar = ({ canvas }) => {
         </div>
       </div>
 
-      {ActivePanel && (
+      {ActivePanel &&  (
         <div className="sidebar-panel">
           <div className="sidebar-panel-header">
             <h3 className="sidebar-panel-title">{activeMenuItem?.label}</h3>
