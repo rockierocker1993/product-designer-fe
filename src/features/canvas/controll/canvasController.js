@@ -77,7 +77,7 @@ export const registerFabricMetadata = () => {
     Object.defineProperty(prototype, marker, { value: true });
 };
 
-export const initializeCanvas = async (containerRef, fabricRef, canvasRef, calculatedBoundaryRef, config, dispatch) => {
+export const initializeCanvas = async (containerRef, fabricRef, canvasRef, productMockupRef, calculatedBoundaryRef, config, dispatch) => {
     const container = containerRef.current;
 
     if (!container || !canvasRef.current) return;
@@ -112,8 +112,9 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, calcu
             backgroundPading: config.mockupBackgroundPadding,
         }
     );
-
+    
     if (!productMockup) return;
+    productMockupRef.current = productMockup;
 
     const { maskImage } = productMockup;
     // ==================================
@@ -188,6 +189,7 @@ export const resizeCanvas = (canvasRef, containerRef, originalSize) => {
     canvas.requestRenderAll();
 };
 
+
 export const buildProductMockup = (
     canvas,
     fabricRef,
@@ -202,7 +204,6 @@ export const buildProductMockup = (
                     return;
                 }
 
-                // Product background color
                 const background = new fabric.Rect({
                     left: 0,
                     top: 0,
@@ -215,7 +216,6 @@ export const buildProductMockup = (
                     evented: false,
                 });
 
-                // Product image
                 img.set({
                     left: config.backgroundPading / 2,
                     top: config.backgroundPading / 2,
@@ -227,7 +227,6 @@ export const buildProductMockup = (
                     evented: false,
                 });
 
-                // Combine background and product image
                 const productGroup = new fabric.Group(
                     [background, img],
                     {
@@ -250,15 +249,32 @@ export const buildProductMockup = (
 
                 canvas.requestRenderAll();
 
+                // Change product color
+                const changeColor = (color) => {
+                    img.filters = [
+                        new fabric.Image.filters.BlendColor({
+                            color,
+                            mode: "multiply",
+                            alpha: 1,
+                        }),
+                    ];
+
+                    img.applyFilters();
+
+                    canvas.requestRenderAll();
+                };
+
                 resolve({
                     productGroup,
-                    maskImage: img
+                    productImage: img,
+                    changeColor,
                 });
             },
             { crossOrigin: "anonymous" }
         );
     });
 };
+
 
 export const buildDesignAreaBoundary = (DESIGN_BOUNDARY) => {
     const designArea = new fabric.Rect({

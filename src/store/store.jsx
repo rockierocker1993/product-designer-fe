@@ -3,6 +3,7 @@ import addCanvasItemReducer from './CanvasAddItem';
 import propertiesValueReducer from './PropertiesValue';
 import objectAligmentReducer from './ObjectAlignment';
 import propertiesReducer from './Properties';
+import productPropertiesReducer from './ProductProperties';
 
 
 const store = configureStore({
@@ -11,6 +12,7 @@ const store = configureStore({
     propertiesValue: propertiesValueReducer,
     objectAligment: objectAligmentReducer,
     properties: propertiesReducer,
+    productProperties: productPropertiesReducer,
   },
 });
 

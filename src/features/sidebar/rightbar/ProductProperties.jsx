@@ -1,21 +1,12 @@
-import { useId, useState } from "react";
+import { useDispatch } from "react-redux";
+import { useProductProperties } from "./controll/productPropertiesControll";
 
-const PREVIEW_COLORS = [
-  { name: "White", value: "#FFFFFF" },
-  { name: "Black", value: "#252A28" },
-  { name: "Gray", value: "#A7ADA9" },
-  { name: "Navy", value: "#263B59" },
-  { name: "Blue", value: "#527CA4" },
-  { name: "Green", value: "#527A65" },
-  { name: "Red", value: "#B5524D" },
-  { name: "Terracotta", value: "#C66B48" },
-  { name: "Gold", value: "#C7A66A" },
-  { name: "Ivory", value: "#F5F1E8" },
-];
+import {setColor} from "../../../store/ProductProperties"
+
 
 export const ProductProperties = () => {
-  const [selectedColor, setSelectedColor] = useState(null);
-  const colorGroupName = useId();
+  const dispatch = useDispatch();
+  const { selectedColor, setSelectedColor, colorGroupName, PREVIEW_COLORS } = useProductProperties();
 
   return (
     <div className="section-body">
@@ -31,7 +22,10 @@ export const ProductProperties = () => {
                 name={colorGroupName}
                 value={color.value}
                 checked={selectedColor === color.value}
-                onChange={() => setSelectedColor(color.value)}
+                onChange={() => {
+                  setSelectedColor(color.value);
+                  dispatch(setColor(color.value));
+                }}
               />
               <span className="product-colors__swatch" style={{ backgroundColor: color.value }} />
               <span className="visually-hidden">{color.name}</span>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   alignmentSelectedObject,
@@ -26,6 +26,7 @@ export default function Canvas({
   const dispatch = useDispatch();
   const canvasRef = useRef(null);
   const fabricRef = useRef(null);
+  const productMockupRef = useRef(null);
   const calculatedBoundaryRef = useRef(null);
   const originalWorkspaceSizeRef = useRef(null);
   const wasActiveRef = useRef(isActive);
@@ -33,6 +34,7 @@ export default function Canvas({
   const canvasItem = useSelector((state) => state.addCanvasItem.canvasItem);
   const objectAlignment = useSelector((state) => state.objectAligment.alignment);
   const propertiesValue = useSelector((state) => state.propertiesValue);
+  const productProperties = useSelector((state) => state.productProperties);
 
   useCanvas(canvasItem, isActive, canvasZoom, fabricRef, calculatedBoundaryRef, initialConfig);
 
@@ -46,7 +48,7 @@ export default function Canvas({
     );
     dispatch(alignment(null));
   }, [dispatch, isActive, objectAlignment]);
-  
+
   useEffect(() => {
     const justActivated = isActive && !wasActiveRef.current;
     wasActiveRef.current = isActive;
@@ -107,6 +109,7 @@ export default function Canvas({
           canvasWorkspaceRef,
           fabricRef,
           canvasRef,
+          productMockupRef,
           calculatedBoundaryRef,
           config,
           dispatch,
@@ -117,13 +120,18 @@ export default function Canvas({
         }
 
         const canvas = fabricRef.current;
-        if (!canvas) return;
-        setCanvasZoom(canvas);
-        resizeCanvas(
-          fabricRef,
-          canvasWorkspaceRef,
-          originalWorkspaceSizeRef.current,
-        );
+        if (canvas) {
+          setCanvasZoom(canvas);
+          resizeCanvas(
+            fabricRef,
+            canvasWorkspaceRef,
+            originalWorkspaceSizeRef.current,
+          );
+        }
+
+        if (productMockupRef.current) {
+          productMockupRef.current.changeColor(productProperties.color);
+        }
       } catch (error) {
         console.error("Unable to initialize the design canvas:", error);
       }
@@ -147,6 +155,12 @@ export default function Canvas({
     onActiveCanvasChange(canvasZoom);
     return () => onActiveCanvasChange(null);
   }, [canvasZoom, isActive, onActiveCanvasChange]);
+
+  useEffect(() => {
+    if (productMockupRef.current) {
+      productMockupRef.current.changeColor(productProperties.color);
+    }
+  }, [productProperties.color]);
 
   return (
     <div hidden={!isActive} style={{ display: "flex", justifyContent: "center" }}>
