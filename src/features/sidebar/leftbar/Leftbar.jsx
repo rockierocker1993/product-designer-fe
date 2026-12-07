@@ -9,6 +9,7 @@ const Text = lazy(() => import("./Text"));
 const Templates = lazy(() => import("./Templates"));
 const Cliparts = lazy(() => import("./Cliparts"));
 const Shape = lazy(() => import("./Shape"));
+const AI = lazy(() => import("./AI"));
 const Layers = lazy(() => import("./Layers"));
 
 const panelByMenu = {
@@ -18,6 +19,7 @@ const panelByMenu = {
   templates: Templates,
   cliparts: Cliparts,
   shapes: Shape,
+  ai: AI,
   layers: Layers,
 };
 
@@ -36,7 +38,7 @@ const Leftbar = ({ canvas }) => {
       <div className="menu">
         <div className="menu-brand-block">
           <button type="button" className="menu-brand-logo" aria-label="Brand">
-            K
+            R
           </button>
           <button type="button" className="menu-hamburger" aria-label="Menu">
             <Menu size={16} />

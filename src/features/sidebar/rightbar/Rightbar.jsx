@@ -13,6 +13,7 @@ import { useDispatch } from "react-redux";
 import TextProperties from "./TextProperties";
 import { showProperties } from "../../../store/Properties";
 import { ProductProperties } from "./ProductProperties";
+import { ImageProperties } from "./ImageProperties";
 
 const Rightbar = () => {
   const dispatch = useDispatch();
@@ -53,6 +54,9 @@ const Rightbar = () => {
       <Properties>
         {properties === "text" &&
           <TextProperties showProperties={handleShowProperties} />
+        }
+        {properties === "image" &&
+          <ImageProperties />
         }
       </Properties>
     </>

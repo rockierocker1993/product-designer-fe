@@ -1,0 +1,98 @@
+.ai-styles-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.ai-styles-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.ai-styles-heading__icon {
+  display: grid;
+  flex: 0 0 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--editor-border);
+  border-radius: var(--radius-md);
+  background: var(--editor-accent-soft);
+  color: var(--editor-accent);
+}
+
+.ai-styles-heading h4 {
+  margin: 0 0 var(--space-1);
+  color: var(--editor-text-strong);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+}
+
+.ai-styles-heading p {
+  margin: 0;
+  color: var(--editor-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}
+
+.ai-styles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  gap: var(--space-4) var(--space-2);
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+}
+
+.ai-style {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--editor-text);
+  cursor: pointer;
+}
+
+.ai-style__circle {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border: 1px solid rgba(37, 42, 40, 0.08);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff, var(--style-background));
+  box-shadow: var(--shadow-md);
+  color: var(--style-color);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.ai-style:hover .ai-style__circle {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.ai-style[aria-pressed="true"] .ai-style__circle {
+  box-shadow: 0 0 0 2px var(--editor-card), 0 0 0 4px var(--editor-accent), var(--shadow-md);
+}
+
+.ai-style__name {
+  min-height: 2.5em;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-style__circle {
+    transition: none;
+  }
+}

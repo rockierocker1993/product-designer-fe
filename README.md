@@ -36,6 +36,23 @@ showMessage.dismiss(id);
 Messages close after 5 seconds by default. Set `duration` in milliseconds to
 change the timer, or to `0` to keep a message until it is dismissed.
 
+## Loading indicator
+
+Use the shared loading overlay around an asynchronous operation:
+
+```js
+import { showLoading, hideLoading } from "./utils/loading";
+
+showLoading();
+try {
+  await doWork();
+} finally {
+  hideLoading();
+}
+```
+
+The overlay remains visible until `hideLoading()` is called.
+
 ## 🚀 Quick Start
 
 ### Prerequisites

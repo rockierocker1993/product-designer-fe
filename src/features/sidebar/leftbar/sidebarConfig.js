@@ -5,6 +5,7 @@ import {
   LayoutTemplateIcon,
   SparklesIcon,
   ShapesIcon,
+  WandSparkles,
   Upload,
   Grid3X3,
   Layers,
@@ -18,6 +19,7 @@ export const primaryMenuItems = [
   { id: "templates", label: "Templates", icon: LayoutTemplateIcon },
   { id: "cliparts", label: "Cliparts", icon: SparklesIcon },
   { id: "shapes", label: "Shapes", icon: ShapesIcon },
+  { id: "ai", label: "AI", icon: WandSparkles },
 ];
 
 export const secondaryMenuItems = [

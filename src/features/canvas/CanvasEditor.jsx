@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Canvas from "./Canvas";
+import CanvasActions from "./CanvasActions";
 import MockupSwitcher from "./MockupSwitcher";
 import ThreeDPreview from "../3dpreview/ThreeDPreview";
 import { getInitialConfig } from "../../api/configApi"
@@ -47,6 +48,7 @@ const CanvasEditor = ({ onActiveCanvasChange }) => {
   return (
     <div className="editor-container">
       <div className="canvas-workspace" ref={canvasWorkspaceRef}>
+        <CanvasActions />
         {PRODUCT_CONFIG.mockupViews.map((config) => (
           <Canvas
             key={config.position}

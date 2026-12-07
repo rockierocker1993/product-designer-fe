@@ -138,7 +138,14 @@
 @media (max-width: 900px) {
   .three-d-preview-panel:not(.three-d-preview-fullscreen) {
     width: 210px;
-    top: 16px;
+    top: 128px;
     right: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .three-d-preview-panel:not(.three-d-preview-fullscreen) {
+    top: 220px;
+    width: clamp(120px, 42vw, 170px);
   }
 }

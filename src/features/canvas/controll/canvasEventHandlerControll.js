@@ -6,7 +6,6 @@ import {
     findCanvasLayerByObject,
     getLayerSelectionMetadata,
 } from "./layerSelectionController";
-import { showProperties, setFontPickerIsOpen } from "../../../store/Properties";
 import { handleShowProperties } from "../../sidebar/rightbar/controll/righbarControll";
 import {
     FABRIC_OBJECT_CATEGORY,
@@ -32,11 +31,11 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
     const handleObjectSelected = () => {
         const object = canvas.getActiveObject();
         onObjectSelected(object, dispatch, canvas);
-        const isText = getFabricObjectCategory(object) === FABRIC_OBJECT_CATEGORY.TEXT;
-        if (isText && object.textTransform?.type === "custom") {
+        const objectCategory = getFabricObjectCategory(object);
+        if (objectCategory === FABRIC_OBJECT_CATEGORY.TEXT && object.textTransform?.type === "custom") {
             startPathEdit(canvas, object);
         }
-        handleShowProperties(isText ? "text" : null, dispatch);
+        handleShowProperties(objectCategory, dispatch);
     };
     const handleObjectModified = (event) => {
         if (event.target === canvas.getActiveObject()) {
@@ -55,7 +54,7 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
     };
     const handleSelectionCleared = () => {
         dispatch(clearSelectedProperties());
-        dispatch(showProperties("default"));
+        handleShowProperties(null, dispatch);
     };
     const handleGroupChildSelection = (event) => {
         if (!event?.isClick || canvas.getActiveObject()?.type === "activeSelection") {
