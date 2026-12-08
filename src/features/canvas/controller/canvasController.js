@@ -1,6 +1,6 @@
 import { fabric } from "fabric";
-import { customTransformControl, setupControlsVisibility } from "./canvasObjectSellectionControll.js"
-import { createCanvasEventHandlers } from "./canvasEventHandlerControll.js"
+import { customTransformControl, setupControlsVisibility } from "./canvasObjectSellectionController.js"
+import { createCanvasEventHandlers, onObjectSelected } from "./canvasEventHandlerController.js"
 
 import {
     ALIGNMENT,
@@ -12,31 +12,78 @@ import { transformText } from "./useTransformText.js";
 import { startPathEdit, stopPathEdit } from "./pathEditor.js";
 import { registerTextShadowRendering } from "./textShadow.js";
 import { registerTextDecorationRendering } from "./textDecoration.js";
-import { useEffect, useRef } from "react";
-import { addImage, addText } from "./canvasAddItemControll";
+import { useEffect, useRef, useState } from "react";
+import { addImage, addText } from "./canvasAddItemController.js";
+import { useDispatch, useSelector } from "react-redux";
+import { alignment } from "../../../store/ObjectAlignment.jsx";
+import {
+    acknowledgeChanges,
+    clearSelectedProperties,
+} from "../../../store/PropertiesValue";
 
+/**
+ * Manage one canvas view, including initialization, selection and pending items.
+ * @param {Object} options - Canvas view settings and workspace references.
+ * @param {boolean} options.isActive - Whether this view is currently selected.
+ * @param {Object} options.initialConfig - Default configuration for new objects.
+ * @param {import("react").RefObject<HTMLElement>} options.canvasWorkspaceRef - Workspace element.
+ * @param {function(fabric.Canvas|null): void} options.onActiveCanvasChange - Receives the active canvas.
+ * @param {Object} options.config - Product mockup and design boundary configuration.
+ * @returns {{canvasRef: import("react").RefObject<HTMLCanvasElement>, canvas: fabric.Canvas|null}}
+ */
+export function useCanvas({
+    isActive,
+    initialConfig,
+    canvasWorkspaceRef,
+    onActiveCanvasChange,
+    config,
+}) {
+    const dispatch = useDispatch();
 
-export function useCanvas(canvasItem, isActive, canvas, fabricRef, boundaryRef, initialConfig) {
+    const canvasRef = useRef(null);
+    const fabricRef = useRef(null);
+    const productMockupRef = useRef(null);
+    const calculatedBoundaryRef = useRef(null);
+    const originalWorkspaceSizeRef = useRef(null);
+    const [canvas, setCanvas] = useState(null);
+
+    const canvasItem = useSelector((state) => state.addCanvasItem.canvasItem);
+    const objectAlignment = useSelector((state) => state.objectAligment.alignment);
+    const propertiesValue = useSelector((state) => state.propertiesValue);
+    const productProperties = useSelector((state) => state.productProperties);
+
+    usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculatedBoundaryRef, initialConfig);
+    useCanvasAlignment(fabricRef, isActive, objectAlignment, calculatedBoundaryRef, dispatch);
+    useCanvasSelection(fabricRef, isActive, propertiesValue, dispatch);
+    useCanvasResize(fabricRef, canvasWorkspaceRef, originalWorkspaceSizeRef);
+    useCanvasInitialization({
+        canvasWorkspaceRef, setCanvas, originalWorkspaceSizeRef, fabricRef,
+        canvasRef, productMockupRef, calculatedBoundaryRef, config, dispatch,
+    });
+    useActiveCanvasNotification(isActive, canvas, onActiveCanvasChange);
+    useProductColor(productMockupRef, fabricRef, canvas, productProperties.color);
+    return { canvasRef, canvas };
+}
+
+/** Queue supported additions for the active view until its canvas is ready. */
+function usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculatedBoundaryRef, initialConfig) {
     const lastItemRef = useRef(canvasItem);
     const pendingItemsRef = useRef([]);
     const isActiveRef = useRef(isActive);
     isActiveRef.current = isActive;
-
     useEffect(() => {
-        // Queue new items only when the canvas is active.
         if (lastItemRef.current !== canvasItem) {
             lastItemRef.current = canvasItem;
-            if (isActive && getFabricObjectCategory(canvasItem)) {
+            const category = getFabricObjectCategoryByType(canvasItem?.type);
+            if (isActive && (category === FABRIC_OBJECT_CATEGORY.TEXT || canvasItem?.type === "image")) {
                 pendingItemsRef.current.push(canvasItem);
             }
         }
-
         if (!canvas || fabricRef.current !== canvas) return;
-        // Process queued items only after the canvas is ready.
         const items = pendingItemsRef.current.splice(0);
         for (const item of items) {
             const options = {
-                boundary: boundaryRef.current,
+                boundary: calculatedBoundaryRef.current,
                 shouldAdd: () => fabricRef.current === canvas,
                 shouldSelect: () => isActiveRef.current,
             };
@@ -51,9 +98,143 @@ export function useCanvas(canvasItem, isActive, canvas, fabricRef, boundaryRef, 
             }
             operation.catch((error) => console.error(`Unable to add ${item.type} to canvas:`, error));
         }
-    }, [canvasItem, isActive, canvas, fabricRef, boundaryRef, initialConfig]);
+    }, [canvasItem, isActive, canvas, fabricRef, calculatedBoundaryRef, initialConfig]);
 }
 
+/** Apply and acknowledge pending alignment requests for the active view. */
+function useCanvasAlignment(fabricRef, isActive, objectAlignment, calculatedBoundaryRef, dispatch) {
+    useEffect(() => {
+        if (!fabricRef.current || !isActive || !objectAlignment) return;
+        alignmentSelectedObject(
+            fabricRef.current,
+            calculatedBoundaryRef.current,
+            objectAlignment,
+        );
+        dispatch(alignment(null));
+    }, [calculatedBoundaryRef, dispatch, fabricRef, isActive, objectAlignment]);
+}
+
+/** Synchronize the active canvas selection and pending property changes. */
+function useCanvasSelection(fabricRef, isActive, propertiesValue, dispatch) {
+    const wasActiveRef = useRef(isActive);
+    useEffect(() => {
+        const justActivated = isActive && !wasActiveRef.current;
+        wasActiveRef.current = isActive;
+        const canvas = fabricRef.current;
+        if (!canvas || !isActive || (!justActivated && !propertiesValue?.renderObject)) return;
+
+        if (!justActivated) transformSelectedObject(canvas, propertiesValue);
+        const activeObject = canvas.getActiveObject();
+        if (activeObject) {
+            onObjectSelected(activeObject, dispatch, canvas);
+        } else {
+            dispatch(justActivated ? clearSelectedProperties() : acknowledgeChanges());
+        }
+    }, [dispatch, fabricRef, isActive, propertiesValue]);
+}
+
+/** Observe workspace size changes and update the canvas viewport. */
+function useCanvasResize(fabricRef, canvasWorkspaceRef, originalWorkspaceSizeRef) {
+    useEffect(() => {
+        const workspace = canvasWorkspaceRef.current;
+        if (!workspace) return;
+
+        const resizeObserver = new ResizeObserver(() => {
+            resizeCanvas(
+                fabricRef,
+                canvasWorkspaceRef,
+                originalWorkspaceSizeRef.current,
+            );
+        });
+        resizeObserver.observe(workspace);
+
+        return () => resizeObserver.disconnect();
+    }, [canvasWorkspaceRef, fabricRef, originalWorkspaceSizeRef]);
+}
+
+/** Initialize and dispose the canvas when its workspace or configuration changes. */
+function useCanvasInitialization({
+    canvasWorkspaceRef, setCanvas, originalWorkspaceSizeRef, fabricRef,
+    canvasRef, productMockupRef, calculatedBoundaryRef, config, dispatch,
+}) {
+    useEffect(() => {
+        const workspace = canvasWorkspaceRef.current;
+        if (!workspace || !canvasRef.current) return;
+
+        setCanvas(null);
+        originalWorkspaceSizeRef.current = {
+            width: workspace.clientWidth,
+            height: workspace.clientHeight,
+        };
+
+        let cancelled = false;
+        let cleanupCanvasEvents;
+
+        const createCanvas = async () => {
+            try {
+                cleanupCanvasEvents = await initializeCanvas(
+                    canvasWorkspaceRef,
+                    fabricRef,
+                    canvasRef,
+                    productMockupRef,
+                    calculatedBoundaryRef,
+                    config,
+                    dispatch,
+                );
+                if (cancelled) {
+                    cleanupCanvasEvents?.();
+                    return;
+                }
+
+                const canvas = fabricRef.current;
+                if (canvas && cleanupCanvasEvents) {
+                    setCanvas(canvas);
+                    resizeCanvas(
+                        fabricRef,
+                        canvasWorkspaceRef,
+                        originalWorkspaceSizeRef.current,
+                    );
+                }
+            } catch (error) {
+                console.error("Unable to initialize the design canvas:", error);
+            }
+        };
+
+        createCanvas();
+
+        return () => {
+            cancelled = true;
+            cleanupCanvasEvents?.();
+            const canvas = fabricRef.current;
+            if (!canvas) return;
+            fabricRef.current = null;
+            productMockupRef.current = null;
+            calculatedBoundaryRef.current = null;
+            canvas.dispose();
+        };
+    }, [canvasRef, canvasWorkspaceRef, calculatedBoundaryRef, config, dispatch, fabricRef, originalWorkspaceSizeRef, productMockupRef, setCanvas]);
+}
+
+/** Notify the parent while this canvas is active and ready. */
+function useActiveCanvasNotification(isActive, canvas, onActiveCanvasChange) {
+    useEffect(() => {
+        if (!isActive || !canvas || !onActiveCanvasChange) return undefined;
+
+        onActiveCanvasChange(canvas);
+        return () => onActiveCanvasChange(null);
+    }, [canvas, isActive, onActiveCanvasChange]);
+}
+
+/** Keep the loaded mockup in sync with the current product color. */
+function useProductColor(productMockupRef, fabricRef, canvas, color) {
+    useEffect(() => {
+        if (canvas && fabricRef.current === canvas && productMockupRef.current) {
+            productMockupRef.current.changeColor(color);
+        }
+    }, [canvas, color, fabricRef, productMockupRef]);
+}
+
+/** Register custom Fabric rendering and serialization properties once. */
 export const registerFabricMetadata = () => {
     registerTextShadowRendering();
     registerTextDecorationRendering();
@@ -77,6 +258,17 @@ export const registerFabricMetadata = () => {
     Object.defineProperty(prototype, marker, { value: true });
 };
 
+/**
+ * Create a Fabric canvas, product mockup, design boundary and event handlers.
+ * @param {import("react").RefObject<HTMLElement>} containerRef - Workspace element.
+ * @param {import("react").MutableRefObject<fabric.Canvas|null>} fabricRef - Current Fabric canvas.
+ * @param {import("react").RefObject<HTMLCanvasElement>} canvasRef - Canvas element.
+ * @param {import("react").MutableRefObject<Object|null>} productMockupRef - Current mockup.
+ * @param {import("react").MutableRefObject<Object|null>} calculatedBoundaryRef - Absolute design boundary.
+ * @param {Object} config - Mockup and boundary configuration.
+ * @param {function} dispatch - Redux dispatch function.
+ * @returns {Promise<function|undefined>} Event cleanup function, if initialization succeeds.
+ */
 export const initializeCanvas = async (containerRef, fabricRef, canvasRef, productMockupRef, calculatedBoundaryRef, config, dispatch) => {
     const container = containerRef.current;
 
@@ -95,10 +287,6 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, produ
 
     fabricRef.current = canvas;
 
-    // ==================================
-    // 1. Build Product Mockup
-    // ==================================
-
     const productMockup = await buildProductMockup(
         canvas,
         fabricRef,
@@ -112,15 +300,11 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, produ
             backgroundPading: config.mockupBackgroundPadding,
         }
     );
-    
+
     if (!productMockup) return;
     productMockupRef.current = productMockup;
 
     const { maskImage } = productMockup;
-    // ==================================
-    // 2. Design Boundary
-    // ==================================
-
     if (config.designMode === "BOUNDARY") {
         const boundary = {
             ...config.boundary,
@@ -128,14 +312,8 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, produ
             left: config.boundary.left + productLeft,
         };
         calculatedBoundaryRef.current = boundary;
-        const designArea = buildDesignAreaBoundary({
-            ...boundary,
-        });
-        canvas.add(designArea);
+        canvas.add(buildDesignAreaBoundary(boundary));
     }
-    // ==================================
-    // 3. Object Added Event
-    // ==================================
 
     const cleanCanvasEventHandlers = createCanvasEventHandlers(
         canvas,
@@ -146,20 +324,18 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, produ
 
     customTransformControl();
     setupControlsVisibility();
-    fabric.Object.prototype.set({
-        transparentCorners: false,
-        cornerColor: 'transparent',
-        borderColor: 'transparent',
-    });
 
     canvas.requestRenderAll();
 
-    return () => {
-        cleanCanvasEventHandlers();
-    };
+    return cleanCanvasEventHandlers;
 };
 
-// Responsive canvas
+/**
+ * Resize the canvas while preserving the original workspace aspect ratio.
+ * @param {import("react").RefObject<fabric.Canvas>} canvasRef - Current Fabric canvas.
+ * @param {import("react").RefObject<HTMLElement>} containerRef - Current workspace.
+ * @param {{width: number, height: number}|null} originalSize - Initial workspace dimensions.
+ */
 export const resizeCanvas = (canvasRef, containerRef, originalSize) => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
@@ -189,7 +365,13 @@ export const resizeCanvas = (canvasRef, containerRef, originalSize) => {
     canvas.requestRenderAll();
 };
 
-
+/**
+ * Load and add the product mockup if its canvas is still current.
+ * @param {fabric.Canvas} canvas - Target canvas.
+ * @param {import("react").RefObject<fabric.Canvas>} fabricRef - Current canvas reference.
+ * @param {Object} config - Product image, placement, background and padding.
+ * @returns {Promise<Object|null>} Mockup objects and color setter, or null if unavailable.
+ */
 export const buildProductMockup = (
     canvas,
     fabricRef,
@@ -198,8 +380,13 @@ export const buildProductMockup = (
     return new Promise((resolve) => {
         fabric.Image.fromURL(
             config.productUrl,
-            (img) => {
-                if (!img || fabricRef.current !== canvas) {
+            (productImage) => {
+                if (fabricRef.current !== canvas) {
+                    resolve(null);
+                    return;
+                }
+                if (!productImage) {
+                    console.error("Unable to load the product mockup image:", config.productUrl);
                     resolve(null);
                     return;
                 }
@@ -216,19 +403,19 @@ export const buildProductMockup = (
                     evented: false,
                 });
 
-                img.set({
+                productImage.set({
                     left: config.backgroundPading / 2,
                     top: config.backgroundPading / 2,
                     originX: "left",
                     originY: "top",
-                    scaleX: config.productWidth / img.width,
-                    scaleY: config.productHeight / img.height,
+                    scaleX: config.productWidth / productImage.width,
+                    scaleY: config.productHeight / productImage.height,
                     selectable: false,
                     evented: false,
                 });
 
                 const productGroup = new fabric.Group(
-                    [background, img],
+                    [background, productImage],
                     {
                         left: config.productLeft,
                         top: config.productTop,
@@ -249,9 +436,8 @@ export const buildProductMockup = (
 
                 canvas.requestRenderAll();
 
-                // Change product color
                 const changeColor = (color) => {
-                    img.filters = [
+                    productImage.filters = [
                         new fabric.Image.filters.BlendColor({
                             color,
                             mode: "multiply",
@@ -259,14 +445,14 @@ export const buildProductMockup = (
                         }),
                     ];
 
-                    img.applyFilters();
+                    productImage.applyFilters();
 
                     canvas.requestRenderAll();
                 };
 
                 resolve({
                     productGroup,
-                    productImage: img,
+                    productImage,
                     changeColor,
                 });
             },
@@ -276,12 +462,17 @@ export const buildProductMockup = (
 };
 
 
-export const buildDesignAreaBoundary = (DESIGN_BOUNDARY) => {
+/**
+ * Create the non-exported rectangle that marks the design area.
+ * @param {{left: number, top: number, width: number, height: number}} boundary - Design area.
+ * @returns {fabric.Rect} Boundary rectangle.
+ */
+export const buildDesignAreaBoundary = (boundary) => {
     const designArea = new fabric.Rect({
-        left: DESIGN_BOUNDARY.left,
-        top: DESIGN_BOUNDARY.top,
-        width: DESIGN_BOUNDARY.width,
-        height: DESIGN_BOUNDARY.height,
+        left: boundary.left,
+        top: boundary.top,
+        width: boundary.width,
+        height: boundary.height,
         fill: "transparent",
         stroke: "#16a34a",
         strokeWidth: 2,
@@ -300,7 +491,6 @@ export const buildDesignAreaBoundary = (DESIGN_BOUNDARY) => {
  *
  * @param {fabric.Canvas} canvas
  * @param {Object} boundary - Design area boundary
- * @param {number} backgroundPadding
  * @param {string} positionCode
  */
 export const alignmentSelectedObject = (
@@ -312,14 +502,10 @@ export const alignmentSelectedObject = (
 
     const activeObject = canvas.getActiveObject();
     if (!activeObject) return;
-    const objWidth = activeObject.getScaledWidth();
-    const objHeight = activeObject.getScaledHeight();
-    const left = boundary.left + (objWidth / 2);
-    const top = boundary.top + (objHeight / 2);
-    const boundaryWidth = boundary.width;
-    const boundaryHeight = boundary.height;
-    const centerX = left + (boundaryWidth / 2);
-    const centerY = top + (boundaryHeight / 2);
+    const objectWidth = activeObject.getScaledWidth();
+    const objectHeight = activeObject.getScaledHeight();
+    const left = boundary.left + objectWidth / 2;
+    const top = boundary.top + objectHeight / 2;
 
     switch (positionCode) {
         case ALIGNMENT.LEFT:
@@ -330,13 +516,13 @@ export const alignmentSelectedObject = (
 
         case ALIGNMENT.RIGHT:
             activeObject.set({
-                left: left + boundaryWidth - objWidth
+                left: left + boundary.width - objectWidth
             });
             break;
 
         case ALIGNMENT.CENTER:
             activeObject.set({
-                left: centerX - (objWidth / 2)
+                left: boundary.left + boundary.width / 2
             });
             break;
 
@@ -348,13 +534,13 @@ export const alignmentSelectedObject = (
 
         case ALIGNMENT.BOTTOM:
             activeObject.set({
-                top: top + boundaryHeight - objHeight
+                top: top + boundary.height - objectHeight
             });
             break;
 
         case ALIGNMENT.MIDDLE:
             activeObject.set({
-                top: centerY - (objHeight / 2)
+                top: boundary.top + boundary.height / 2
             });
             break;
 
@@ -366,6 +552,11 @@ export const alignmentSelectedObject = (
     canvas.requestRenderAll();
 };
 
+/**
+ * Apply the pending editor property changes to the selected Fabric object.
+ * @param {fabric.Canvas} canvas - Canvas containing the selected object.
+ * @param {Object} propertiesValue - Property domains and list of changed keys.
+ */
 export const transformSelectedObject = (canvas, propertiesValue) => {
     if (!canvas || !propertiesValue?.changes?.length) return;
     const activeObject = canvas.getActiveObject();

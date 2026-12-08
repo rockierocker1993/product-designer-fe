@@ -53,6 +53,37 @@ try {
 
 The overlay remains visible until `hideLoading()` is called.
 
+## Input popup
+
+Use the shared text input dialog when a value is needed:
+
+```js
+import { showInputPopup } from "./utils/showInputPopup";
+
+const name = await showInputPopup({
+  title: "Name your design",
+  label: "Design name",
+  placeholder: "Enter a name",
+  defaultValue: "My design",
+  confirmText: "Save",
+  cancelText: "Cancel",
+  required: true,
+});
+if (name !== null) {
+  // Use the confirmed value.
+}
+```
+
+Confirmation returns the input as a string, including an empty string when
+`required` is false. Cancel or Escape returns `null`. The dialog uses the
+browser's standard required-field validation.
+
+## Canvas lifecycle
+
+The `useCanvas` controller owns each view's initialization, cleanup, resize,
+selection and queued additions. The current product color is applied after the
+mockup loads and updated when the color changes.
+
 ## 🚀 Quick Start
 
 ### Prerequisites

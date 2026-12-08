@@ -24,7 +24,7 @@ const { registerFabricMetadata, transformSelectedObject } = await server.ssrLoad
   "/src/features/canvas/controll/canvasController.js",
 );
 const { createCanvasEventHandlers, onObjectSelected } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/canvasEventHandlerControll.js",
+  "/src/features/canvas/controll/canvasEventHandlerController.js",
 );
 const { default: reducer, clearSelectedProperties } = await server.ssrLoadModule(
   "/src/store/PropertiesValue.jsx",

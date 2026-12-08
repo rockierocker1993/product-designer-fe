@@ -24,7 +24,7 @@ const {
   "/src/features/canvas/controll/layerSelectionController.js",
 );
 const { createCanvasEventHandlers } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/canvasEventHandlerControll.js",
+  "/src/features/canvas/controll/canvasEventHandlerController.js",
 );
 const { default: propertiesReducer } = await server.ssrLoadModule(
   "/src/store/PropertiesValue.jsx",

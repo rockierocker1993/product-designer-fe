@@ -1,9 +1,5 @@
 import { fabric } from "fabric";
-import {
-    setFontStyleList,
-    setFontWeightList,
-} from "../../../store/PropertiesValue";
-
+import {showLoading, hideLoading} from "../../../utils/loading"
 
 export const addImage = (
     canvas,
@@ -16,6 +12,7 @@ export const addImage = (
             reject(new Error("Canvas and image URL are required"));
             return;
         }
+        showLoading();
         fabric.Image.fromURL(
             url,
             (img) => {
@@ -49,6 +46,7 @@ export const addImage = (
                 }
                 canvas.requestRenderAll();
 
+                hideLoading();
                 resolve(img);
             },
             {
@@ -70,7 +68,6 @@ export const addText = async (
     options = {},
     type = "i-text"
 ) => {
-    console.log(type);
     if (!canvas) return null;
 
     const TextClass = TEXT_CLASS_MAP[type];

@@ -1,0 +1,72 @@
+.input-popup {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--editor-border);
+  border-radius: var(--radius-xl);
+  background: var(--editor-card);
+  box-shadow: var(--shadow-xl);
+  color: var(--editor-text);
+  font: var(--font-weight-regular) var(--font-size-base)/1.5 var(--font-base);
+}
+
+.input-popup::backdrop {
+  background: rgba(37, 42, 40, 0.48);
+}
+
+.input-popup__form {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6);
+}
+
+.input-popup__title {
+  margin: 0 0 var(--space-6);
+  color: var(--editor-text-strong);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.input-popup__label {
+  margin-bottom: var(--space-2);
+  color: var(--editor-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.input-popup__input {
+  font-size: var(--font-size-base);
+}
+
+.input-popup__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.input-popup__button {
+  min-height: var(--control-height);
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  font: var(--font-weight-semibold) var(--font-size-base)/1.2 var(--font-base);
+  cursor: pointer;
+}
+
+.input-popup__confirm {
+  border: 1px solid var(--editor-accent);
+  background: var(--editor-accent);
+  color: var(--editor-on-accent);
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.input-popup__confirm:hover {
+  border-color: var(--editor-accent-light);
+  background: var(--editor-accent-light);
+}
+
+.input-popup__button:focus-visible {
+  outline: 2px solid var(--editor-focus);
+  outline-offset: 2px;
+}

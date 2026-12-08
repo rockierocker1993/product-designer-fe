@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fabric } from "fabric";
 import { Redo2, Undo2 } from "lucide-react";
-import { useCanvasHistory } from "./controll/useCanvasHistory";
+import { useCanvasHistory } from "./controller/useCanvasHistory";
 
 const MIN_ZOOM_PERCENT = 10;
 const MAX_ZOOM_PERCENT = 300;

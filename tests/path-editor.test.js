@@ -14,7 +14,7 @@ const { normalizePathCommands, getPathPoints, movePathPoint, createPathMapper, m
   await server.ssrLoadModule("/src/features/canvas/controll/pathEditor.js");
 const { transformText } = await server.ssrLoadModule("/src/features/canvas/controll/useTransformText.js");
 const { createCanvasEventHandlers } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/canvasEventHandlerControll.js",
+  "/src/features/canvas/controll/canvasEventHandlerController.js",
 );
 const originalContext = fabric._measuringContext;
 fabric._measuringContext = { measureText: (text) => ({ width: text.length * 200 }) };

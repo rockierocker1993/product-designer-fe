@@ -17,7 +17,7 @@ const {
   setFontSize, setWidth, setTextColor,
 } = await server.ssrLoadModule("/src/store/PropertiesValue.jsx");
 const { createCanvasEventHandlers, onObjectSelected } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/canvasEventHandlerControll.js"
+  "/src/features/canvas/controll/canvasEventHandlerController.js"
 );
 const { registerFabricMetadata, transformSelectedObject } = await server.ssrLoadModule(
   "/src/features/canvas/controll/canvasController.js"
