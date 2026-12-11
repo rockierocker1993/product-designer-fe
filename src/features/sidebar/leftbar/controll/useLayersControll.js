@@ -3,12 +3,12 @@ import { useSelector } from "react-redux";
 import {
   deleteCanvasLayer,
   ensureCanvasLayerIds,
-  getCanvasLayerTree,
+  getCanvasLayer,
   reorderCanvasLayer,
   selectCanvasLayer,
   toggleCanvasLayerLock,
   toggleCanvasLayerVisibility,
-} from "../../../canvas/controll/layerSelectionController";
+} from "../../../canvas/controller/layerSelectionController";
 
 const isSameId = (a, b) => String(a ?? "") === String(b ?? "");
 
@@ -69,7 +69,7 @@ export const useLayersControll = (canvas) => {
     }
 
     ensureCanvasLayerIds(canvas);
-    setLayers(getCanvasLayerTree(canvas));
+    setLayers(getCanvasLayer(canvas));
   }, [canvas]);
 
   useEffect(() => {

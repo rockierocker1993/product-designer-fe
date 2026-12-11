@@ -9,15 +9,23 @@ const serializeLayers = (canvas) =>
     canvas.getObjects().filter(isLayerObject).map((object) => object.toObject()),
   );
 
-const restoreLayers = (canvas, snapshot) =>
-  new Promise((resolve) => {
-    canvas.discardActiveObject();
-    canvas.getObjects().filter(isLayerObject).forEach((object) => canvas.remove(object));
-
-    fabric.util.enlivenObjects(JSON.parse(snapshot), (objects) => {
-      objects.forEach((object) => canvas.add(object));
-      canvas.requestRenderAll();
-      resolve();
+const restoreLayers = (canvas, snapshot, isDestroyed) =>
+  new Promise((resolve, reject) => {
+    const serializedObjects = JSON.parse(snapshot);
+    fabric.util.enlivenObjects(serializedObjects, (objects) => {
+      if (isDestroyed()) {
+        resolve(false);
+        return;
+      }
+      try {
+        canvas.discardActiveObject();
+        canvas.getObjects().filter(isLayerObject).forEach((object) => canvas.remove(object));
+        objects.forEach((object) => canvas.add(object));
+        canvas.requestRenderAll();
+        resolve(true);
+      } catch (error) {
+        reject(error);
+      }
     });
   });
 
@@ -26,12 +34,16 @@ const restoreLayers = (canvas, snapshot) =>
  * The product mockup and design boundary are never part of the history.
  * A snapshot is recorded once the canvas has been idle for a short time,
  * so a drag or a typing burst becomes a single undo step.
+ * @param {fabric.Canvas} canvas Canvas whose layers are tracked.
+ * @param {Function} onChange Receives undo and redo availability.
+ * @returns {{undo: Function, redo: Function, destroy: Function}} History controls.
  */
 export const createCanvasHistory = (canvas, onChange) => {
   const undoStack = [];
   const redoStack = [];
   let current = serializeLayers(canvas);
   let isRestoring = false;
+  let isDestroyed = false;
   let timerId = null;
 
   const notify = () => onChange({
@@ -41,7 +53,7 @@ export const createCanvasHistory = (canvas, onChange) => {
 
   const commit = () => {
     timerId = null;
-    if (isRestoring) return;
+    if (isRestoring || isDestroyed) return;
 
     const snapshot = serializeLayers(canvas);
     if (snapshot === current) return;
@@ -54,13 +66,13 @@ export const createCanvasHistory = (canvas, onChange) => {
   };
 
   const scheduleCommit = () => {
-    if (isRestoring) return;
+    if (isRestoring || isDestroyed) return;
     clearTimeout(timerId);
     timerId = setTimeout(commit, SETTLE_DELAY_MS);
   };
 
   const travel = async (fromStack, toStack) => {
-    if (isRestoring) return;
+    if (isRestoring || isDestroyed) return;
 
     // Flush pending changes so they are not lost by the restore.
     if (timerId !== null) {
@@ -70,15 +82,15 @@ export const createCanvasHistory = (canvas, onChange) => {
     if (!fromStack.length) return;
 
     isRestoring = true;
-    toStack.push(current);
-    current = fromStack.pop();
     try {
-      await restoreLayers(canvas, current);
-      // Normalise so serialization differences don't register as a new change.
+      const restored = await restoreLayers(canvas, fromStack[fromStack.length - 1], () => isDestroyed);
+      if (!restored) return;
+      toStack.push(current);
+      fromStack.pop();
       current = serializeLayers(canvas);
     } finally {
       isRestoring = false;
-      notify();
+      if (!isDestroyed) notify();
     }
   };
 
@@ -88,6 +100,7 @@ export const createCanvasHistory = (canvas, onChange) => {
     undo: () => travel(undoStack, redoStack),
     redo: () => travel(redoStack, undoStack),
     destroy: () => {
+      isDestroyed = true;
       clearTimeout(timerId);
       canvas.off("after:render", scheduleCommit);
     },

@@ -11,6 +11,16 @@ export class ClipartDtoModel {
     this.category = category;
   }
 
+
+  toJSON() {
+    return {
+      id: this.id,
+      name: this.name,
+      svg: this.svg,
+      category: this.category
+    };
+  }
+
   /**
    * @param {ClipartRaw} item
    * @returns {ClipartDtoModel}

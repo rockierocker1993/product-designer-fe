@@ -7,6 +7,14 @@ const isTypingTarget = (target) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
+const runHistoryAction = (history, action) =>
+  history?.[action]().catch((error) => console.error(`Canvas ${action} failed:`, error));
+
+/**
+ * Bind canvas undo/redo controls and keyboard shortcuts to the current canvas.
+ * @param {fabric.Canvas|null} canvas Active canvas.
+ * @returns {{canUndo: boolean, canRedo: boolean, undo: Function, redo: Function}} History state and actions.
+ */
 export const useCanvasHistory = (canvas) => {
   const historyRef = useRef(null);
   const [status, setStatus] = useState(NO_HISTORY);
@@ -22,14 +30,10 @@ export const useCanvasHistory = (canvas) => {
       if (canvas.getActiveObject()?.isEditing) return;
 
       const key = event.key.toLowerCase();
-      if (key === "z") {
-        event.preventDefault();
-        if (event.shiftKey) history.redo();
-        else history.undo();
-      } else if (key === "y") {
-        event.preventDefault();
-        history.redo();
-      }
+      if (key !== "z" && key !== "y") return;
+      event.preventDefault();
+      const action = key === "y" || event.shiftKey ? "redo" : "undo";
+      runHistoryAction(history, action);
     };
     document.addEventListener("keydown", handleKeyDown);
 
@@ -43,7 +47,7 @@ export const useCanvasHistory = (canvas) => {
 
   return {
     ...status,
-    undo: () => historyRef.current?.undo(),
-    redo: () => historyRef.current?.redo(),
+    undo: () => runHistoryAction(historyRef.current, "undo"),
+    redo: () => runHistoryAction(historyRef.current, "redo"),
   };
 };

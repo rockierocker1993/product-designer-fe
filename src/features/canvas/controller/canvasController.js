@@ -13,7 +13,7 @@ import { startPathEdit, stopPathEdit } from "./pathEditor.js";
 import { registerTextShadowRendering } from "./textShadow.js";
 import { registerTextDecorationRendering } from "./textDecoration.js";
 import { useEffect, useRef, useState } from "react";
-import { addImage, addText } from "./canvasAddItemController.js";
+import { addImage, addText, addSvg, loadFabricImage } from "./canvasAddItemController.js";
 import { useDispatch, useSelector } from "react-redux";
 import { alignment } from "../../../store/ObjectAlignment.jsx";
 import {
@@ -75,7 +75,7 @@ function usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculat
         if (lastItemRef.current !== canvasItem) {
             lastItemRef.current = canvasItem;
             const category = getFabricObjectCategoryByType(canvasItem?.type);
-            if (isActive && (category === FABRIC_OBJECT_CATEGORY.TEXT || canvasItem?.type === "image")) {
+            if (isActive && (category === FABRIC_OBJECT_CATEGORY.TEXT || canvasItem?.type === "image" || canvasItem?.type === "clipart")) {
                 pendingItemsRef.current.push(canvasItem);
             }
         }
@@ -93,6 +93,8 @@ function usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculat
                 operation = addText(canvas, item.data.id, item.data.text, options, item.type);
             } else if (item.type === "image") {
                 operation = addImage(canvas, item.data.id, item.data.urlThumbnail, options);
+            } else if (item.type === "clipart") {
+                operation = addSvg(canvas, item.data.svg, options);
             } else {
                 continue;
             }
@@ -170,6 +172,15 @@ function useCanvasInitialization({
         let cancelled = false;
         let cleanupCanvasEvents;
 
+        const disposeCanvas = () => {
+            const canvas = fabricRef.current;
+            if (!canvas) return;
+            fabricRef.current = null;
+            productMockupRef.current = null;
+            calculatedBoundaryRef.current = null;
+            canvas.dispose();
+        };
+
         const createCanvas = async () => {
             try {
                 cleanupCanvasEvents = await initializeCanvas(
@@ -187,16 +198,19 @@ function useCanvasInitialization({
                 }
 
                 const canvas = fabricRef.current;
-                if (canvas && cleanupCanvasEvents) {
-                    setCanvas(canvas);
-                    resizeCanvas(
-                        fabricRef,
-                        canvasWorkspaceRef,
-                        originalWorkspaceSizeRef.current,
-                    );
+                if (!canvas || !cleanupCanvasEvents) {
+                    disposeCanvas();
+                    return;
                 }
+                resizeCanvas(
+                    fabricRef,
+                    canvasWorkspaceRef,
+                    originalWorkspaceSizeRef.current,
+                );
+                setCanvas(canvas);
             } catch (error) {
                 console.error("Unable to initialize the design canvas:", error);
+                if (!cancelled) disposeCanvas();
             }
         };
 
@@ -205,12 +219,7 @@ function useCanvasInitialization({
         return () => {
             cancelled = true;
             cleanupCanvasEvents?.();
-            const canvas = fabricRef.current;
-            if (!canvas) return;
-            fabricRef.current = null;
-            productMockupRef.current = null;
-            calculatedBoundaryRef.current = null;
-            canvas.dispose();
+            disposeCanvas();
         };
     }, [canvasRef, canvasWorkspaceRef, calculatedBoundaryRef, config, dispatch, fabricRef, originalWorkspaceSizeRef, productMockupRef, setCanvas]);
 }
@@ -372,93 +381,66 @@ export const resizeCanvas = (canvasRef, containerRef, originalSize) => {
  * @param {Object} config - Product image, placement, background and padding.
  * @returns {Promise<Object|null>} Mockup objects and color setter, or null if unavailable.
  */
-export const buildProductMockup = (
+export const buildProductMockup = async (
     canvas,
     fabricRef,
     config
 ) => {
-    return new Promise((resolve) => {
-        fabric.Image.fromURL(
-            config.productUrl,
-            (productImage) => {
-                if (fabricRef.current !== canvas) {
-                    resolve(null);
-                    return;
-                }
-                if (!productImage) {
-                    console.error("Unable to load the product mockup image:", config.productUrl);
-                    resolve(null);
-                    return;
-                }
+    const productImage = await loadFabricImage(config.productUrl);
+    if (fabricRef.current !== canvas) return null;
+    if (!productImage) {
+        console.error("Unable to load the product mockup image:", config.productUrl);
+        return null;
+    }
 
-                const background = new fabric.Rect({
-                    left: 0,
-                    top: 0,
-                    width: config.productWidth + config.backgroundPading,
-                    height: config.productHeight + config.backgroundPading,
-                    fill: config.productBackground,
-                    originX: "left",
-                    originY: "top",
-                    selectable: false,
-                    evented: false,
-                });
-
-                productImage.set({
-                    left: config.backgroundPading / 2,
-                    top: config.backgroundPading / 2,
-                    originX: "left",
-                    originY: "top",
-                    scaleX: config.productWidth / productImage.width,
-                    scaleY: config.productHeight / productImage.height,
-                    selectable: false,
-                    evented: false,
-                });
-
-                const productGroup = new fabric.Group(
-                    [background, productImage],
-                    {
-                        left: config.productLeft,
-                        top: config.productTop,
-                        originX: "left",
-                        originY: "top",
-                        selectable: false,
-                        evented: false,
-                        subTargetCheck: false,
-                        objectCaching: false,
-                    }
-                );
-
-                productGroup.isProductBackground = true;
-                productGroup.excludeFromExport = true;
-
-                canvas.add(productGroup);
-                canvas.sendToBack(productGroup);
-
-                canvas.requestRenderAll();
-
-                const changeColor = (color) => {
-                    productImage.filters = [
-                        new fabric.Image.filters.BlendColor({
-                            color,
-                            mode: "multiply",
-                            alpha: 1,
-                        }),
-                    ];
-
-                    productImage.applyFilters();
-
-                    canvas.requestRenderAll();
-                };
-
-                resolve({
-                    productGroup,
-                    productImage,
-                    changeColor,
-                });
-            },
-            { crossOrigin: "anonymous" }
-        );
+    const background = new fabric.Rect({
+        left: 0,
+        top: 0,
+        width: config.productWidth + config.backgroundPading,
+        height: config.productHeight + config.backgroundPading,
+        fill: config.productBackground,
+        originX: "left",
+        originY: "top",
+        selectable: false,
+        evented: false,
     });
+
+    productImage.set({
+        left: config.backgroundPading / 2,
+        top: config.backgroundPading / 2,
+        originX: "left",
+        originY: "top",
+        scaleX: config.productWidth / productImage.width,
+        scaleY: config.productHeight / productImage.height,
+        selectable: false,
+        evented: false,
+    });
+
+    const productGroup = new fabric.Group([background, productImage], {
+        left: config.productLeft,
+        top: config.productTop,
+        originX: "left",
+        originY: "top",
+        selectable: false,
+        evented: false,
+        subTargetCheck: false,
+        objectCaching: false,
+    });
+    productGroup.isProductBackground = true;
+    productGroup.excludeFromExport = true;
+    canvas.add(productGroup);
+    canvas.sendToBack(productGroup);
+    canvas.requestRenderAll();
+
+    const changeColor = (color) => {
+        productImage.filters = [
+            new fabric.Image.filters.BlendColor({ color, mode: "multiply", alpha: 1 }),
+        ];
+        productImage.applyFilters();
+        canvas.requestRenderAll();
+    };
+
+    return { productGroup, productImage, changeColor };
 };
 
 
@@ -506,48 +488,32 @@ export const alignmentSelectedObject = (
     const objectHeight = activeObject.getScaledHeight();
     const left = boundary.left + objectWidth / 2;
     const top = boundary.top + objectHeight / 2;
+    let coordinates;
 
     switch (positionCode) {
         case ALIGNMENT.LEFT:
-            activeObject.set({
-                left: left
-            });
+            coordinates = { left };
             break;
-
         case ALIGNMENT.RIGHT:
-            activeObject.set({
-                left: left + boundary.width - objectWidth
-            });
+            coordinates = { left: left + boundary.width - objectWidth };
             break;
-
         case ALIGNMENT.CENTER:
-            activeObject.set({
-                left: boundary.left + boundary.width / 2
-            });
+            coordinates = { left: boundary.left + boundary.width / 2 };
             break;
-
         case ALIGNMENT.TOP:
-            activeObject.set({
-                top: top
-            });
+            coordinates = { top };
             break;
-
         case ALIGNMENT.BOTTOM:
-            activeObject.set({
-                top: top + boundary.height - objectHeight
-            });
+            coordinates = { top: top + boundary.height - objectHeight };
             break;
-
         case ALIGNMENT.MIDDLE:
-            activeObject.set({
-                top: boundary.top + boundary.height / 2
-            });
+            coordinates = { top: boundary.top + boundary.height / 2 };
             break;
-
         default:
             return;
     }
 
+    activeObject.set(coordinates);
     activeObject.setCoords();
     canvas.requestRenderAll();
 };
@@ -574,19 +540,14 @@ export const transformSelectedObject = (canvas, propertiesValue) => {
         }
         if ((domain === "typography" || domain === "metadata") && !isTextObject) return;
 
-        if (domain === "transform" && key === "width") {
-            const currentWidth = activeObject.getScaledWidth();
-            if (currentWidth > 0) {
-                properties.scaleX = activeObject.scaleX * value / currentWidth;
+        if (domain === "transform" && (key === "width" || key === "height")) {
+            const isWidth = key === "width";
+            const currentSize = isWidth ? activeObject.getScaledWidth() : activeObject.getScaledHeight();
+            if (currentSize > 0) {
+                const scaleKey = isWidth ? "scaleX" : "scaleY";
+                properties[scaleKey] = activeObject[scaleKey] * value / currentSize;
             } else {
-                console.warn("Cannot resize an object with zero width.");
-            }
-        } else if (domain === "transform" && key === "height") {
-            const currentHeight = activeObject.getScaledHeight();
-            if (currentHeight > 0) {
-                properties.scaleY = activeObject.scaleY * value / currentHeight;
-            } else {
-                console.warn("Cannot resize an object with zero height.");
+                console.warn(`Cannot resize an object with zero ${key}.`);
             }
         } else if (domain === "appearance" && key === "opacity") {
             properties.opacity = value / 100;

@@ -1,8 +1,14 @@
-
+/**
+ * Fade the part of an object outside an image mask while editing.
+ * @param {fabric.Object} object Object to render.
+ * @param {fabric.Image} maskImage Image defining the editable area.
+ * @param {number} [outsideOpacity=0.2] Opacity outside the mask.
+ * @returns {Function} Restores the original render method.
+ */
 export const applyImageShapeTransparency = (
     object,
     maskImage,
-    OUTSIDE_OPACITY = 0.2
+    outsideOpacity = 0.2
 ) => {
     if (!object || !maskImage) {
         throw new Error("Object dan maskImage wajib tersedia");
@@ -14,11 +20,8 @@ export const applyImageShapeTransparency = (
 
     const originalRender = object.render.bind(object);
 
-    const objectCanvas = document.createElement("canvas");
-    const maskCanvas = document.createElement("canvas");
-    const outsideCanvas = document.createElement("canvas");
-    const insideCanvas = document.createElement("canvas");
-    const resultCanvas = document.createElement("canvas");
+    const [objectCanvas, maskCanvas, outsideCanvas, insideCanvas, resultCanvas] =
+        Array.from({ length: 5 }, () => document.createElement("canvas"));
 
     const objectCtx = objectCanvas.getContext("2d");
     const maskCtx = maskCanvas.getContext("2d");
@@ -33,7 +36,6 @@ export const applyImageShapeTransparency = (
         }
     };
 
-    // FIX: Bersihkan seluruh buffer dengan identity transform
     const clearCanvas = (ctx, width, height) => {
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -41,10 +43,18 @@ export const applyImageShapeTransparency = (
         ctx.restore();
     };
 
+    const applyMask = (targetCtx, operation, width, height) => {
+        clearCanvas(targetCtx, width, height);
+        targetCtx.globalCompositeOperation = "source-over";
+        targetCtx.drawImage(objectCanvas, 0, 0);
+        targetCtx.globalCompositeOperation = operation;
+        targetCtx.drawImage(maskCanvas, 0, 0);
+        targetCtx.globalCompositeOperation = "source-over";
+    };
+
     object.__imageShapeTransparencyApplied = true;
 
     object.render = function (ctx) {
-        // Export menggunakan rendering normal
         if (this.canvas?.__exporting) {
             originalRender(ctx);
             return;
@@ -53,29 +63,16 @@ export const applyImageShapeTransparency = (
         const width = ctx.canvas.width;
         const height = ctx.canvas.height;
 
-        resizeCanvas(objectCanvas, width, height);
-        resizeCanvas(maskCanvas, width, height);
-        resizeCanvas(outsideCanvas, width, height);
-        resizeCanvas(insideCanvas, width, height);
-        resizeCanvas(resultCanvas, width, height);
+        [objectCanvas, maskCanvas, outsideCanvas, insideCanvas, resultCanvas]
+            .forEach((canvas) => resizeCanvas(canvas, width, height));
 
         const transform = ctx.getTransform();
 
-        // ==========================================
-        // 1. Render objek desain
-        // ==========================================
-
         clearCanvas(objectCtx, width, height);
-
         objectCtx.setTransform(transform);
         originalRender(objectCtx);
 
-        // ==========================================
-        // 2. Render alpha mask
-        // ==========================================
-
         clearCanvas(maskCtx, width, height);
-
         const maskElement = maskImage.getElement();
         const maskTransform = maskImage.calcTransformMatrix();
 
@@ -90,41 +87,12 @@ export const applyImageShapeTransparency = (
             maskImage.height
         );
 
-        // ==========================================
-        // 3. Outside area
-        // ==========================================
-
-        clearCanvas(outsideCtx, width, height);
-
-        outsideCtx.globalCompositeOperation = "source-over";
-        outsideCtx.drawImage(objectCanvas, 0, 0);
-
-        outsideCtx.globalCompositeOperation = "destination-out";
-        outsideCtx.drawImage(maskCanvas, 0, 0);
-
-        outsideCtx.globalCompositeOperation = "source-over";
-
-        // ==========================================
-        // 4. Inside area
-        // ==========================================
-
-        clearCanvas(insideCtx, width, height);
-
-        insideCtx.globalCompositeOperation = "source-over";
-        insideCtx.drawImage(objectCanvas, 0, 0);
-
-        insideCtx.globalCompositeOperation = "destination-in";
-        insideCtx.drawImage(maskCanvas, 0, 0);
-
-        insideCtx.globalCompositeOperation = "source-over";
-
-        // ==========================================
-        // 5. Combine
-        // ==========================================
+        applyMask(outsideCtx, "destination-out", width, height);
+        applyMask(insideCtx, "destination-in", width, height);
 
         clearCanvas(resultCtx, width, height);
 
-        resultCtx.globalAlpha = OUTSIDE_OPACITY;
+        resultCtx.globalAlpha = outsideOpacity;
         resultCtx.drawImage(outsideCanvas, 0, 0);
 
         resultCtx.globalAlpha = 1;
@@ -132,10 +100,6 @@ export const applyImageShapeTransparency = (
 
         resultCtx.globalAlpha = 1;
         resultCtx.globalCompositeOperation = "source-over";
-
-        // ==========================================
-        // 6. Draw result to Fabric context
-        // ==========================================
 
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -160,38 +124,34 @@ export const applyImageShapeTransparency = (
 };
 
 /**
- * Membuat efek transparansi pada bagian objek
- * yang berada di luar Design Boundary.
- *
- * Objek tetap satu instance Fabric.js.
+ * Fade the part of an object outside the rectangular design boundary.
+ * Export rendering remains unchanged.
+ * @param {fabric.Object} object Object to render.
+ * @param {{left: number, top: number, width: number, height: number}} boundary Design area.
+ * @param {number} _canvasWidth Retained for API compatibility.
+ * @param {number} _canvasHeight Retained for API compatibility.
+ * @param {number} outsideOpacity Opacity outside the boundary.
+ * @returns {Promise<void>}
  */
 const OUTSIDE_EXTENT = 100000;
-export const applyPartialTransparency = async (object, DESIGN_BOUNDARY, _canvasWidth, _canvasHeight, OUTSIDE_OPACITY) => {
+export const applyPartialTransparency = async (object, boundary, _canvasWidth, _canvasHeight, outsideOpacity) => {
     if (object.__partialTransparencyApplied) return;
     const originalRender = object.render.bind(object);
     object.__partialTransparencyApplied = true;
     object.render = function (ctx) {
-        // Saat export, render objek secara normal.
         if (this.canvas?.__exporting) {
             originalRender(ctx);
             return;
         }
-        const { left, top, width, height } = DESIGN_BOUNDARY;
+        const { left, top, width, height } = boundary;
         ctx.save();
-        // ==================================
-        // 1. Render area luar opacity ${OUTSIDE_OPACITY}
-        // ==================================
-        ctx.globalAlpha *= OUTSIDE_OPACITY;
+        ctx.globalAlpha *= outsideOpacity;
         ctx.beginPath();
-        // Seluruh scene dikurangi area desain (even-odd), sehingga tetap benar saat zoom/pan.
         ctx.rect(-OUTSIDE_EXTENT, -OUTSIDE_EXTENT, OUTSIDE_EXTENT * 2, OUTSIDE_EXTENT * 2);
         ctx.rect(left, top, width, height);
         ctx.clip("evenodd");
         originalRender(ctx);
         ctx.restore();
-        // ==================================
-        // 2. Render area dalam opacity 100%
-        // ==================================
         ctx.save();
         ctx.beginPath();
         ctx.rect(left, top, width, height);

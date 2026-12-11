@@ -3,6 +3,11 @@
   getFabricObjectCategory
 } from "../../../constant"
 
+/**
+ * Return whether an object belongs to the editable layer list.
+ * @param {fabric.Object} object Object to inspect.
+ * @returns {boolean|null|undefined} Whether the object is an editable layer.
+ */
 export const isLayerObject = (object) =>
   object &&
   !object.isDesignBoundary &&
@@ -35,6 +40,10 @@ const applyLayerLock = (object) => {
   });
 };
 
+/**
+ * Assign unique IDs to root layers and their immediate group children.
+ * @param {fabric.Canvas} canvas Canvas to update.
+ */
 export const ensureCanvasLayerIds = (canvas) => {
   if (!canvas) return;
 
@@ -95,6 +104,11 @@ const createLayerNode = (object, parent = null) => ({
   object,
 });
 
+/** deprecated
+ * Return layers in visual order, including one level of group children.
+ * @param {fabric.Canvas} canvas Canvas to inspect.
+ * @returns {object[]} Layer nodes.
+ */
 export const getCanvasLayerTree = (canvas) =>
   (canvas?.getObjects?.() ?? [])
     .filter(isLayerObject)
@@ -109,44 +123,58 @@ export const getCanvasLayerTree = (canvas) =>
         : [],
     }));
 
+export const getCanvasLayer = (canvas) =>
+  (canvas?.getObjects?.() ?? [])
+    .filter(isLayerObject)
+    .reverse()
+    .map((object) => ({
+      ...createLayerNode(object),
+      children: []
+    }));
+
+function findCanvasLayer(canvas, matches) {
+  for (const object of canvas.getObjects?.() ?? []) {
+    if (!isLayerObject(object)) continue;
+    if (matches(object)) return { object, parent: null };
+    if (object.type !== "group") continue;
+    const child = (object.getObjects?.() ?? []).find(
+      (groupChild) => isLayerObject(groupChild) && matches(groupChild),
+    );
+    if (child) return { object: child, parent: object };
+  }
+  return null;
+}
+
+/**
+ * Find a root layer or immediate group child by its ID.
+ * @param {fabric.Canvas} canvas Canvas to inspect.
+ * @param {string|number} id Layer ID.
+ * @returns {{object: fabric.Object, parent: fabric.Group|null}|null} Matching layer.
+ */
 export const findCanvasLayerById = (canvas, id) => {
   const targetId = objectIdKey(id);
   if (!canvas || !targetId) return null;
-
-  for (const object of canvas.getObjects?.() ?? []) {
-    if (!isLayerObject(object)) continue;
-    if (objectIdKey(object.id) === targetId) {
-      return { object, parent: null };
-    }
-
-    if (object.type !== "group") continue;
-    const child = (object.getObjects?.() ?? []).find(
-      (groupChild) =>
-        isLayerObject(groupChild) && objectIdKey(groupChild.id) === targetId,
-    );
-    if (child) return { object: child, parent: object };
-  }
-
-  return null;
+  return findCanvasLayer(canvas, (object) => objectIdKey(object.id) === targetId);
 };
 
+/**
+ * Find a layer by object reference, falling back to its ID.
+ * @param {fabric.Canvas} canvas Canvas to inspect.
+ * @param {fabric.Object} targetObject Object to find.
+ * @returns {{object: fabric.Object, parent: fabric.Group|null}|null} Matching layer.
+ */
 export const findCanvasLayerByObject = (canvas, targetObject) => {
   if (!canvas || !targetObject) return null;
-
-  for (const object of canvas.getObjects?.() ?? []) {
-    if (!isLayerObject(object)) continue;
-    if (object === targetObject) return { object, parent: null };
-
-    if (object.type !== "group") continue;
-    const child = (object.getObjects?.() ?? []).find(
-      (groupChild) => isLayerObject(groupChild) && groupChild === targetObject,
-    );
-    if (child) return { object: child, parent: object };
-  }
-
-  return findCanvasLayerById(canvas, targetObject.id);
+  return findCanvasLayer(canvas, (object) => object === targetObject)
+    ?? findCanvasLayerById(canvas, targetObject.id);
 };
 
+/**
+ * Select an unlocked layer.
+ * @param {fabric.Canvas} canvas Canvas containing the layer.
+ * @param {string|number} id Layer ID.
+ * @returns {boolean} Whether selection succeeded.
+ */
 export const selectCanvasLayer = (canvas, id) => {
   const layer = findCanvasLayerById(canvas, id);
   if (!layer || layer.object.layerLocked || layer.parent?.layerLocked) return false;
@@ -156,6 +184,14 @@ export const selectCanvasLayer = (canvas, id) => {
   return true;
 };
 
+/**
+ * Reorder two layers within the same parent, preserving non-layer objects.
+ * @param {fabric.Canvas} canvas Canvas containing the layers.
+ * @param {string|number} sourceId Layer to move.
+ * @param {string|number} targetId Destination layer.
+ * @param {"before"|"after"} position Position relative to the destination.
+ * @returns {boolean} Whether the reorder succeeded.
+ */
 export const reorderCanvasLayer = (canvas, sourceId, targetId, position) => {
   const source = findCanvasLayerById(canvas, sourceId);
   const target = findCanvasLayerById(canvas, targetId);
@@ -207,6 +243,12 @@ const clearSelectionIfAffected = (canvas, layer) => {
   }
 };
 
+/**
+ * Toggle a layer's visibility.
+ * @param {fabric.Canvas} canvas Canvas containing the layer.
+ * @param {string|number} id Layer ID.
+ * @returns {boolean|null} New visibility, or null if missing.
+ */
 export const toggleCanvasLayerVisibility = (canvas, id) => {
   const layer = findCanvasLayerById(canvas, id);
   if (!layer) return null;
@@ -218,6 +260,12 @@ export const toggleCanvasLayerVisibility = (canvas, id) => {
   return visible;
 };
 
+/**
+ * Toggle a layer's lock.
+ * @param {fabric.Canvas} canvas Canvas containing the layer.
+ * @param {string|number} id Layer ID.
+ * @returns {boolean|null} New lock state, or null if missing.
+ */
 export const toggleCanvasLayerLock = (canvas, id) => {
   const layer = findCanvasLayerById(canvas, id);
   if (!layer) return null;
@@ -254,6 +302,12 @@ export const toggleCanvasLayerLock = (canvas, id) => {
   return locked;
 };
 
+/**
+ * Delete a root layer or group child.
+ * @param {fabric.Canvas} canvas Canvas containing the layer.
+ * @param {string|number} id Layer ID.
+ * @returns {boolean} Whether the layer was found.
+ */
 export const deleteCanvasLayer = (canvas, id) => {
   const layer = findCanvasLayerById(canvas, id);
   if (!layer) return false;
@@ -269,6 +323,12 @@ export const deleteCanvasLayer = (canvas, id) => {
   return true;
 };
 
+/**
+ * Describe the active layer or multi-selection for the editor store.
+ * @param {fabric.Canvas} canvas Canvas containing the selection.
+ * @param {fabric.Object} activeObject Selected object.
+ * @returns {object} Selection IDs and type.
+ */
 export const getLayerSelectionMetadata = (canvas, activeObject) => {
   if (activeObject?.type === "activeSelection") {
     const selectedObjects = canvas?.getActiveObjects?.()

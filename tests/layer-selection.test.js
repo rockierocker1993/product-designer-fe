@@ -21,10 +21,10 @@ const {
   toggleCanvasLayerLock,
   toggleCanvasLayerVisibility,
 } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/layerSelectionController.js",
+  "/src/features/canvas/controller/layerSelectionController.js",
 );
 const { createCanvasEventHandlers } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/canvasEventHandlerController.js",
+  "/src/features/canvas/controller/canvasEventHandlerController.js",
 );
 const { default: propertiesReducer } = await server.ssrLoadModule(
   "/src/store/PropertiesValue.jsx",

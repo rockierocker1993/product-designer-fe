@@ -11,7 +11,7 @@ import {
     FABRIC_OBJECT_CATEGORY,
     getFabricObjectCategory
 } from "../../../constant";
-import {applyImageShapeTransparency, applyPartialTransparency} from "./boundaryController"
+import { applyImageShapeTransparency, applyPartialTransparency } from "./boundaryController";
 
 const restoreTextDistortions = (object) => {
     if (object?.textTransform?.type === "distort") {
@@ -22,8 +22,36 @@ const restoreTextDistortions = (object) => {
     if (object?.type === "group") object.getObjects().forEach(restoreTextDistortions);
 };
 
-export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) => {
 
+function logCanvasObjects(objects, level = 0) {
+    objects.forEach((object, index) => {
+        const indent = "  ".repeat(level);
+
+        console.log(`${indent}[${index}]`, {
+            type: object.type,
+            left: object.left,
+            top: object.top,
+            width: object.width,
+            height: object.height,
+            group: object.group,
+            object
+        });
+
+        if (object.type === "group") {
+            logCanvasObjects(object.getObjects(), level + 1);
+        }
+    });
+}
+
+/**
+ * Register selection, editing and boundary handlers for a canvas.
+ * @param {fabric.Canvas} canvas Target canvas.
+ * @param {fabric.Image} maskImage Mask for image-shaped design areas.
+ * @param {object} config Design area configuration.
+ * @param {Function} dispatch Redux dispatch function.
+ * @returns {Function} Removes all registered handlers.
+ */
+export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) => {
     const handleObjectAdded = (event) => {
         ensureCanvasLayerIds(canvas);
         restoreTextDistortions(event.target);
@@ -37,6 +65,7 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
             startPathEdit(canvas, object);
         }
         handleShowProperties(objectCategory, dispatch);
+        logCanvasObjects(canvas.getObjects());
     };
     const handleObjectModified = (event) => {
         if (event.target === canvas.getActiveObject()) {
@@ -57,6 +86,8 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
         dispatch(clearSelectedProperties());
         handleShowProperties(null, dispatch);
     };
+
+    // not used currently, for handling selection of child objects within groups
     const handleGroupChildSelection = (event) => {
         if (!event?.isClick || canvas.getActiveObject()?.type === "activeSelection") {
             return;
@@ -80,30 +111,23 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
     };
 
     ensureCanvasLayerIds(canvas);
-    canvas.on("object:added", handleObjectAdded);
-    canvas.on('selection:created', handleObjectSelected);
-    canvas.on('selection:updated', handleObjectSelected);
-    canvas.on('selection:cleared', handleSelectionCleared);
-    canvas.on('mouse:up', handleGroupChildSelection);
-    canvas.on('object:modified', handleObjectModified);
-    canvas.on('object:moving', handleObjectModified);
-    canvas.on('object:scaling', handleObjectModified);
-    canvas.on('object:rotating', handleObjectModified);
-    canvas.on('object:skewing', handleObjectModified);
-    canvas.on('text:changed', handleTextChanged);
+    const handlers = {
+        "object:added": handleObjectAdded,
+        "selection:created": handleObjectSelected,
+        "selection:updated": handleObjectSelected,
+        "selection:cleared": handleSelectionCleared,
+        //"mouse:up": handleGroupChildSelection,
+        "object:modified": handleObjectModified,
+        "object:moving": handleObjectModified,
+        "object:scaling": handleObjectModified,
+        "object:rotating": handleObjectModified,
+        "object:skewing": handleObjectModified,
+        "text:changed": handleTextChanged,
+    };
+    Object.entries(handlers).forEach(([name, handler]) => canvas.on(name, handler));
     return () => {
         stopPathEdit(canvas);
-        canvas.off("object:added", handleObjectAdded);
-        canvas.off("selection:created", handleObjectSelected);
-        canvas.off("selection:updated", handleObjectSelected);
-        canvas.off("selection:cleared", handleSelectionCleared);
-        canvas.off('mouse:up', handleGroupChildSelection);
-        canvas.off("object:modified", handleObjectModified);
-        canvas.off("object:moving", handleObjectModified);
-        canvas.off("object:scaling", handleObjectModified);
-        canvas.off("object:rotating", handleObjectModified);
-        canvas.off("object:skewing", handleObjectModified);
-        canvas.off("text:changed", handleTextChanged);
+        Object.entries(handlers).forEach(([name, handler]) => canvas.off(name, handler));
     };
 };
 
@@ -133,6 +157,12 @@ const onObjectAdded = (canvas, event, maskImage, config) => {
     }
 };
 
+/**
+ * Synchronize the selected object's properties with the editor store.
+ * @param {fabric.Object} object Selected object.
+ * @param {Function} dispatch Redux dispatch function.
+ * @param {fabric.Canvas} [canvas] Canvas containing the object.
+ */
 export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
     if (!object) return;
     const isText = getFabricObjectCategory(object) === FABRIC_OBJECT_CATEGORY.TEXT;

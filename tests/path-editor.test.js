@@ -11,10 +11,10 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true, include: [] },
 });
 const { normalizePathCommands, getPathPoints, movePathPoint, createPathMapper, movePointToScene, isPathEditing } =
-  await server.ssrLoadModule("/src/features/canvas/controll/pathEditor.js");
-const { transformText } = await server.ssrLoadModule("/src/features/canvas/controll/useTransformText.js");
+  await server.ssrLoadModule("/src/features/canvas/controller/pathEditor.js");
+const { transformText } = await server.ssrLoadModule("/src/features/canvas/controller/useTransformText.js");
 const { createCanvasEventHandlers } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/canvasEventHandlerController.js",
+  "/src/features/canvas/controller/canvasEventHandlerController.js",
 );
 const originalContext = fabric._measuringContext;
 fabric._measuringContext = { measureText: (text) => ({ width: text.length * 200 }) };

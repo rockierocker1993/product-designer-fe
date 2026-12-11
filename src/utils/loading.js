@@ -1,9 +1,13 @@
 import "../assets/css/loading.css";
 
 let loadingElement = null;
+let activeOperations = 0;
 
 export const showLoading = () => {
-  if (loadingElement) return;
+  if (loadingElement) {
+    activeOperations += 1;
+    return;
+  }
 
   const overlay = document.createElement("div");
   overlay.id = "api-loading-overlay";
@@ -27,10 +31,13 @@ export const showLoading = () => {
   overlay.appendChild(indicator);
   document.body.appendChild(overlay);
   loadingElement = overlay;
+  activeOperations = 1;
 };
 
 export const hideLoading = () => {
   if (!loadingElement) return;
+  activeOperations -= 1;
+  if (activeOperations > 0) return;
   loadingElement.remove();
   loadingElement = null;
 };

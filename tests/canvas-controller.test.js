@@ -47,7 +47,7 @@ test("canvas applies the latest product color after the mockup finishes loading"
     dispose() { this.disposed = true; }
   };
   const { createRoot } = await import("react-dom/client");
-  const { useCanvas } = await server.ssrLoadModule("/src/features/canvas/controll/canvasController.js");
+  const { useCanvas } = await server.ssrLoadModule("/src/features/canvas/controller/canvasController.js");
   const initialState = {
     addCanvasItem: { canvasItem: { type: null } },
     objectAligment: { alignment: null },
@@ -100,6 +100,16 @@ test("canvas applies the latest product color after the mockup finishes loading"
     assert.equal(currentImage.filters[0].color, "#00ff00");
     assert.equal(canvases[0].disposed, true);
     assert.equal(canvases[1].disposed, true);
+
+    act(() => render({ ...config, mockupUrl: "missing.png" }));
+    const previousError = console.error;
+    console.error = () => {};
+    try {
+      await act(async () => loadMockup(null));
+      assert.equal(canvases[3].disposed, true);
+    } finally {
+      console.error = previousError;
+    }
   } finally {
     act(() => root.unmount());
     assert.ok(canvases.every((canvas) => canvas.disposed));

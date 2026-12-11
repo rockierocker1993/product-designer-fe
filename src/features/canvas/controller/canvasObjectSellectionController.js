@@ -19,6 +19,10 @@ function renderTransformControlIcon(svg, prop) {
     const url = URL.createObjectURL(blob);
     const img = new Image();
     img.onload = () => URL.revokeObjectURL(url);
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      console.error("Unable to load a canvas transform control icon.");
+    };
     img.src = url;
 
     iconCache.set(svg, img);
@@ -71,11 +75,18 @@ function removeCanvasObject(canvas, object) {
   canvas.remove(object);
 }
 
+function duplicateCanvasObject(canvas, object, onClone) {
+  object.clone((clone) => {
+    clone.set({ left: object.left + 20, top: object.top + 20 });
+    canvas.add(clone);
+    onClone(clone);
+  });
+}
+
 /**
- * Setup custom transform controls for Fabric.js objects
+ * Install delete, duplicate, rotate and resize controls on Fabric objects.
  */
 export function customTransformControl() {
-  // DELETE CONTROL
   fabric.Object.prototype.controls.deleteControl = new fabric.Control({
     x: -0.5,
     y: -0.5,
@@ -85,7 +96,6 @@ export function customTransformControl() {
       const canvas = target.canvas;
       if (!canvas) return;
 
-      // Check if this is active selection (multiple objects)
       if (target.type === 'activeSelection') {
         const objects = target.getObjects();
         canvas.discardActiveObject();
@@ -102,7 +112,6 @@ export function customTransformControl() {
     cornerSize: 30
   });
 
-  // DUPLICATE CONTROL
   fabric.Object.prototype.controls.duplicateControl = new fabric.Control({
     x: -0.5,
     y: 0.5,
@@ -112,37 +121,22 @@ export function customTransformControl() {
       const canvas = target.canvas;
       if (!canvas) return;
 
-      // Check if this is active selection (multiple objects)
       if (target.type === 'activeSelection') {
         const clonedObjects = [];
-        target.forEachObject((obj) => {
-          obj.clone((clone) => {
-            clone.set({
-              left: obj.left + 20,
-              top: obj.top + 20
-            });
-            canvas.add(clone);
+        const objects = target.getObjects();
+        objects.forEach((object) => {
+          duplicateCanvasObject(canvas, object, (clone) => {
             clonedObjects.push(clone);
-
-            // If all objects are cloned, create new selection
-            if (clonedObjects.length === target._objects.length) {
+            if (clonedObjects.length === objects.length) {
               canvas.discardActiveObject();
-              const sel = new fabric.ActiveSelection(clonedObjects, {
-                canvas: canvas
-              });
-              canvas.setActiveObject(sel);
+              const selection = new fabric.ActiveSelection(clonedObjects, { canvas });
+              canvas.setActiveObject(selection);
               canvas.requestRenderAll();
             }
           });
         });
       } else {
-        // Single object
-        target.clone((clone) => {
-          clone.set({
-            left: target.left + 20,
-            top: target.top + 20
-          });
-          canvas.add(clone);
+        duplicateCanvasObject(canvas, target, (clone) => {
           canvas.setActiveObject(clone);
           canvas.requestRenderAll();
         });
@@ -152,7 +146,6 @@ export function customTransformControl() {
     cornerSize: 30
   });
 
-  // ROTATE CONTROL
   fabric.Object.prototype.controls.rotateCustom = new fabric.Control({
     x: 0.5,
     y: -0.5,
@@ -163,7 +156,6 @@ export function customTransformControl() {
     cornerSize: 30
   });
 
-  // RESIZE CONTROL
   fabric.Object.prototype.controls.customResize = new fabric.Control({
     x: 0.5,
     y: 0.5,

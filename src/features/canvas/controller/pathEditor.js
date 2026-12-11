@@ -10,6 +10,8 @@ const COORD_COUNT = { M: 1, L: 1, C: 3, Z: 0 };
 /**
  * Converts any absolute path command (H, V, S, Q, T) into M, L, C and Z so that
  * every curve has exactly two Bézier handles.
+ * @param {Array<Array<string|number>>} commands Absolute Fabric path commands.
+ * @returns {Array<Array<string|number>>} Normalized commands.
  */
 export function normalizePathCommands(commands) {
     const result = [];
@@ -92,7 +94,9 @@ export function normalizePathCommands(commands) {
 }
 
 /**
- * Lists every editable point. Control points reference the anchor their handle line starts from.
+ * List editable anchors and controls, including each control's anchor reference.
+ * @param {Array<Array<string|number>>} commands Normalized path commands.
+ * @returns {object[]} Editable point references.
  */
 export function getPathPoints(commands) {
     const points = [];
@@ -122,6 +126,10 @@ function setPointValue(commands, ref, x, y) {
 
 /**
  * Moves a point. Moving an anchor also carries the handles attached to it.
+ * @param {Array<Array<string|number>>} commands Mutable path commands.
+ * @param {object} point Editable point reference.
+ * @param {number} x New path-space x coordinate.
+ * @param {number} y New path-space y coordinate.
  */
 export function movePathPoint(commands, point, x, y) {
     const current = pointValue(commands, point);
@@ -141,6 +149,8 @@ export function movePathPoint(commands, point, x, y) {
 /**
  * Match Fabric's path origin when mapping between path coordinates and the text center.
  * Converts between that space and scene coordinates.
+ * @param {fabric.Text} text Text with an attached Fabric path.
+ * @returns {{toScene: Function, toPath: Function}} Coordinate conversion functions.
  */
 export function createPathMapper(text) {
     const { path } = text;
@@ -175,6 +185,9 @@ function refreshTextPath(text) {
 /**
  * Drags a point to a scene position. The text is re-laid out and shifted so that a point that
  * is not being dragged stays where it was on the canvas.
+ * @param {fabric.Text} text Text with an editable path.
+ * @param {object} point Editable point reference.
+ * @param {{x: number, y: number}} scenePoint Pointer position in canvas coordinates.
  */
 export function movePointToScene(text, point, scenePoint) {
     const commands = text.path.path;
@@ -208,19 +221,18 @@ function drawEditor(canvas, text) {
     ctx.setLineDash([6 / zoom, 4 / zoom]);
 
     ctx.beginPath();
-    let current = null;
     commands.forEach((command, cmd) => {
         if (command[0] === "M") {
-            current = scene({ cmd, idx: 1 });
-            ctx.moveTo(current.x, current.y);
+            const point = scene({ cmd, idx: 1 });
+            ctx.moveTo(point.x, point.y);
         } else if (command[0] === "L") {
-            current = scene({ cmd, idx: 1 });
-            ctx.lineTo(current.x, current.y);
+            const point = scene({ cmd, idx: 1 });
+            ctx.lineTo(point.x, point.y);
         } else if (command[0] === "C") {
             const c1 = scene({ cmd, idx: 1 });
             const c2 = scene({ cmd, idx: 3 });
-            current = scene({ cmd, idx: 5 });
-            ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, current.x, current.y);
+            const end = scene({ cmd, idx: 5 });
+            ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, end.x, end.y);
         }
     });
     ctx.stroke();
@@ -251,10 +263,12 @@ function drawEditor(canvas, text) {
     ctx.restore();
 }
 
+/** Return whether a path editor is active, optionally for a specific text object. */
 export function isPathEditing(canvas, text) {
     return !!canvas?.__pathEditor && (!text || canvas.__pathEditor.text === text);
 }
 
+/** Stop path editing and remove its event listeners. */
 export function stopPathEdit(canvas) {
     const editor = canvas?.__pathEditor;
     if (!editor) return;
@@ -265,6 +279,9 @@ export function stopPathEdit(canvas) {
 
 /**
  * Starts the node editor for the path of a text object: anchors and Bézier handles can be dragged with the mouse.
+ * @param {fabric.Canvas} canvas Canvas containing the text.
+ * @param {fabric.Text} text Text with a path to edit.
+ * @returns {boolean} Whether the editor is active.
  */
 export function startPathEdit(canvas, text) {
     if (!canvas || !text?.path || text.group) return false;

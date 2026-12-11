@@ -18,13 +18,13 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true, include: [] },
 });
 const { transformText, restoreDistortion } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/useTransformText.js",
+  "/src/features/canvas/controller/useTransformText.js",
 );
 const { registerFabricMetadata, transformSelectedObject } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/canvasController.js",
+  "/src/features/canvas/controller/canvasController.js",
 );
 const { createCanvasEventHandlers, onObjectSelected } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/canvasEventHandlerController.js",
+  "/src/features/canvas/controller/canvasEventHandlerController.js",
 );
 const { default: reducer, clearSelectedProperties } = await server.ssrLoadModule(
   "/src/store/PropertiesValue.jsx",

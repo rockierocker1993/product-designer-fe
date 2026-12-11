@@ -51,7 +51,8 @@ try {
 }
 ```
 
-The overlay remains visible until `hideLoading()` is called.
+Pair every `showLoading()` call with `hideLoading()`. The overlay remains
+visible until all overlapping operations have finished.
 
 ## Input popup
 

@@ -1,6 +1,7 @@
 import { fabric } from "fabric";
 
 const EFFECTS = new Set(["color-cut", "fading-color-cut", "horizontal-line", "oblique-line"]);
+const isColorCut = (type) => type === "color-cut" || type === "fading-color-cut";
 
 function renderDecoratedFill(text, ctx, decoration) {
     const padding = (text.strokeWidth || 0) + 4;
@@ -29,7 +30,7 @@ function renderDecoratedFill(text, ctx, decoration) {
     text._renderTextCommon(layerCtx, "fillText");
     layerCtx.globalCompositeOperation = "source-atop";
 
-    if (decoration.type === "color-cut" || decoration.type === "fading-color-cut") {
+    if (isColorCut(decoration.type)) {
         const boundary = -text.height / 2 + text.height * decoration.position / 100;
         if (decoration.type === "fading-color-cut" && decoration.weight > 0) {
             const gradient = layerCtx.createLinearGradient(0, boundary - decoration.weight / 2, 0, boundary + decoration.weight / 2);
@@ -56,6 +57,7 @@ function renderDecoratedFill(text, ctx, decoration) {
     ctx.restore();
 }
 
+/** Install the text decoration renderer once on Fabric's text prototype. */
 export function registerTextDecorationRendering() {
     const prototype = fabric.Text.prototype;
     const marker = Symbol.for("product-designer.text-decoration");
@@ -68,7 +70,7 @@ export function registerTextDecorationRendering() {
         if (!EFFECTS.has(decoration?.type) || (!this.fill && !this.styleHas("fill"))) {
             return renderFill.call(this, ctx);
         }
-        const isCut = decoration.type === "color-cut" || decoration.type === "fading-color-cut";
+        const isCut = isColorCut(decoration.type);
         const invalidWeight = decoration.type !== "color-cut" && (!Number.isFinite(decoration.weight) || decoration.weight < 0);
         const invalidDistance = isCut
             ? !Number.isFinite(decoration.position) || decoration.position < 0 || decoration.position > 100

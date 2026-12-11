@@ -4,6 +4,7 @@ import { searchText } from "../../../../api/designDataToolsApi";
 import { addText } from "../../../../store/CanvasAddItem";
 import { usePagedDesignSearch } from "../../hooks/usePagedDesignSearch";
 import { FABRIC_OBJECT_TYPE } from "../../../../constant";
+import { showInputPopup } from "../../../../utils/showInputPopup";
 
 export const useTextControll = () => {
   const dispatch = useDispatch();
@@ -17,10 +18,22 @@ export const useTextControll = () => {
   }, [dispatch]);
 
   const handleAddParagraphText = useCallback(() => {
-    dispatch(addText({
-      type: FABRIC_OBJECT_TYPE.I_TEXT,
-      data: { text: "This is a sample text"},
-    }));
+    showInputPopup({
+      title: "Add Text",
+      label: "Text",
+      placeholder: "",
+      defaultValue: "This is a sample text",
+      confirmText: "Confirm",
+      cancelText: "Cancel",
+      required: true,
+    }).then((text) => {
+      if (text) {
+        dispatch(addText({
+          type: FABRIC_OBJECT_TYPE.I_TEXT,
+          data: { text },
+        }));
+      }
+    });
   }, [dispatch]);
 
   const handleAddSingleLine = useCallback(() => {

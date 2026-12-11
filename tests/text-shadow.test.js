@@ -24,10 +24,10 @@ const { default: reducer, acknowledgeChanges, clearSelectedProperties, setTextSh
 );
 const { default: TextProperties } = await server.ssrLoadModule("/src/features/sidebar/rightbar/TextProperties.jsx");
 const { registerFabricMetadata, transformSelectedObject } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/canvasController.js",
+  "/src/features/canvas/controller/canvasController.js",
 );
 const { onObjectSelected } = await server.ssrLoadModule(
-  "/src/features/canvas/controll/canvasEventHandlerController.js",
+  "/src/features/canvas/controller/canvasEventHandlerController.js",
 );
 const originalContext = fabric._measuringContext;
 fabric._measuringContext = { measureText: (text) => ({ width: text.length * 200 }) };

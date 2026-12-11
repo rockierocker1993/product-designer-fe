@@ -7,7 +7,7 @@ const clampCurve = (curve) => {
     return Number.isFinite(number) ? Math.min(100, Math.max(0, number)) : 50;
 };
 
-function pathData(type, width, amplitude) {
+function createPathData(type, width, amplitude) {
     switch (type) {
         case "angle":
             return `M 0 ${amplitude / 2} L ${width} ${-amplitude / 2}`;
@@ -33,12 +33,12 @@ function createTransformPath(type, textWidth, fontSize, curve) {
     let high = targetLength;
     for (let i = 0; i < 24; i++) {
         const width = (low + high) / 2;
-        const path = makePath(pathData(type, width, amplitude));
+        const path = makePath(createPathData(type, width, amplitude));
         const segments = fabric.util.getPathSegmentsInfo(path.path);
         if (segments[segments.length - 1].length < targetLength) low = width;
         else high = width;
     }
-    return makePath(pathData(type, (low + high) / 2, amplitude));
+    return makePath(createPathData(type, (low + high) / 2, amplitude));
 }
 
 function createCirclePath(textWidth, fontSize, directionInverted) {
@@ -59,6 +59,10 @@ function distortionScale(text, lineIndex, charIndex) {
     return 1 + (progress * 2 - 1) * strength * 0.5;
 }
 
+/**
+ * Restore the character-size distortion renderer after loading a text object.
+ * @param {fabric.Text} text Text with a distortion transform.
+ */
 export function restoreDistortion(text) {
     if (text.__textDistortion || text.textTransform?.type !== "distort") return;
     const original = {
@@ -104,8 +108,13 @@ function clearDistortion(text) {
     delete text.__textDistortion;
 }
 
+/**
+ * Apply or remove a text transformation.
+ * @param {fabric.Text} text Text to transform.
+ * @param {object} value Transformation type and parameters.
+ * @returns {boolean} Whether the transformation was applied.
+ */
 export function transformText(text, value) {
-
     if (!value || !["normal", "circle", "distort", "custom", ...PATH_TYPES].includes(value.type)) {
         console.warn("Unsupported text transformation:", value?.type);
         showMessage.warning("Unsupported text transformation.");
