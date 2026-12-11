@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import {
   deleteCanvasLayer,
@@ -41,11 +41,6 @@ const scrollRowIntoView = (container, row) => {
   } else if (rowBounds.bottom > containerBounds.bottom) {
     container.scrollTop += rowBounds.bottom - containerBounds.bottom;
   }
-};
-
-const getDropPosition = (event) => {
-  const bounds = event.currentTarget.getBoundingClientRect();
-  return event.clientY < bounds.top + bounds.height / 2 ? "before" : "after";
 };
 
 /**
@@ -145,44 +140,80 @@ export const useLayersControll = (canvas) => {
   const handleDragEnd = () => {
     draggedLayerRef.current = null;
     setDraggedLayer(null);
+    dropTargetRef.current = null;
     setDropTarget(null);
   };
 
-  const handleDragOver = (event, targetLayer) => {
-    event.stopPropagation();
+  const dropTargetRef = useRef(null);
+
+  const updateDropTarget = (target) => {
+    dropTargetRef.current = target;
+    setDropTarget((current) =>
+      current?.id === target?.id && current?.position === target?.position
+        ? current
+        : target,
+    );
+  };
+
+  // Resolve a single drop slot from the pointer position, so gaps between rows
+  // and padding never produce a stale or missing target.
+  const resolveDropTarget = (clientY) => {
     const dragged = draggedLayerRef.current;
-    const isSibling = dragged && isSameId(dragged.parentId, targetLayer.parentId);
-    if (!isSibling || isSameId(dragged.id, targetLayer.id)) {
-      setDropTarget(null);
-      return;
+    if (!dragged) return null;
+
+    const rows = layers.map((layer) => ({
+      layer,
+      node: rowRefs.current.get(String(layer.id)),
+    })).filter((row) => row.node);
+    if (!rows.length) return null;
+
+    let slot = rows.findIndex(({ node }) => {
+      const bounds = node.getBoundingClientRect();
+      return clientY < bounds.top + bounds.height / 2;
+    });
+    if (slot === -1) slot = rows.length;
+
+    const draggedIndex = rows.findIndex(({ layer }) => isSameId(layer.id, dragged.id));
+    if (draggedIndex === -1 || slot === draggedIndex || slot === draggedIndex + 1) {
+      return null;
     }
 
-    event.preventDefault();
-    if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-    const position = getDropPosition(event);
-    setDropTarget((current) =>
-      isSameId(current?.id, targetLayer.id) && current.position === position
-        ? current
-        : { id: targetLayer.id, position },
-    );
+    return slot < rows.length
+      ? { id: rows[slot].layer.id, position: "before" }
+      : { id: rows[rows.length - 1].layer.id, position: "after" };
   };
 
-  const handleDrop = (event, targetLayer) => {
-    event.stopPropagation();
-    const dragged = draggedLayerRef.current;
-    if (!dragged || !isSameId(dragged.parentId, targetLayer.parentId)) return;
-
-    event.preventDefault();
-    const reordered = reorderCanvasLayer(
-      canvas,
-      dragged.id,
-      targetLayer.id,
-      getDropPosition(event),
-    );
-    if (reordered) refreshLayers();
-    handleDragEnd();
+  const autoScroll = (event) => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const bounds = container.getBoundingClientRect();
+    if (event.clientY < bounds.top + 24) container.scrollTop -= 12;
+    else if (event.clientY > bounds.bottom - 24) container.scrollTop += 12;
   };
 
+  const panelDragProps = {
+    onDragOver: (event) => {
+      if (!draggedLayerRef.current) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      autoScroll(event);
+      updateDropTarget(resolveDropTarget(event.clientY));
+    },
+    onDragLeave: (event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) updateDropTarget(null);
+    },
+    onDrop: (event) => {
+      event.preventDefault();
+      const dragged = draggedLayerRef.current;
+      const target = resolveDropTarget(event.clientY) ?? dropTargetRef.current;
+      if (dragged && target) {
+        if (reorderCanvasLayer(canvas, dragged.id, target.id, target.position)) {
+          refreshLayers();
+        }
+      }
+      handleDragEnd();
+    },
+  };
   const handleToggleVisibility = (layer) => {
     toggleCanvasLayerVisibility(canvas, layer.id);
     refreshLayers();
@@ -205,8 +236,6 @@ export const useLayersControll = (canvas) => {
     isDragging: isSameId(draggedLayer?.id, layer.id) && draggedLayer != null,
     onDragStart: handleDragStart,
     onDragEnd: handleDragEnd,
-    onDragOver: handleDragOver,
-    onDrop: handleDrop,
     onToggleVisibility: handleToggleVisibility,
     onToggleLock: handleToggleLock,
     onDelete: handleDelete,
@@ -219,6 +248,9 @@ export const useLayersControll = (canvas) => {
     isSelected,
     isExpanded,
     handleSelect,
+    panelDragProps,
     getRowInteractions,
   };
 };
+
+

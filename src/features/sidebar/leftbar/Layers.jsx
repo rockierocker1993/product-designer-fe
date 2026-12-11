@@ -8,8 +8,6 @@ const LayerRow = ({
   isDragging,
   onDragStart,
   onDragEnd,
-  onDragOver,
-  onDrop,
   onToggleVisibility,
   onToggleLock,
   onDelete,
@@ -37,8 +35,6 @@ const LayerRow = ({
         onDragStart(event, layer);
       }}
       onDragEnd={onDragEnd}
-      onDragOver={(event) => onDragOver(event, layer)}
-      onDrop={(event) => onDrop(event, layer)}
     >
       <button
         type="button"
@@ -90,8 +86,8 @@ const Layers = ({ canvas }) => {
     scrollContainerRef,
     setRowRef,
     isSelected,
-    isExpanded,
     handleSelect,
+    panelDragProps,
     getRowInteractions,
   } = useLayersControll(canvas);
 
@@ -113,18 +109,6 @@ const Layers = ({ canvas }) => {
             onClick={() => handleSelect(layer)}
           >
             <LayerRow layer={layer} {...getRowInteractions(layer)} />
-            {layer.type === "group" && isExpanded(layer) && (
-              <div className="layers-children" role="group" aria-label={`${layer.label} layers`}>
-                {layer.children.map((child) => (
-                  <LayerRow
-                    key={String(child.id)}
-                    layer={child}
-                    isChild
-                    {...getRowInteractions(child)}
-                  />
-                ))}
-              </div>
-            )}
           </div>
         ))}
       </div>
@@ -132,10 +116,12 @@ const Layers = ({ canvas }) => {
   };
 
   return (
-    <div className="layers-panel" ref={scrollContainerRef}>
+    <div className="layers-panel" ref={scrollContainerRef} {...panelDragProps}>
       {renderContent()}
     </div>
   );
 };
 
 export default Layers;
+
+

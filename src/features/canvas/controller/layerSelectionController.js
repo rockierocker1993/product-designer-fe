@@ -127,10 +127,7 @@ export const getCanvasLayer = (canvas) =>
   (canvas?.getObjects?.() ?? [])
     .filter(isLayerObject)
     .reverse()
-    .map((object) => ({
-      ...createLayerNode(object),
-      children: []
-    }));
+    .map((object) => ({ ...createLayerNode(object), children: [] }));
 
 function findCanvasLayer(canvas, matches) {
   for (const object of canvas.getObjects?.() ?? []) {
@@ -219,11 +216,10 @@ export const reorderCanvasLayer = (canvas, sourceId, targetId, position) => {
     isLayerObject(object) ? bottomToTop[layerIndex++] : object,
   );
 
-  finalOrder.forEach((object, index) => {
-    if (collection.getObjects()[index] !== object) {
-      object.moveTo(index);
-    }
-  });
+  // Apply the new stacking order directly to the objects array (index 0 = bottom).
+  collection._objects = finalOrder;
+  collection.dirty = true;
+  collection.setCoords?.();
   canvas.requestRenderAll();
   return true;
 };
