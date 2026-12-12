@@ -25,18 +25,6 @@ const restoreTextDistortions = (object) => {
 
 function logCanvasObjects(objects, level = 0) {
     objects.forEach((object, index) => {
-        const indent = "  ".repeat(level);
-
-        console.log(`${indent}[${index}]`, {
-            type: object.type,
-            left: object.left,
-            top: object.top,
-            width: object.width,
-            height: object.height,
-            group: object.group,
-            object
-        });
-
         if (object.type === "group") {
             logCanvasObjects(object.getObjects(), level + 1);
         }
@@ -87,36 +75,12 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
         handleShowProperties(null, dispatch);
     };
 
-    // not used currently, for handling selection of child objects within groups
-    const handleGroupChildSelection = (event) => {
-        if (!event?.isClick || canvas.getActiveObject()?.type === "activeSelection") {
-            return;
-        }
-
-        const selectionKeys = Array.isArray(canvas.selectionKey)
-            ? canvas.selectionKey
-            : [canvas.selectionKey ?? "shiftKey"];
-        if (selectionKeys.some((key) => event.e?.[key])) return;
-
-        const subTargets = event.currentSubTargets?.length
-            ? event.currentSubTargets
-            : event.subTargets ?? [];
-        const child = [...subTargets].reverse().find(
-            (target) => findCanvasLayerByObject(canvas, target)?.parent,
-        );
-        if (!child || canvas.getActiveObject() === child) return;
-
-        canvas.setActiveObject(child, event.e);
-        canvas.requestRenderAll();
-    };
-
     ensureCanvasLayerIds(canvas);
     const handlers = {
         "object:added": handleObjectAdded,
         "selection:created": handleObjectSelected,
         "selection:updated": handleObjectSelected,
         "selection:cleared": handleSelectionCleared,
-        //"mouse:up": handleGroupChildSelection,
         "object:modified": handleObjectModified,
         "object:moving": handleObjectModified,
         "object:scaling": handleObjectModified,
@@ -206,6 +170,7 @@ export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
             ...layerMetadata,
             fontStyleList: isText ? (object.get("fontStyleList") ?? []) : [],
             fontWeightList: isText ? (object.get("fontWeightList") ?? []) : [],
+            designType: object.get("designType") ?? defaults.metadata.designType,
         },
     }));
 };

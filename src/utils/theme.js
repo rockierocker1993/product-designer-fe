@@ -96,8 +96,7 @@ export const applyThemeMode = (mode) => {
     body.style.backgroundColor = THEME_CONFIG.BG_LIGHT;
     body.style.color = THEME_CONFIG.TEXT_PRIMARY;
   }
-  
-  console.log(`Theme applied: ${mode} (actual: ${actualMode})`);
+
 };
 
 /**

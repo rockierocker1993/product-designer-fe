@@ -64,7 +64,6 @@ export const usePagedDesignSearch = (search, pageSize = 30) => {
     };
 
     fetchFirstPage();
-    console.log("fetchFirstPage");
     return () => {
       cancelled = true;
       if (requestId === requestIdRef.current) {

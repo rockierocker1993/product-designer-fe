@@ -16,7 +16,6 @@ export default function Canvas({
     onActiveCanvasChange,
     config
   });
-
   return (
     <div hidden={!isActive} style={{ display: "flex", justifyContent: "center" }}>
       <canvas ref={canvasRef} />

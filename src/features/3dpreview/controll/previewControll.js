@@ -215,12 +215,10 @@ export const loadModel = (runtime, modelUrl, { onLoaded, onError } = {}) => {
             runtime.render();
             onLoaded?.();
 
-            console.log("Garment loaded:", model);
         },
         undefined,
         (error) => {
             if (disposed) return;
-            console.error("Unable to load garment:", error);
             onError?.(error);
         }
     );

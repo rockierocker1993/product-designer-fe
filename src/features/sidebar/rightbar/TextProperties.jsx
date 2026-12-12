@@ -85,7 +85,7 @@ const TextProperties = ({ showProperties }) => {
 			<CollapsibleSection title="Border">
 				<ColorPicker
 					colorHex={appearance.stroke}
-					onChange={(colorHex) => { console.log("onchange"); dispatch(setStroke({ data: colorHex, renderObject: true })) }}
+					onChange={(colorHex) => { dispatch(setStroke({ data: colorHex, renderObject: true })) }}
 				/>
 				<InputRange
 					min={0}

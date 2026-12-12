@@ -8,7 +8,12 @@ import { showLoading, hideLoading } from "../../../utils/loading";
  */
 export const loadFabricImage = (url) =>
     new Promise((resolve) => {
-        fabric.Image.fromURL(url, resolve, { crossOrigin: "anonymous" });
+        if (!url) return resolve(null);
+        fabric.Image.fromURL(
+            url,
+            (image, isError) => resolve(isError ? null : image),
+            { crossOrigin: "anonymous" },
+        );
     });
 
 /**
@@ -22,6 +27,7 @@ export const loadFabricImage = (url) =>
 export const addImage = async (
     canvas,
     id = "generated-" + crypto.randomUUID(),
+    designType,
     url,
     options = {}
 ) => {
@@ -47,6 +53,7 @@ export const addImage = async (
             evented: true,
             hasControls: true,
             hasBorders: true,
+            designType,
         });
         addCanvasObject(canvas, image, options.shouldSelect);
         return image;
@@ -72,13 +79,14 @@ const TEXT_CLASS_MAP = {
 export const addText = async (
     canvas,
     id = "generated-" + crypto.randomUUID(),
+    designType,
     textValue = "Your Design",
     options = {},
-    type = "i-text"
+    type = "text"
 ) => {
     if (!canvas) return null;
 
-    const TextClass = TEXT_CLASS_MAP[type];
+    const TextClass = TEXT_CLASS_MAP["i-text"];
 
     if (!TextClass) {
         throw new Error(`Unsupported text type: ${type}`);
@@ -128,6 +136,7 @@ export const addText = async (
         fontStyleList: config.fontStyles,
         fontWeightList: config.fontWeights,
 
+        designType,
         ...textOptions,
     });
 
@@ -142,7 +151,12 @@ export const addText = async (
  * @param {object} [options] Boundary, Fabric properties and lifecycle guards.
  * @returns {Promise<fabric.Object|null>} Added object, or null if cancelled.
  */
-export const addSvg = async (canvas, svg, options = {}) => {
+export const addSvg = async (
+    canvas, 
+    id = "generated-" + crypto.randomUUID(),
+    designType,
+    svg, 
+    options = {}) => {
     if (!canvas) return null;
     if (typeof svg !== "string" || !svg.trim()) {
         throw new Error("SVG markup is required");
@@ -165,6 +179,8 @@ export const addSvg = async (canvas, svg, options = {}) => {
 
     object.set({
         ...objectOptions,
+        id,
+        designType,
         left,
         top,
         originX: "center",

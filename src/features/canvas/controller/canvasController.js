@@ -5,6 +5,7 @@ import { createCanvasEventHandlers, onObjectSelected } from "./canvasEventHandle
 import {
     ALIGNMENT,
     FABRIC_OBJECT_CATEGORY,
+    DESIGN_TYPE,
     getFabricObjectCategory,
     getFabricObjectCategoryByType
 } from "../../../constant";
@@ -74,8 +75,8 @@ function usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculat
     useEffect(() => {
         if (lastItemRef.current !== canvasItem) {
             lastItemRef.current = canvasItem;
-            const category = getFabricObjectCategoryByType(canvasItem?.type);
-            if (isActive && (category === FABRIC_OBJECT_CATEGORY.TEXT || canvasItem?.type === "image" || canvasItem?.type === "clipart")) {
+            console.log("Canvas item changed:", canvasItem?.type);
+            if (isActive && (canvasItem?.type === DESIGN_TYPE.TEXT || canvasItem?.type === DESIGN_TYPE.IMAGE || canvasItem?.type === DESIGN_TYPE.CLIPART)) {
                 pendingItemsRef.current.push(canvasItem);
             }
         }
@@ -88,13 +89,13 @@ function usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculat
                 shouldSelect: () => isActiveRef.current,
             };
             let operation;
-            if (getFabricObjectCategoryByType(item.type) === FABRIC_OBJECT_CATEGORY.TEXT) {
+            if (item.type === DESIGN_TYPE.TEXT) {
                 options.config = initialConfig.text;
-                operation = addText(canvas, item.data.id, item.data.text, options, item.type);
-            } else if (item.type === "image") {
-                operation = addImage(canvas, item.data.id, item.data.urlThumbnail, options);
-            } else if (item.type === "clipart") {
-                operation = addSvg(canvas, item.data.svg, options);
+                operation = addText(canvas, item.data.id, DESIGN_TYPE.TEXT, item.data.text, options, item.type);
+            } else if (item.type === DESIGN_TYPE.IMAGE) {
+                operation = addImage(canvas, item.data.id, DESIGN_TYPE.IMAGE, item.data.urlThumbnail, options);
+            } else if (item.type === DESIGN_TYPE.CLIPART) {
+                operation = addSvg(canvas, item.data.id, DESIGN_TYPE.CLIPART, item.data.svg, options);
             } else {
                 continue;
             }

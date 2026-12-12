@@ -56,6 +56,7 @@ export const initialProperties = {
     id: null,
     parentId: null,
     type: null,
+    designType: null,
     selectedIds: [],
     fontWeightList: [],
     fontStyleList: [],
@@ -120,6 +121,7 @@ const propertiesValue = createSlice({
     setTextShadow: updateProperty("typography", "textShadow"),
     setTextDecorationEffect: updateProperty("typography", "textDecorationEffect"),
     setTextColor: updateProperty("typography", "textColor"),
+    setDesignType: updateProperty("metadata", "designType"),
   },
 });
 
@@ -128,6 +130,6 @@ export const {
   setWidth, setHeight, setLeft, setTop, setOriginX, setOriginY,
   setOpacity, setStroke, setStrokeWidth, setFontFamily,
   setFontSize, setFontWeight, setFontStyle, setTextAlign, setUnderline,
-  setLinethrough, setFontStyleList, setFontWeightList, setCharSpacing, setLineHeight, setTextTransform, setTextShadow, setTextDecorationEffect, setTextColor,
+  setLinethrough, setFontStyleList, setFontWeightList, setCharSpacing, setLineHeight, setTextTransform, setTextShadow, setTextDecorationEffect, setTextColor, setDesignType,
 } = propertiesValue.actions;
 export default propertiesValue.reducer;

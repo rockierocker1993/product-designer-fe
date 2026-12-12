@@ -3,7 +3,7 @@ import { useDispatch } from "react-redux";
 import { searchText } from "../../../../api/designDataToolsApi";
 import { addText } from "../../../../store/CanvasAddItem";
 import { usePagedDesignSearch } from "../../hooks/usePagedDesignSearch";
-import { FABRIC_OBJECT_TYPE } from "../../../../constant";
+import { DESIGN_TYPE, FABRIC_OBJECT_TYPE } from "../../../../constant";
 import { showInputPopup } from "../../../../utils/showInputPopup";
 
 export const useTextControll = () => {
@@ -12,7 +12,7 @@ export const useTextControll = () => {
 
   const handleTextClick = useCallback((text) => {
     dispatch(addText({
-      type: FABRIC_OBJECT_TYPE.TEXT,
+      type: DESIGN_TYPE.TEXT,
       data: { ...text.toJSON(), text: "Your Design" },
     }));
   }, [dispatch]);
@@ -29,7 +29,7 @@ export const useTextControll = () => {
     }).then((text) => {
       if (text) {
         dispatch(addText({
-          type: FABRIC_OBJECT_TYPE.I_TEXT,
+          type: DESIGN_TYPE.TEXT,
           data: { text },
         }));
       }
@@ -38,7 +38,7 @@ export const useTextControll = () => {
 
   const handleAddSingleLine = useCallback(() => {
     dispatch(addText({
-      type: FABRIC_OBJECT_TYPE.TEXT,
+      type: DESIGN_TYPE.TEXT,
       data: { text: "This is a sample text"},
     }));
   }, [dispatch]);

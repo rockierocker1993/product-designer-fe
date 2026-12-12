@@ -9,6 +9,7 @@ import { ProductModel } from './model/product';
 import { ShapeModel } from './model/shape';
 import { TextModel } from './model/text';
 import { TemplateModel } from './model/template';
+import { ProductDetailModel } from './model/productDetail';
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
 const buildUrl = (path) => `${API_BASE_URL}/design/data-tools/${path}`;
@@ -96,7 +97,6 @@ export const searchImages = async (page, size, query, category) => {
 };
 
 export const uploadImage = async (payload) => {
-    console.log("Uploading image with payload:", payload);
     const response = await apiRequest(
         buildUrl(`image/upload`),
         {
@@ -108,5 +108,16 @@ export const uploadImage = async (payload) => {
     return toResponse(response, {
         fallbackData: null,
         mapData: ImageModel.from,
+    });
+};
+
+export const getProductDetail = async (productCode) => {
+    const response = await apiRequest(
+        buildUrl(`product/detail/${productCode}`),
+    );
+    
+    return toResponse(response, {
+        fallbackData: [],
+        mapData: ProductDetailModel.from,
     });
 };

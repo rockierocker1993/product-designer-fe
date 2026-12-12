@@ -1,4 +1,5 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { useSelector } from "react-redux";
 
 const PREVIEW_COLORS = [
   { name: "White", value: "#FFFFFF" },
@@ -15,7 +16,8 @@ const PREVIEW_COLORS = [
 
 
 export const useProductProperties = () => {
-      const [selectedColor, setSelectedColor] = useState(null);
-      const colorGroupName = useId();
-      return { selectedColor, setSelectedColor, colorGroupName, PREVIEW_COLORS};
+  const [selectedColor, setSelectedColor] = useState(null);
+  const colorGroupName = useId();
+  const productProperties = useSelector((state) => state.productProperties);
+  return { selectedColor, setSelectedColor, colorGroupName, productProperties };
 };

@@ -3,32 +3,31 @@ import { useProductProperties } from "./controll/productPropertiesControll";
 
 import {setColor} from "../../../store/ProductProperties"
 
-
 export const ProductProperties = () => {
   const dispatch = useDispatch();
-  const { selectedColor, setSelectedColor, colorGroupName, PREVIEW_COLORS } = useProductProperties();
+  const { selectedColor, setSelectedColor, colorGroupName, productProperties } = useProductProperties();
 
   return (
     <div className="section-body">
-      <h4 className="section-title mb-1 mt-2">T-Shirt Polo</h4>
+      <h4 className="section-title mb-1 mt-2">{productProperties.productName}</h4>
       <fieldset className="product-colors">
         <legend>Colors</legend>
         <div className="product-colors__list">
-          {PREVIEW_COLORS.map((color) => (
-            <label className="product-colors__option" key={color.value} title={color.name}>
+          {productProperties.colorList.map((color) => (
+            <label className="product-colors__option" key={color} title={color}>
               <input
                 className="visually-hidden"
                 type="radio"
                 name={colorGroupName}
-                value={color.value}
-                checked={selectedColor === color.value}
+                value={color}
+                checked={selectedColor === color}
                 onChange={() => {
-                  setSelectedColor(color.value);
-                  dispatch(setColor(color.value));
+                  setSelectedColor(color);
+                  dispatch(setColor(color));
                 }}
               />
-              <span className="product-colors__swatch" style={{ backgroundColor: color.value }} />
-              <span className="visually-hidden">{color.name}</span>
+              <span className="product-colors__swatch" style={{ backgroundColor: color }} />
+              <span className="visually-hidden">{color}</span>
             </label>
           ))}
         </div>
