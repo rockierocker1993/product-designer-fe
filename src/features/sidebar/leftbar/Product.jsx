@@ -2,7 +2,7 @@ import { addProduct } from "../../../store/CanvasAddItem";
 import { searchProduct } from "../../../api/designDataToolsApi";
 import { PanelShell } from "../";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";
-import { useAssetBrowser } from "./controll/useAssetBrowser";
+import { useAssetBrowser } from "./controller/useAssetBrowser";
 
 const Product = () => {
   const {

@@ -2,7 +2,7 @@ import { addShape } from "../../../store/CanvasAddItem";
 import { searchShape } from "../../../api/designDataToolsApi";
 import { PanelShell } from "../";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";
-import { useAssetBrowser } from "./controll/useAssetBrowser";
+import { useAssetBrowser } from "./controller/useAssetBrowser";
 
 const Shape = () => {
   const {

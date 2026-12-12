@@ -9,6 +9,7 @@ import { Provider } from 'react-redux';
 import store from './store/store.jsx';
 import { initTheme } from './utils/theme.js';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { APP_MODE } from './constant/appMode';
 // ...
 
 // Initialize theme from .env configuration
@@ -20,7 +21,9 @@ createRoot(document.getElementById('content')).render(
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<App />} />
-          <Route path="/:productId" element={<App />} />
+          <Route path="/design/:productId" element={<App mode={APP_MODE.DESIGN} />} />
+          <Route path="/config-text/:productId" element={<App mode={APP_MODE.CONFIG_TEXT} />} />
+          <Route path="/config-template/:productId" element={<App mode={APP_MODE.CONFIG_TEMPLATE} />} />
         </Routes>
       </BrowserRouter>
       <MessageCenter />

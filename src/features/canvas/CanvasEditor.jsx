@@ -3,16 +3,17 @@ import CanvasActions from "./CanvasActions";
 import MockupSwitcher from "./MockupSwitcher";
 import ThreeDPreview from "../3dpreview/ThreeDPreview";
 import { useCanvasEditor } from "./controller/canvasEditorController";
+import { APP_MODE } from "../../constant";
 
 
-const CanvasEditor = ({ onActiveCanvasChange }) => {
+const CanvasEditor = ({ onActiveCanvasChange, mode = APP_MODE.DESIGN }) => {
   const { activeView, setActiveView, canvasWorkspaceRef, initialConfig, productDetail }
     = useCanvasEditor();
   return (
     <div className="editor-container">
       {productDetail &&
         <div className="canvas-workspace" ref={canvasWorkspaceRef}>
-          <CanvasActions />
+          <CanvasActions mode={mode} />
           {productDetail?.mockupViews.map((productConfig) => (
             <Canvas
               key={productConfig.position}
@@ -26,7 +27,7 @@ const CanvasEditor = ({ onActiveCanvasChange }) => {
           {/* <ThreeDPreview config={productDetail?.threeDConfig} /> */}
         </div>
       }
-      {activeView &&
+      {activeView && mode === APP_MODE.DESIGN && 
         <MockupSwitcher
           mockupViews={productDetail?.mockupViews}
           activeView={activeView}

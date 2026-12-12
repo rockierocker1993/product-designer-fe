@@ -2,7 +2,7 @@ import { addClipart } from "../../../store/CanvasAddItem";
 import { searchCliparts } from "../../../api/designDataToolsApi";
 import { PanelShell } from "../";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";
-import { useAssetBrowser } from "./controll/useAssetBrowser";
+import { useAssetBrowser } from "./controller/useAssetBrowser";
 
 const Cliparts = () => {
   const {

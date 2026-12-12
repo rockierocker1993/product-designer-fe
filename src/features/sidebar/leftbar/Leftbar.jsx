@@ -1,37 +1,21 @@
-import { lazy, Suspense, useState } from "react";
+import { Suspense } from "react";
 import "../../../assets/css/sidebar.css";
 import { ChevronLeft, Menu } from "lucide-react";
-import { primaryMenuItems, secondaryMenuItems } from "./sidebarConfig";
+import { APP_MODE } from "../../../constant";
+import { useLeftbar } from "./controller/useLeftbarController";
 
-const Product = lazy(() => import("./Product"));
-const Images = lazy(() => import("./Images"));
-const Text = lazy(() => import("./Text"));
-const Templates = lazy(() => import("./Templates"));
-const Cliparts = lazy(() => import("./Cliparts"));
-const Shape = lazy(() => import("./Shape"));
-const AI = lazy(() => import("./AI"));
-const Layers = lazy(() => import("./Layers"));
 
-const panelByMenu = {
-  product: Product,
-  images: Images,
-  text: Text,
-  templates: Templates,
-  cliparts: Cliparts,
-  shapes: Shape,
-  ai: AI,
-  layers: Layers,
-};
+const Leftbar = ({ canvas, mode = APP_MODE.DESIGN }) => {
 
-const Leftbar = ({ canvas }) => {
-  const [activeMenu, setActiveMenu] = useState(null);
-  const activeMenuItem = [...primaryMenuItems, ...secondaryMenuItems]
-    .find((item) => item.id === activeMenu);
-  const ActivePanel = activeMenu ? panelByMenu[activeMenu] : null;
-
-  const handleMenuClick = (menuId) => {
-    setActiveMenu((currentMenu) => currentMenu === menuId ? null : menuId);
-  };
+  const {
+        activeMenu,
+        setActiveMenu,
+        activeMenuItem,
+        ActivePanel,
+        handleMenuClick,
+        primaryMenuItems,
+        secondaryMenuItems,
+    } = useLeftbar({ mode });
 
   return (
     <>
@@ -88,7 +72,7 @@ const Leftbar = ({ canvas }) => {
         </div>
       </div>
 
-      {ActivePanel &&  (
+      {ActivePanel && (
         <div className="sidebar-panel">
           <div className="sidebar-panel-header">
             <h3 className="sidebar-panel-title">{activeMenuItem?.label}</h3>

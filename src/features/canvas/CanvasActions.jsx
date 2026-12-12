@@ -1,7 +1,9 @@
 import Dropdown from "react-bootstrap/Dropdown";
 import { ChevronDown, Download, Eye, Save, Share2 } from "lucide-react";
+import { APP_MODE } from "../../constant";
 
-const CanvasActions = () => (
+
+const actionDesign = (
   <div className="canvas-actions" role="group" aria-label="Canvas actions">
     <button className="canvas-action-btn" type="button" disabled title="Coming soon">
       <Eye size={16} aria-hidden="true" />
@@ -39,5 +41,22 @@ const CanvasActions = () => (
     </Dropdown>
   </div>
 );
+
+const actionSaveTextOrTemplate = (
+  <div className="canvas-actions" role="group" aria-label="Canvas actions">
+    <button className="canvas-action-btn" type="button" title="Save" aria-label="Save">
+      <Save size={16} aria-hidden="true" />
+      <span className="canvas-action-save-label">Save</span>
+    </button>
+  </div>
+);
+
+const CanvasActions = ({ mode = APP_MODE.DESIGN }) => {
+  if (mode === APP_MODE.DESIGN) {
+    return actionDesign;
+  } else {
+    return actionSaveTextOrTemplate;
+  }
+};
 
 export default CanvasActions;

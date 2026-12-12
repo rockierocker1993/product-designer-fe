@@ -1,7 +1,7 @@
 import { PanelShell } from "../";
 import { UploadImageSkeleton } from "../../../components/SkeletonAnimation";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";
-import { useImageControll } from "./controll/imagesControll";
+import { useImageControll } from "./controller/imagesControll";
 
 const Images = () => {
   const {

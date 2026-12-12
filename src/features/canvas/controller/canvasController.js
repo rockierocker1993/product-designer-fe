@@ -323,6 +323,13 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, produ
         };
         calculatedBoundaryRef.current = boundary;
         canvas.add(buildDesignAreaBoundary(boundary));
+    } else {
+        calculatedBoundaryRef.current = {
+            top : productTop,
+            left : productLeft,
+            width : config.width,
+            height : config.height,
+        };
     }
 
     const cleanCanvasEventHandlers = createCanvasEventHandlers(
@@ -441,7 +448,7 @@ export const buildProductMockup = async (
         canvas.requestRenderAll();
     };
 
-    return { productGroup, productImage, changeColor };
+    return { productGroup, productImage, maskImage: productImage, changeColor };
 };
 
 
