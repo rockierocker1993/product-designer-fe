@@ -22,11 +22,11 @@ createRoot(document.getElementById('content')).render(
         <Routes>
           <Route path="/" element={<App />} />
           <Route path="/design/:productId" element={<App mode={APP_MODE.DESIGN} />} />
-          <Route path="/config-text/:productId" element={<App mode={APP_MODE.CONFIG_TEXT} />} />
+          <Route path="/config-text/:productId/:textId" element={<App mode={APP_MODE.CONFIG_TEXT} />} />
           <Route path="/config-template/:productId" element={<App mode={APP_MODE.CONFIG_TEMPLATE} />} />
         </Routes>
       </BrowserRouter>
       <MessageCenter />
     </Provider>
-  </StrictMode>,
+  </StrictMode>
 )

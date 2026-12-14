@@ -52,7 +52,10 @@ try {
 ```
 
 Pair every `showLoading()` call with `hideLoading()`. The overlay remains
-visible until all overlapping operations have finished.
+visible until all overlapping operations have finished. Set its background
+shadow with `showLoading({ overlayOpacity: 0.5 })`; the accepted range is 0
+(transparent) to 1 (opaque), with 0.35 as the default. When operations overlap,
+the first call controls the overlay opacity until all operations finish.
 
 ## Input popup
 
@@ -84,6 +87,51 @@ browser's standard required-field validation.
 The `useCanvas` controller owns each view's initialization, cleanup, resize,
 selection and queued additions. The current product color is applied after the
 mockup loads and updated when the color changes.
+
+Click the zoom percentage to open the fit and preset menu, or type a value and
+press Enter or leave the field to apply it (10–300%). The menu fits visible
+design content, the product mockup, or the current selection, and offers 50%,
+100%, and 200% presets. Fit actions center their target and may zoom below 10%
+for oversized content.
+
+The adjacent canvas tools and their shortcut labels are a UI preview; they do
+not change the canvas yet.
+
+## Saving and loading canvas designs
+
+The Save button currently generates a JSON-compatible object in the browser
+console; it does not persist anything to a database. The example uses
+`extractCanvasDesign` to include every ready view, its editable layers and the
+product color. Mockups and boundary guides are rebuilt from product
+configuration rather than saved as layers. A missing or unready view prevents
+the snapshot from being generated.
+
+In text configuration mode, Save first opens a form for an image thumbnail,
+name and searchable text category. The selected file and form values are logged
+as an example; neither the image nor the design is uploaded or saved yet.
+
+To restore a database response, wait until all product views are initialized,
+then pass their Fabric canvases in a `Map` keyed by the same view positions:
+
+```js
+import { loadCanvasDesign } from "./features/canvas/controller/canvasSerialization";
+import { setColor } from "./store/ProductProperties";
+
+// canvases is a Map such as new Map([["FRONT", frontCanvas], ["BACK", backCanvas]]).
+try {
+  await loadCanvasDesign(canvases, savedDesign);
+  dispatch(setColor(savedDesign.color));
+} catch (error) {
+  console.error("Unable to load canvas design:", error);
+}
+```
+
+The saved view positions must exactly match the current product. Restore loads
+all layers before replacing existing layers and adjusts their positions for the
+current mockup location. Image URLs and custom fonts must still be accessible
+when the design is loaded. Font URLs loaded through the font picker are saved
+and reloaded before text objects; system fonts must be available on the
+loading device. Canvas zoom and workspace dimensions are not saved.
 
 ## 🚀 Quick Start
 

@@ -1,8 +1,8 @@
 import { useParams } from "react-router-dom";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { getInitialConfig } from "../../../api/configApi"
 import { getProductDetail } from "../../../api/designDataToolsApi";
-import { setColorList, setProductName} from "../../../store/ProductProperties";
+import { setColorList, setProductName } from "../../../store/ProductProperties";
 import { useDispatch } from "react-redux";
 
 
@@ -36,14 +36,28 @@ import { useDispatch } from "react-redux";
 
 export const useCanvasEditor = () => {
     const { productId } = useParams();
+
     const [activeView, setActiveView] = useState(null);
-    const canvasWorkspaceRef = useRef(null);
     const [initialConfig, setInitialConfig] = useState({});
     const [productDetail, setProductDetail] = useState(null);
+
+    const canvasWorkspaceRef = useRef(null);
+    const canvasesRef = useRef(new Map());
+
     const dispatch = useDispatch();
+
     useInitialConfig(setInitialConfig);
     useProductDetail(productId, setProductDetail, setActiveView, dispatch);
-    return { activeView, setActiveView, canvasWorkspaceRef, initialConfig, productDetail };
+
+    const handleCanvasChange = useCallback((position, canvas, previousCanvas) => {
+        if (canvas) {
+            canvasesRef.current.set(position, canvas);
+        } else if (canvasesRef.current.get(position) === previousCanvas) {
+            canvasesRef.current.delete(position);
+        }
+    }, []);
+
+    return { activeView, setActiveView, canvasWorkspaceRef, initialConfig, productDetail, canvasesRef, handleCanvasChange };
 };
 
 function useInitialConfig(setInitialConfig) {

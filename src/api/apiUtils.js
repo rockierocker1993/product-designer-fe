@@ -4,6 +4,7 @@
 export { toBaseResponse, toResponse } from './model/baseResponse';
 import { showLoading, hideLoading } from '../utils/loading';
 export { showLoading, hideLoading };
+import { showMessage } from '../utils/showMessage';
 
 /**
  * Handle API errors and show popup
@@ -14,16 +15,12 @@ export const handleApiError = async (response) => {
 
   try {
     const errorData = await response.json();
-    if (errorData.message) {
-      errorMessage = errorData.message;
+    if (errorData.messageEn) {
+      errorMessage = errorData.messageEn;
     }
   } catch {
     // Keep the generic HTTP message when the response body is not JSON.
   }
-
-  // Show popup alert
-  alert(`Error: ${errorMessage}`);
-
   throw new Error(errorMessage);
 };
 
@@ -32,9 +29,10 @@ export const handleApiError = async (response) => {
  * @param {string} url - API endpoint URL
  * @param {Object} options - Fetch options (method, headers, body, etc.)
  * @param {boolean} showLoadingIndicator - Whether to show loading indicator (default: true)
+ * @param {boolean} isShowMessage - Whether to show success/error messages (default: false)
  * @returns {Promise<any>} API response data
  */
-export const apiRequest = async (url, options = {}, showLoadingIndicator = false) => {
+export const apiRequest = async (url, options = {}, showLoadingIndicator = false, isShowMessage = false) => {
   if (showLoadingIndicator) {
     showLoading();
   }
@@ -43,7 +41,7 @@ export const apiRequest = async (url, options = {}, showLoadingIndicator = false
     const isFormDataPayload = options.body instanceof FormData;
     const defaultHeaders = {
       'Accept': 'application/json',
-      'Authorization': `Bearer ${localStorage.getItem('authToken') || 'eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJwcm9kdWN0LWRlc2lnbmVyLWJlIiwic3ViIjoiaWtoc2FuZmFkbHkiLCJpYXQiOjE3OTQwMjU2ODQsInNjb3BlIjoiIn0.tTlqkFDoQ9srELHf3_hgomvVaomwivkeeraYMDfStWo'}`,
+      'Authorization': `Bearer ${localStorage.getItem('authToken') || 'eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJkZXNpZ25Qcm9kdWN0LWRlc2lnbmVyLWJlIiwic3ViIjoiaWtoc2FuZmFkbHkiLCJpYXQiOjE3OTcxMzMwMjgsInNjb3BlIjoiU0FWRV9ERVNJR05fVEVYVCBDUkVBVEVfRFJBRlRfREVTSUdOX1RFWFQifQ.EgbQodASedQV2YnKhMsCRJBaF82m03fNkKuAWdJtRr8'}`,
       ...(isFormDataPayload ? {} : { 'Content-Type': 'application/json' }),
     };
 
@@ -69,46 +67,23 @@ export const apiRequest = async (url, options = {}, showLoadingIndicator = false
     }
 
     const response = await fetch(url, mergedOptions);
-
     if (!response.ok) {
       await handleApiError(response);
     }
 
     const data = await response.json();
+    if (isShowMessage) {
+      showMessage.info(data.messageEn || 'Request successful');
+    }
     return data;
   } catch (error) {
-    console.error('API request error:', error);
+    if (isShowMessage) {
+      showMessage.error(error.message);
+    }
     throw error;
   } finally {
     if (showLoadingIndicator) {
       hideLoading();
     }
   }
-};
-
-/**
- * Helper for PUT request with request body
- * @param {string} url - API endpoint URL
- * @param {Object|FormData} body - Request payload
- * @param {Object} options - Additional fetch options (headers, mode, credentials, etc.)
- * @param {boolean} showLoadingIndicator - Whether to show loading indicator (default: true)
- * @returns {Promise<any>} API response data
- */
-export const putRequest = async (
-  url,
-  body = {},
-  options = {},
-  showLoadingIndicator = false,
-) => {
-  const isFormDataPayload = body instanceof FormData;
-
-  return apiRequest(
-    url,
-    {
-      ...options,
-      method: 'PUT',
-      body: isFormDataPayload ? body : JSON.stringify(body ?? {}),
-    },
-    showLoadingIndicator,
-  );
 };

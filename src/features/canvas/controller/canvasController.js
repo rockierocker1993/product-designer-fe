@@ -257,7 +257,13 @@ export const registerFabricMetadata = () => {
         return toObject.call(this, [
             ...(propertiesToInclude ?? []),
             "id",
+            "designType",
             "layerLocked",
+            "_layerLockState",
+            "selectable",
+            "evented",
+            "hasControls",
+            "hasBorders",
             "fontWeightList",
             "fontStyleList",
             "textTransform",

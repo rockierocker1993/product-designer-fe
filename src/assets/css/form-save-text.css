@@ -1,0 +1,36 @@
+.save-text-form > .input-popup__label:not(:first-of-type) {
+  margin-top: var(--space-4);
+}
+
+.save-text-dialog .combobox-dropdown {
+  position: static;
+  margin-top: var(--space-1);
+}
+
+.save-text-hint,
+.save-text-error {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+}
+
+.save-text-hint {
+  color: var(--editor-text-muted);
+}
+
+.save-text-error {
+  color: var(--error-color);
+}
+
+.save-text-retry {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--editor-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.save-text-form .input-popup__confirm:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

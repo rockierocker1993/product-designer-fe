@@ -73,7 +73,7 @@ const Leftbar = ({ canvas, mode = APP_MODE.DESIGN }) => {
       </div>
 
       {ActivePanel && (
-        <div className="sidebar-panel">
+        <div className="sidebar-panel hover">
           <div className="sidebar-panel-header">
             <h3 className="sidebar-panel-title">{activeMenuItem?.label}</h3>
             <button

@@ -104,15 +104,25 @@
 }
 
 
-/* Canvas zoom controls and dock */
-.canvas-zoom-control {
+/* Canvas controls and dock */
+.canvas-controls-dock {
     position: absolute;
     left: 50%;
     bottom: 16px;
     z-index: 10;
     max-width: calc(100% - 16px);
+    width: max-content;
     box-sizing: border-box;
     transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.canvas-tool-control,
+.canvas-zoom-control {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -121,6 +131,68 @@
     border-radius: var(--radius-lg);
     padding: 8px 10px;
     box-shadow: var(--shadow-md);
+}
+
+.canvas-tool-control {
+    gap: 4px;
+}
+
+.canvas-pointer-control {
+    display: flex;
+    align-items: center;
+}
+
+.canvas-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--editor-text-muted);
+}
+
+.canvas-tool-btn:hover,
+.canvas-tool-btn.is-active,
+.canvas-tool-btn.show {
+    background: var(--editor-hover-strong);
+    color: var(--editor-text-strong);
+}
+
+.canvas-tool-menu-toggle {
+    min-width: 18px;
+    padding: 0 2px;
+}
+
+.canvas-pointer-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.canvas-pointer-menu .dropdown-item.is-active {
+    background: var(--editor-hover-strong);
+}
+
+.canvas-pointer-menu .dropdown-item > span:first-of-type {
+    flex: 1;
+}
+
+.canvas-tool-shortcuts {
+    white-space: nowrap;
+}
+
+.canvas-pointer-menu kbd {
+    padding: 1px 3px;
+    border: 1px solid var(--editor-border-strong);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--editor-text-muted);
+    font: inherit;
 }
 
 .canvas-zoom-btn {
@@ -158,19 +230,28 @@
     background: var(--editor-border-strong);
 }
 
-.canvas-zoom-range {
-    width: 120px;
-    min-width: 0;
-    flex: 1 1 120px;
-    accent-color: var(--editor-accent);
-}
-
 .canvas-zoom-value {
-    min-width: 40px;
-    text-align: center;
+    display: flex;
+    align-items: center;
     color: var(--editor-text);
     font-size: var(--font-size-sm);
     font-weight: 600;
+}
+
+.canvas-zoom-input {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+}
+
+.canvas-zoom-input input {
+    width: 3.5em;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: right;
 }
 
 .canvas-editor-bottom-dock {

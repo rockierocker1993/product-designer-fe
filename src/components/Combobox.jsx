@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import "../assets/css/combobox.css";
 
 export default function Combobox({
@@ -10,10 +10,15 @@ export default function Combobox({
     pageSize = 10,
     labelKey = "label",
     valueKey = "value",
-    disabled = false
+    disabled = false,
+    id,
+    "aria-invalid": ariaInvalid,
+    "aria-describedby": ariaDescribedBy,
+    "aria-required": ariaRequired,
 }) {
     const containerRef = useRef(null);
     const inputRef = useRef(null);
+    const listId = useId();
 
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState("");
@@ -96,7 +101,9 @@ export default function Combobox({
             handleSelect(visibleOptions[activeIndex]);
         }
 
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && open) {
+            event.preventDefault();
+            event.stopPropagation();
             setOpen(false);
             setSearch("");
             setActiveIndex(-1);
@@ -119,6 +126,15 @@ export default function Combobox({
             >
                 <input
                     ref={inputRef}
+                    id={id}
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={open}
+                    aria-controls={open ? listId : undefined}
+                    aria-activedescendant={open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
+                    aria-invalid={ariaInvalid}
+                    aria-describedby={ariaDescribedBy}
+                    aria-required={ariaRequired}
                     value={open ? search : selectedOption?.[labelKey] ?? ""}
                     placeholder={placeholder}
                     disabled={disabled}
@@ -132,6 +148,7 @@ export default function Combobox({
                     className="combobox-arrow"
                     tabIndex={-1}
                     disabled={disabled}
+                    aria-label="Show options"
                 >
                     <svg
                         width="16"
@@ -152,11 +169,14 @@ export default function Combobox({
 
             {open && (
                 <div className="combobox-dropdown">
-                    <div className="combobox-options">
+                    <div className="combobox-options" id={listId} role="listbox">
                         {visibleOptions.length > 0 ? (
                             visibleOptions.map((option, index) => (
                                 <div
                                     key={option[valueKey]}
+                                    id={`${listId}-${index}`}
+                                    role="option"
+                                    aria-selected={option[valueKey] === value}
                                     className={[
                                         "combobox-option",
                                         option[valueKey] === value
