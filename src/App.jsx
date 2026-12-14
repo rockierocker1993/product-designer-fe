@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import './assets/css/App.css'
+import './styles/app.css'
 import Leftbar from './features/sidebar/leftbar/Leftbar';
 import CanvasEditor from './features/canvas/CanvasEditor';
 import Rightbar from './features/sidebar/rightbar/Rightbar';

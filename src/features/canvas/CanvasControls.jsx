@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { fabric } from "fabric";
 import {
-  ChevronDown, ChevronUp, Frame, Hand, MessageCircleMore, MousePointer2,
-  PenTool, Redo2, Sparkles, Square, Type, Undo2,
+  ChevronUp, Circle, Frame, Hand, MessageCircleMore, MousePointer2,
+  PenTool, Redo2, Sparkles, Square, Star, Triangle, Type, Undo2,
 } from "lucide-react";
 import Dropdown from "react-bootstrap/Dropdown";
 import { useCanvasHistory } from "./controller/useCanvasHistory";
+import { useCanvasHandTool } from "./controller/useCanvasHandTool";
 import { isLayerObject } from "./controller/layerSelectionController";
 import { showMessage } from "../../utils/showMessage";
 
@@ -14,6 +15,13 @@ const MAX_ZOOM_PERCENT = 300;
 const ZOOM_STEP_PERCENT = 10;
 const WHEEL_ZOOM_SENSITIVITY = 0.001;
 const FIT_PADDING = 32;
+
+const SHAPE_TOOLS = [
+  { id: "rectangle", label: "Rectangle", icon: Square, shortcut: "R" },
+  { id: "ellipse", label: "Ellipse", icon: Circle, shortcut: "O" },
+  { id: "polygon", label: "Polygon", icon: Triangle },
+  { id: "star", label: "Star", icon: Star },
+];
 
 const clampZoomPercent = (percent, minimum = MIN_ZOOM_PERCENT) =>
   Math.max(minimum, Math.min(MAX_ZOOM_PERCENT, percent));
@@ -46,17 +54,20 @@ const getBounds = (objects) => {
   };
 };
 
-const CanvasTools = () => {
+const CanvasTools = ({ canvas }) => {
   const [activeTool, setActiveTool] = useState("move");
   const [pointerTool, setPointerTool] = useState("move");
+  const [shapeTool, setShapeTool] = useState(SHAPE_TOOLS[0]);
+  useCanvasHandTool(canvas, activeTool === "hand");
   const PointerIcon = pointerTool === "move" ? MousePointer2 : Hand;
+  const ShapeIcon = shapeTool.icon;
   const tools = [
-    { id: "frame", label: "Frame", icon: Frame },
-    { id: "shape", label: "Shape", icon: Square, hasMenu: true },
-    { id: "draw", label: "Draw", icon: PenTool },
+    // { id: "frame", label: "Frame", icon: Frame },
+    { id: "shape", label: "Shape" },
+    // { id: "draw", label: "Draw", icon: PenTool },
     { id: "text", label: "Text", icon: Type },
-    { id: "comment", label: "Comment", icon: MessageCircleMore },
-    { id: "magic", label: "Magic", icon: Sparkles },
+    // { id: "comment", label: "Comment", icon: MessageCircleMore },
+    // { id: "magic", label: "Magic", icon: Sparkles },
   ];
 
   const choosePointer = (tool) => {
@@ -65,14 +76,14 @@ const CanvasTools = () => {
   };
 
   return (
-    <div className="canvas-tool-control" role="toolbar" aria-label="Canvas tools preview">
+    <div className="canvas-tool-control" role="toolbar" aria-label="Canvas tools">
       <Dropdown className="canvas-pointer-control" drop="up" align="start">
         <button
           className={`canvas-tool-btn ${activeTool === pointerTool ? "is-active" : ""}`}
           type="button"
           aria-label={`${pointerTool === "move" ? "Move" : "Hand"} tool`}
           aria-pressed={activeTool === pointerTool}
-          title={`${pointerTool === "move" ? "Move" : "Hand"} (preview only)`}
+          title={`${pointerTool === "move" ? "Move" : "Hand"} tool`}
           onClick={() => setActiveTool(pointerTool)}
         >
           <PointerIcon size={16} aria-hidden="true" />
@@ -80,7 +91,7 @@ const CanvasTools = () => {
         <Dropdown.Toggle as="button" bsPrefix="canvas-tool-btn" className="canvas-tool-menu-toggle" type="button" aria-label="Move and hand options">
           <ChevronUp size={13} aria-hidden="true" />
         </Dropdown.Toggle>
-        <Dropdown.Menu className="canvas-action-menu canvas-pointer-menu">
+        <Dropdown.Menu className="canvas-action-menu canvas-tool-menu canvas-pointer-menu">
           <Dropdown.Item as="button" type="button" className={pointerTool === "move" ? "is-active" : ""} onClick={() => choosePointer("move")} title="Shortcut preview only">
             <MousePointer2 size={15} aria-hidden="true" />
             <span>Move</span>
@@ -93,7 +104,43 @@ const CanvasTools = () => {
           </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown>
-      {tools.map((tool) => (
+      {tools.map((tool) => tool.id === "shape" ? (
+        <Dropdown key={tool.id} className="canvas-shape-control" drop="up" align="start">
+          <button
+            className={`canvas-tool-btn ${activeTool === tool.id ? "is-active" : ""}`}
+            type="button"
+            aria-label="Shape tool"
+            aria-pressed={activeTool === tool.id}
+            title={`${shapeTool.label} (preview only)`}
+            onClick={() => setActiveTool(tool.id)}
+          >
+            <ShapeIcon size={16} aria-hidden="true" />
+          </button>
+          <Dropdown.Toggle as="button" bsPrefix="canvas-tool-btn" className="canvas-tool-menu-toggle" type="button" aria-label="Shape options">
+            <ChevronUp size={13} aria-hidden="true" />
+          </Dropdown.Toggle>
+          <Dropdown.Menu className="canvas-action-menu canvas-tool-menu canvas-shape-menu">
+            {SHAPE_TOOLS.map((shape) => (
+              <Dropdown.Item
+                key={shape.id}
+                as="button"
+                type="button"
+                className={shapeTool.id === shape.id ? "is-active" : ""}
+                aria-pressed={shapeTool.id === shape.id}
+                title={shape.shortcut ? "Shortcut preview only" : undefined}
+                onClick={() => {
+                  setShapeTool(shape);
+                  setActiveTool(tool.id);
+                }}
+              >
+                <shape.icon size={15} aria-hidden="true" />
+                <span>{shape.label}</span>
+                {shape.shortcut && <kbd>{shape.shortcut}</kbd>}
+              </Dropdown.Item>
+            ))}
+          </Dropdown.Menu>
+        </Dropdown>
+      ) : (
         <button
           key={tool.id}
           className={`canvas-tool-btn ${activeTool === tool.id ? "is-active" : ""}`}
@@ -104,7 +151,6 @@ const CanvasTools = () => {
           onClick={() => setActiveTool(tool.id)}
         >
           <tool.icon size={16} aria-hidden="true" />
-          {tool.hasMenu && <ChevronDown size={12} aria-hidden="true" />}
         </button>
       ))}
     </div>
@@ -224,7 +270,7 @@ const CanvasControls = ({ canvas }) => {
 
   return (
     <div className="canvas-controls-dock">
-      <CanvasTools />
+      <CanvasTools canvas={canvas} />
       <div className="canvas-zoom-control">
         <button
           onClick={undo}

@@ -16,9 +16,19 @@ after(() => server.close());
 
 function createCanvas(objects) {
   const listeners = new Map();
+  const container = document.createElement("div");
+  const wrapperEl = document.createElement("div");
+  const upperCanvasEl = document.createElement("canvas");
+  upperCanvasEl.style.cursor = "crosshair";
+  upperCanvasEl.getBoundingClientRect = () => ({ width: 800, height: 600 });
+  wrapperEl.append(upperCanvasEl);
+  container.append(wrapperEl);
+  document.body.append(container);
   return {
     width: 800, height: 600, objects, active: null,
+    wrapperEl, upperCanvasEl, defaultCursor: "default", hoverCursor: "move", skipTargetFind: false,
     viewportTransform: [1, 0, 0, 1, 0, 0],
+    setCursor(cursor) { upperCanvasEl.style.cursor = cursor; },
     getObjects() { return this.objects; },
     getActiveObject() { return this.active; },
     getZoom() { return this.viewportTransform[0]; },
@@ -82,7 +92,7 @@ test("zoom menu fits content, mockup and selection and applies preset zoom", asy
 
   try {
     act(() => root.render(React.createElement(CanvasControls, { canvas })));
-    const toolbar = document.querySelector('[aria-label="Canvas tools preview"]');
+    const toolbar = document.querySelector('[aria-label="Canvas tools"]');
     const tool = (label) => toolbar.querySelector(`[aria-label="${label} tool"]`);
     const pointerToggle = toolbar.querySelector('[aria-label="Move and hand options"]');
     const pointerItem = (label) => [...toolbar.querySelectorAll(".canvas-pointer-menu .dropdown-item")]
@@ -96,9 +106,11 @@ test("zoom menu fits content, mockup and selection and applies preset zoom", asy
     act(() => pointerItem("Hand").click());
     assert.equal(pointerToggle.getAttribute("aria-expanded"), "false");
     assert.equal(tool("Hand").getAttribute("aria-pressed"), "true");
+    assert.equal(canvas.skipTargetFind, true);
     act(() => tool("Shape").click());
     assert.equal(tool("Shape").getAttribute("aria-pressed"), "true");
     assert.equal(tool("Hand").getAttribute("aria-pressed"), "false");
+    assert.equal(canvas.skipTargetFind, false);
     act(() => tool("Hand").click());
     assert.equal(tool("Hand").getAttribute("aria-pressed"), "true");
     act(() => pointerToggle.click());
@@ -109,7 +121,41 @@ test("zoom menu fits content, mockup and selection and applies preset zoom", asy
       pointerItem("Move").focus();
       pointerItem("Move").dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     });
+
     assert.equal(pointerToggle.getAttribute("aria-expanded"), "false");
+    assert.deepEqual(canvas.viewportTransform, initialViewport);
+    assert.deepEqual(canvas.objects, [mockup]);
+
+    const shapeToggle = toolbar.querySelector('[aria-label="Shape options"]');
+    const shapeItems = () => [...toolbar.querySelectorAll(".canvas-shape-menu .dropdown-item")];
+    act(() => shapeToggle.click());
+    assert.equal(shapeToggle.getAttribute("aria-expanded"), "true");
+    assert.deepEqual(shapeItems().map((entry) => entry.querySelector("span").textContent), [
+      "Rectangle", "Ellipse", "Polygon", "Star",
+    ]);
+    assert.equal(shapeItems()[0].getAttribute("aria-pressed"), "true");
+    assert.equal(shapeItems()[0].querySelector("kbd").textContent, "R");
+    assert.equal(shapeItems()[1].querySelector("kbd").textContent, "O");
+
+    for (const [index, label, icon] of [[1, "Ellipse", "circle"], [2, "Polygon", "triangle"], [3, "Star", "star"]]) {
+      act(() => shapeItems()[index].click());
+      assert.equal(shapeToggle.getAttribute("aria-expanded"), "false");
+      assert.equal(tool("Shape").getAttribute("aria-pressed"), "true");
+      assert.equal(tool("Shape").title, `${label} (preview only)`);
+      assert.ok(tool("Shape").querySelector(`.lucide-${icon}`));
+      act(() => shapeToggle.click());
+      assert.equal(shapeItems()[index].getAttribute("aria-pressed"), "true");
+    }
+    act(() => {
+      shapeItems()[3].focus();
+      shapeItems()[3].dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    assert.equal(shapeToggle.getAttribute("aria-expanded"), "false");
+    act(() => pointerToggle.click());
+    act(() => pointerItem("Move").click());
+    assert.equal(tool("Shape").getAttribute("aria-pressed"), "false");
+    act(() => tool("Shape").click());
+    assert.equal(tool("Shape").title, "Star (preview only)");
     assert.deepEqual(canvas.viewportTransform, initialViewport);
     assert.deepEqual(canvas.objects, [mockup]);
 
@@ -241,6 +287,103 @@ test("zoom menu fits content, mockup and selection and applies preset zoom", asy
     assert.equal(canvas.getZoom(), fittedZoom);
   } finally {
     act(() => root.unmount());
+    globalThis.window = previous.window;
+    globalThis.document = previous.document;
+    globalThis.Element = previous.Element;
+    globalThis.HTMLElement = previous.HTMLElement;
+    globalThis.IS_REACT_ACT_ENVIRONMENT = previous.actEnvironment;
+    dom.window.close();
+  }
+});
+
+test("hand tool pans without selecting objects and restores interaction on switch or unmount", async () => {
+  const dom = new JSDOM("<div id='root'></div>");
+  const previous = {
+    window: globalThis.window, document: globalThis.document, Element: globalThis.Element,
+    HTMLElement: globalThis.HTMLElement, actEnvironment: globalThis.IS_REACT_ACT_ENVIRONMENT,
+  };
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  globalThis.Element = dom.window.Element;
+  globalThis.HTMLElement = dom.window.HTMLElement;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const { createRoot } = await import("react-dom/client");
+  const { useCanvasHandTool } = await server.ssrLoadModule("/src/features/canvas/controller/useCanvasHandTool.js");
+  const HandTool = ({ canvas, enabled }) => {
+    useCanvasHandTool(canvas, enabled);
+    return null;
+  };
+  const canvas = createCanvas([]);
+  const otherCanvas = createCanvas([]);
+  const selected = { id: "selected" };
+  canvas.active = selected;
+  canvas.viewportTransform = [2, 0, 0, 2, 5, 10];
+  canvas.upperCanvasEl.getBoundingClientRect = () => ({ width: 400, height: 300 });
+  let fabricDowns = 0;
+  canvas.wrapperEl.addEventListener("mousedown", () => { fabricDowns += 1; }, true);
+  const root = createRoot(document.getElementById("root"));
+  const mouse = (target, type, options = {}) => target.dispatchEvent(
+    new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, ...options }),
+  );
+  const render = (currentCanvas, enabled) =>
+    act(() => root.render(React.createElement(HandTool, { canvas: currentCanvas, enabled })));
+  let mounted = false;
+
+  try {
+    render(canvas, false);
+    mounted = true;
+    act(() => mouse(canvas.upperCanvasEl, "mousedown", { button: 0, buttons: 1 }));
+    assert.equal(fabricDowns, 1);
+    assert.deepEqual(canvas.viewportTransform, [2, 0, 0, 2, 5, 10]);
+
+    render(canvas, true);
+    assert.equal(canvas.skipTargetFind, true);
+    assert.equal(canvas.upperCanvasEl.style.cursor, "grab");
+    act(() => mouse(canvas.upperCanvasEl, "mousedown", { button: 2, buttons: 2 }));
+    assert.equal(fabricDowns, 2);
+    act(() => mouse(canvas.upperCanvasEl, "mousedown", { button: 0, buttons: 1, clientX: 100, clientY: 100 }));
+    assert.equal(fabricDowns, 2);
+    assert.equal(canvas.upperCanvasEl.style.cursor, "grabbing");
+    act(() => mouse(dom.window, "mousemove", { buttons: 1, clientX: 110, clientY: 85 }));
+    assert.deepEqual(canvas.viewportTransform, [2, 0, 0, 2, 25, -20]);
+    assert.equal(canvas.active, selected);
+    act(() => mouse(dom.window, "mouseup", { button: 0 }));
+    assert.equal(canvas.upperCanvasEl.style.cursor, "grab");
+    act(() => mouse(dom.window, "mousemove", { buttons: 1, clientX: 130, clientY: 100 }));
+    assert.deepEqual(canvas.viewportTransform, [2, 0, 0, 2, 25, -20]);
+
+    render(canvas, false);
+    assert.equal(canvas.skipTargetFind, false);
+    assert.equal(canvas.defaultCursor, "default");
+    assert.equal(canvas.hoverCursor, "move");
+    assert.equal(canvas.upperCanvasEl.style.cursor, "crosshair");
+    render(canvas, true);
+    act(() => mouse(canvas.upperCanvasEl, "mousedown", { button: 0, buttons: 1 }));
+    render(otherCanvas, true);
+    assert.equal(canvas.skipTargetFind, false);
+    assert.equal(otherCanvas.skipTargetFind, true);
+    act(() => mouse(dom.window, "mousemove", { buttons: 1, clientX: 50, clientY: 50 }));
+    assert.deepEqual(canvas.viewportTransform, [2, 0, 0, 2, 25, -20]);
+
+    render(otherCanvas, false);
+    assert.equal(otherCanvas.skipTargetFind, false);
+    act(() => mouse(otherCanvas.upperCanvasEl, "mousedown", { button: 0, buttons: 1 }));
+    act(() => mouse(dom.window, "mousemove", { buttons: 1, clientX: 20, clientY: 20 }));
+    assert.deepEqual(otherCanvas.viewportTransform, [1, 0, 0, 1, 0, 0]);
+    render(otherCanvas, true);
+    act(() => mouse(otherCanvas.upperCanvasEl, "mousedown", { button: 0, buttons: 1 }));
+    const disposedUpperCanvas = otherCanvas.upperCanvasEl;
+    otherCanvas.upperCanvasEl = undefined;
+    act(() => mouse(dom.window, "mousemove", { buttons: 1, clientX: 30, clientY: 30 }));
+    assert.deepEqual(otherCanvas.viewportTransform, [1, 0, 0, 1, 0, 0]);
+    act(() => root.unmount());
+    mounted = false;
+    assert.equal(otherCanvas.skipTargetFind, false);
+    assert.equal(disposedUpperCanvas.style.cursor, "crosshair");
+    act(() => mouse(dom.window, "mousemove", { buttons: 1, clientX: 30, clientY: 30 }));
+    assert.deepEqual(otherCanvas.viewportTransform, [1, 0, 0, 1, 0, 0]);
+  } finally {
+    if (mounted) act(() => root.unmount());
     globalThis.window = previous.window;
     globalThis.document = previous.document;
     globalThis.Element = previous.Element;

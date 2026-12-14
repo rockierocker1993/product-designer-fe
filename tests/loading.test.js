@@ -17,7 +17,7 @@ test("loading uses four 36px dots and keeps the first overlay opacity until all 
   const previousDocument = globalThis.document;
   globalThis.document = dom.window.document;
   const style = document.createElement("style");
-  style.textContent = await readFile(new URL("../src/assets/css/loading.css", import.meta.url), "utf8");
+  style.textContent = await readFile(new URL("../src/styles/loading.css", import.meta.url), "utf8");
   document.head.append(style);
   const { showLoading, hideLoading } = await server.ssrLoadModule("/src/utils/loading.js");
 

@@ -1,0 +1,313 @@
+/* Combobox control, dropdown and interaction states. */
+.combobox {
+    position: relative;
+    width: 100%;
+    font-size: var(--font-size-base);
+}
+
+.combobox-control {
+    display: flex;
+    align-items: center;
+    height: var(--control-height);
+    width: 100%;
+    border: 1px solid var(--editor-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--editor-input-background);
+    overflow: hidden;
+    transition: border-color 0.15s ease;
+}
+
+.combobox-control:hover {
+    border-color: var(--editor-text-muted);
+}
+
+.combobox-control.is-open {
+    border-color: var(--editor-focus);
+    box-shadow: 0 0 0 2px var(--editor-accent-soft);
+}
+
+.combobox-control input {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0 10px;
+    font-size: inherit;
+    color: var(--editor-text);
+    min-width: 0;
+}
+
+.combobox-control input::placeholder {
+    color: var(--editor-text-muted);
+}
+
+.combobox-control input:disabled {
+    cursor: not-allowed;
+    background: var(--editor-hover-strong);
+}
+
+.combobox-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--editor-text-muted);
+    cursor: pointer;
+}
+
+.combobox-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: var(--z-popover);
+    background: var(--editor-card);
+    border: 1px solid var(--editor-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.combobox-options {
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.combobox-option {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 8px 10px;
+    color: var(--editor-text);
+    cursor: pointer;
+    transition: background 0.1s ease;
+}
+
+.combobox-option:hover,
+.combobox-option.is-active {
+    background: var(--editor-hover-strong);
+}
+
+.combobox-option.is-selected {
+    color: var(--editor-accent);
+    font-weight: 500;
+}
+
+.combobox-option.is-selected.is-active {
+    background: var(--editor-accent-soft);
+}
+
+.combobox-empty {
+    padding: 16px 10px;
+    text-align: center;
+    color: var(--editor-text-muted);
+}
+
+.combobox-load-more {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-top: 1px solid var(--editor-border);
+    background: var(--editor-card);
+    color: var(--editor-accent);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+.combobox-load-more:hover {
+    background: var(--editor-hover);
+}
+
+.combobox-load-more:active {
+    background: var(--editor-hover-strong);
+}
+
+
+/* Collapsible section shell; title and body use shared section styles. */
+.collapsible-section {
+    background: var(--editor-hover);
+    border: 1px solid var(--editor-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.collapsible-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.collapsible-section-body[hidden] {
+    display: none;
+}
+
+.collapsible-collapse-btn {
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--editor-border-strong);
+    border-radius: 6px;
+    background: var(--editor-control);
+    color: var(--editor-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.collapsible-collapse-btn:hover {
+    color: var(--editor-text-strong);
+    border-color: var(--editor-focus);
+    background: var(--editor-accent-soft);
+}
+
+.collapsible-section.is-collapsed {
+    gap: 0;
+}
+
+
+/* Font picker list items. */
+.font-item {
+    display: flex;
+    align-items: center;
+    transition: background 0.15s;
+    font-family: var(--font-base);
+    border-radius: var(--radius-md);
+}
+
+.font-item:hover,
+.font-item.selected {
+    background: var(--editor-accent-soft);
+}
+
+.font-preview {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    display: block;
+    text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
+    background: transparent;
+    border: none;
+    color: var(--editor-text);
+    line-height: 1.3;
+    cursor: pointer;
+    font-size: var(--font-size-lg);
+    padding: var(--space-2) var(--space-3);
+}
+
+
+.image-upload-webp-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.image-upload-webp-preview {
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--editor-border);
+  border-radius: var(--radius-md);
+  background: var(--editor-hover);
+}
+
+.image-upload-webp-preview img {
+  display: block;
+  width: 100%;
+  height: 96px;
+  object-fit: contain;
+}
+
+.image-upload-webp-preview span {
+  display: block;
+  overflow: hidden;
+  margin-top: var(--space-1);
+  color: var(--editor-text-muted);
+  font-size: var(--font-size-xxs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* Skeleton placeholders and their shimmer animation. */
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--editor-skeleton)
+}
+
+.image-skeleton {
+    background: var(--editor-skeleton) !important;
+}
+
+/* Shimmer animation */
+.skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--editor-shimmer),
+        transparent
+    );
+
+    animation: skeleton-shimmer 1.5s infinite;
+}
+
+@keyframes skeleton-shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* Shared container for full-width skeleton groups. */
+.skeleton-group {
+    width: 100%;
+    overflow: hidden;
+}
+
+.image-card-skeleton {
+    width: 100%;
+    overflow: hidden;
+    position: absolute;
+    padding-left: 11px;
+}
+
+.skeleton-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 12px;
+}
+
+.profile-skeleton {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-skeleton-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}

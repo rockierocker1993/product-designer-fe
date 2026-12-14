@@ -6,7 +6,7 @@ import { usePagedDesignSearch } from "../../hooks/usePagedDesignSearch";
 import { DESIGN_TYPE, FABRIC_OBJECT_TYPE } from "../../../../constant";
 import { showInputPopup } from "../../../../utils/showInputPopup";
 
-export const useTextControll = () => {
+export const useTextController = () => {
   const dispatch = useDispatch();
   const search = usePagedDesignSearch(searchText);
 

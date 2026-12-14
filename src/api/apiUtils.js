@@ -28,7 +28,7 @@ export const handleApiError = async (response) => {
  * Generic API request wrapper with loading and error handling
  * @param {string} url - API endpoint URL
  * @param {Object} options - Fetch options (method, headers, body, etc.)
- * @param {boolean} showLoadingIndicator - Whether to show loading indicator (default: true)
+ * @param {boolean} showLoadingIndicator - Whether to show loading indicator (default: false)
  * @param {boolean} isShowMessage - Whether to show success/error messages (default: false)
  * @returns {Promise<any>} API response data
  */
@@ -39,9 +39,10 @@ export const apiRequest = async (url, options = {}, showLoadingIndicator = false
 
   try {
     const isFormDataPayload = options.body instanceof FormData;
+    const authToken = localStorage.getItem('authToken');
     const defaultHeaders = {
       'Accept': 'application/json',
-      'Authorization': `Bearer ${localStorage.getItem('authToken') || 'eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJkZXNpZ25Qcm9kdWN0LWRlc2lnbmVyLWJlIiwic3ViIjoiaWtoc2FuZmFkbHkiLCJpYXQiOjE3OTcxMzMwMjgsInNjb3BlIjoiU0FWRV9ERVNJR05fVEVYVCBDUkVBVEVfRFJBRlRfREVTSUdOX1RFWFQifQ.EgbQodASedQV2YnKhMsCRJBaF82m03fNkKuAWdJtRr8'}`,
+      ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {}),
       ...(isFormDataPayload ? {} : { 'Content-Type': 'application/json' }),
     };
 

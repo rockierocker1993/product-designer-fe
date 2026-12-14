@@ -94,8 +94,9 @@ design content, the product mockup, or the current selection, and offers 50%,
 100%, and 200% presets. Fit actions center their target and may zoom below 10%
 for oversized content.
 
-The adjacent canvas tools and their shortcut labels are a UI preview; they do
-not change the canvas yet.
+Use Move to select and edit objects, or choose Hand and drag to pan the canvas
+without changing the selection. The other canvas tools and the shortcut labels
+are UI previews; keyboard shortcuts for these tools are not implemented yet.
 
 ## Saving and loading canvas designs
 
@@ -162,96 +163,43 @@ npm run dev
 
 The application will be available at `http://localhost:5173`
 
+### API authentication
+
+The host integration supplies the API token in `localStorage` as `authToken`.
+When present, the request helper sends it as a Bearer token. Without a token,
+requests are sent without an Authorization header; protected endpoints will
+reject them until the host supplies a valid token.
+
 ## 📁 Project Structure
 
 ```
 src/
-├── api/                    # API layer - backend communication
-│   ├── apiUtils.js        # Request helper + error handling
-│   ├── resourceApiFactory.js # Shared list/byId/byCategory/search factory
-│   ├── shapesApi.js       # Shapes resource API
-│   ├── productsApi.js     # Products resource API
-│   ├── imagesApi.js       # Images resource API + upload endpoint
-│   ├── textsApi.js        # Text styles resource API + fonts endpoint
-│   ├── templatesApi.js    # Templates resource API
-│   └── index.js           # API exports
-│
-├── assets/                 # Static assets
-│   ├── css/               # Component-specific CSS files
-│   │   ├── App.css
-│   │   ├── canvas.css
-│   │   └── sidebar.css
-│   └── fonts/             # Custom fonts (if any)
-│
-├── features/               # Feature-based components
-│   ├── canvas/            # Canvas editor feature
-│   │   └── CanvasEditor/
-│   │       ├── CanvasEditor.jsx      # Main canvas container/orchestrator
-│   │       ├── Settings.jsx          # Canvas settings panel
-│   │       ├── canvasUtils.js        # Canvas utility functions
-│   │       ├── customControls.js     # Fabric.js custom controls
-│   │       ├── dragDropHandlers.js   # Drag & drop handlers
-│   │       ├── components/           # Presentational editor pieces
-│   │       ├── factory/
-│   │       │   └── ShapesFactory.jsx # Shape creation factory
-│   │       ├── config/               # UI config for editor panels
-│   │       └── ToolboxTop/
-│   │           ├── ToolboxTop.jsx
-│   │           ├── TooltipFillOptions.jsx
-│   │           ├── TooltipPosition.jsx
-│   │           └── TooltipTransforms.jsx
-│   └── sidebar/           # Sidebar feature
-│       └── Sidebar/
-│           ├── Sidebar.jsx    # Main sidebar container
-│           ├── sidebarConfig.js # Config-driven menu definition
-│           ├── components/     # Shared sidebar panel shell/state UI
-│           ├── Product.jsx    # Product selection menu
-│           ├── Images.jsx     # Images library menu
-│           ├── Text.jsx       # Text styles & fonts menu
-│           ├── Templates.jsx  # Templates gallery menu
-│           ├── Cliparts.jsx   # Cliparts library menu
-│           └── Shape.jsx      # Shapes library menu
-│
-├── config/                 # Configuration files
-│   └── index.js           # Environment & app configuration
-│
-├── hooks/                  # Shared custom React hooks
-│   ├── useLoadableData.js # Generic load/error/retry pattern
-│   ├── useShapes.js       # Shapes-oriented hooks
-│   └── index.js           # Hooks barrel export
-│
-├── lib/                    # Utilities & helpers
-│   ├── constants/         # Application constants
-│   │   └── index.js       # Shape types, item types, menu types, etc.
-│   ├── utils/             # Utility functions
-│   │   ├── helpers.js     # General helper functions
-│   │   ├── validation.js  # Validation utilities
-│   │   └── index.js       # Utils exports
-│   └── index.js           # Lib exports
-│
-├── store/                  # Redux state management
-│   ├── store.jsx          # Redux store configuration
-│   └── components/        # Feature-based slices
-│       ├── AddCanvasItemSlice.jsx    # Canvas item management
-│       ├── CanvasEditor/
-│       │   └── ToolBoxTop/
-│       │       ├── TooltipPositionSlice.jsx
-│       │       └── TooltipTransformSlice.jsx
-│       └── Sidebar/
-│           └── ShapesSlice.jsx
-│
-├── styles/                 # Shared styles
-│   ├── global.css         # Ordered stylesheet imports
-│   ├── tokens.css         # Design tokens
-│   ├── base.css           # Global reset and typography
-│   ├── controls.css       # Shared controls
-│   └── layout.css         # Shared layouts and utilities
-│
-├── App.jsx                 # Main App component
-├── main.jsx               # Application entry point
-├── constant.jsx           # Legacy constants (to be migrated)
-└── IconConstant.jsx       # Icon constants with Lucide icons
+├── api/                    # API requests and response models
+│   ├── apiUtils.js         # Shared request and error handling
+│   ├── designDataToolsApi.js
+│   └── model/
+├── assets/                 # Images, icons and other static assets
+├── components/             # Shared UI components
+├── config/                 # Application and environment configuration
+├── constant/               # Shared constants
+├── features/
+│   ├── 3dpreview/          # 3D viewport and controller
+│   ├── canvas/             # Canvas editor and controllers
+│   ├── form/               # Save form and its controller
+│   └── sidebar/
+│       ├── hooks/          # Hooks shared by sidebar panels
+│       ├── leftbar/        # Asset and layers panels
+│       └── rightbar/       # Object and product properties panels
+├── store/                  # Redux store and slices
+├── styles/                 # All application styles and design tokens
+├── utils/                  # Shared utilities
+├── App.jsx                 # Main application component
+└── main.jsx                # Application entry point
 ```
+
+Feature-specific controllers and hooks live with their feature, often in its
+`controller/` directory. For new modules, prefix React hook filenames with
+`use` and use camelCase filenames ending in `Controller` for controllers.
 
 ## 🛠️ Tech Stack
 
@@ -276,8 +224,10 @@ control height and layer values are shared across components. Use the existing
 shared classes below before introducing a component-specific variant. Keep
 decorative patterns away from the canvas and preserve visible focus states.
 
-The [global stylesheet](./src/styles/global.css) is the shared entry point,
-loaded after Bootstrap in `src/main.jsx`. Its imports are in cascade order:
+All application stylesheets are in `src/styles/`. The
+[global stylesheet](./src/styles/global.css) loads after Bootstrap in
+`src/main.jsx`; its imports and toolbar styles are in cascade order. Other
+stylesheets are imported by the components or utilities that use them.
 
 | File | Purpose |
 | --- | --- |
@@ -285,12 +235,14 @@ loaded after Bootstrap in `src/main.jsx`. Its imports are in cascade order:
 | [base.css](./src/styles/base.css) | Global box sizing, body and scrollbars |
 | [controls.css](./src/styles/controls.css) | Shared inputs, buttons, badges and theme toggle |
 | [layout.css](./src/styles/layout.css) | Shared sections, grids, alignment and list states |
-| [button-custom.css](./src/assets/css/button-custom.css) | Toolbar, property and sidebar tab buttons |
-| [sidebar.css](./src/assets/css/sidebar.css) | Navigation, asset panels, cards and responsive sidebar |
-| [rightbar.css](./src/assets/css/rightbar.css) | Properties sidebar and alignment glyphs |
-| [canvas.css](./src/assets/css/canvas.css) | Canvas workspace, zoom and mockup switcher |
-| [collapsible-section.css](./src/assets/css/collapsible-section.css), [combobox.css](./src/assets/css/combobox.css), [font-picker.css](./src/assets/css/font-picker.css), [skeleton-animation.css](./src/assets/css/skeleton-animation.css) | Component-specific styles, imported by their components |
-| [App.css](./src/assets/css/App.css) | Application shell and font import |
+| [global.css](./src/styles/global.css) | Shared stylesheet imports and toolbar, property and sidebar tab buttons |
+| [sidebar.css](./src/styles/sidebar.css) | Navigation, asset panels, cards and responsive sidebar |
+| [rightbar.css](./src/styles/rightbar.css) | Properties sidebar and alignment glyphs |
+| [canvas.css](./src/styles/canvas.css) | Canvas workspace, zoom and mockup switcher |
+| [components.css](./src/styles/components.css) | Combobox, collapsible section, font picker, image previews and skeletons |
+| [input-popup.css](./src/styles/input-popup.css) | Input popup and text-save dialog |
+| [app.css](./src/styles/app.css) | Application shell and font import |
+| [three-d-preview.css](./src/styles/three-d-preview.css), [canvas-three-d-preview.css](./src/styles/canvas-three-d-preview.css) | Separate layout variants for the two 3D previews |
 
 #### Class reference
 
@@ -522,8 +474,7 @@ The application expects the following API endpoints:
 
 The project uses a combination of:
 
-- **Component-specific CSS** in `src/assets/css/`
-- **Global CSS** with CSS variables for theming in `src/styles/`
+- **Component and global CSS** in `src/styles/`, with CSS variables for theming
 - **Bootstrap 5** for layout and utilities
 - **CSS Variables** loaded from environment variables
 

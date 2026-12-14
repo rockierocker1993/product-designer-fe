@@ -1,13 +1,12 @@
 import { fabric } from "fabric";
-import { customTransformControl, setupControlsVisibility } from "./canvasObjectSellectionController.js"
+import { customTransformControl, setupControlsVisibility } from "./canvasObjectSelectionController.js"
 import { createCanvasEventHandlers, onObjectSelected } from "./canvasEventHandlerController.js"
 
 import {
     ALIGNMENT,
     FABRIC_OBJECT_CATEGORY,
     DESIGN_TYPE,
-    getFabricObjectCategory,
-    getFabricObjectCategoryByType
+    getFabricObjectCategory
 } from "../../../constant";
 import { transformText } from "./useTransformText.js";
 import { startPathEdit, stopPathEdit } from "./pathEditor.js";

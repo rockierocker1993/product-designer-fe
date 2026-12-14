@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import "../../../assets/css/sidebar.css";
+import "../../../styles/sidebar.css";
 import { ChevronLeft, Menu } from "lucide-react";
 import { APP_MODE } from "../../../constant";
 import { useLeftbar } from "./controller/useLeftbarController";

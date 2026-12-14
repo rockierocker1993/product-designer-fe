@@ -4,7 +4,7 @@ import { searchImages } from "../../../../api/designDataToolsApi";
 import { addImage } from "../../../../store/CanvasAddItem";
 import { usePagedDesignSearch } from "../../hooks/usePagedDesignSearch";
 
-export const useImageControll = () => {
+export const useImageController = () => {
   const dispatch = useDispatch();
   const search = usePagedDesignSearch(searchImages);
   const [uploadImagesPreview, setUploadImagesPreview] = useState([]);

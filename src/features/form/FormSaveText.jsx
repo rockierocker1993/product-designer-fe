@@ -1,7 +1,6 @@
 import Combobox from "../../components/Combobox";
-import "../../assets/css/input-popup.css";
-import "../../assets/css/form-save-text.css";
-import { useFormSaveText } from "./controller/formSaveTextCoontroller";
+import "../../styles/input-popup.css";
+import { useFormSaveText } from "./controller/useFormSaveText";
 import { ImageUploadWebp } from "../../components/ImageUploadWebp";
 
 export default function FormSaveText({ onCancel, onSave }) {

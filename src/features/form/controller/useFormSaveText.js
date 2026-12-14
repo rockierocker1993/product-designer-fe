@@ -59,7 +59,7 @@ function useDialog(dialogRef) {
         return () => {
             if (dialog.open) dialog.close();
         };
-    }, []);
+    }, [dialogRef]);
 }
 
 function useCategory(attempt, setCategoryState, setCategories) {
@@ -71,7 +71,7 @@ function useCategory(attempt, setCategoryState, setCategories) {
                 throw new Error("Invalid text category list.");
             }
             if (!cancelled) {
-                setCategories(geCategoryChildren(items).map(category => ({ category })));
+                setCategories(getCategoryChildren(items).map(category => ({ category })));
                 setCategoryState("ready");
             }
         }).catch((error) => {
@@ -81,10 +81,10 @@ function useCategory(attempt, setCategoryState, setCategories) {
             }
         });
         return () => { cancelled = true; };
-    }, [attempt]);
+    }, [attempt, setCategories, setCategoryState]);
 }
 
-function geCategoryChildren(items) {
+function getCategoryChildren(items) {
     const children = [];
     for (const item of items) {
         if (Array.isArray(item.children)) {

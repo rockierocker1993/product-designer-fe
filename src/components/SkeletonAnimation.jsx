@@ -1,5 +1,5 @@
 
-import "../assets/css/skeleton-animation.css";
+import "../styles/components.css";
 
 export const Skeleton = ({
     width,

@@ -1,6 +1,6 @@
 import { useCanvas } from "./controller/canvasController";
 import { useEffect } from "react";
-import "../../assets/css/canvas.css";
+import "../../styles/canvas.css";
 import CanvasControls from "./CanvasControls";
 
 export default function Canvas({

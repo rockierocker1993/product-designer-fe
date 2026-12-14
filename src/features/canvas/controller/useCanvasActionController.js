@@ -1,13 +1,11 @@
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { setColor } from "../../../store/ProductProperties";
-import { showMessage } from "../../../utils/showMessage";
-import { extractCanvasDesign, loadCanvasDesign, extractObjects } from "./canvasSerialization";
+import { loadCanvasDesign, extractObjects } from "./canvasSerialization";
 import { saveText } from "../../../api/designTextApi";
 import { APP_MODE } from "../../../constant";
 import { useParams } from "react-router-dom";
 
 export function useCanvaAction({ mode, canvasesRef, mockupViews }) {
-    const color = useSelector((state) => state.productProperties.color);
     const { textId } = useParams();
     const dispatch = useDispatch();
 

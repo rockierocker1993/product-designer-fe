@@ -1,5 +1,5 @@
 ﻿import { Eye, EyeOff, GripVertical, Lock, Trash2, Unlock } from "lucide-react";
-import { useLayersControll } from "./controller/useLayersControll";
+import { useLayersController } from "./controller/useLayersController";
 
 const LayerRow = ({
   layer,
@@ -89,7 +89,7 @@ const Layers = ({ canvas }) => {
     handleSelect,
     panelDragProps,
     getRowInteractions,
-  } = useLayersControll(canvas);
+  } = useLayersController(canvas);
 
   const renderContent = () => {
     if (!canvas) {

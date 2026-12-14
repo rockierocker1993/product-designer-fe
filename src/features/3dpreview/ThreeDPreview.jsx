@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Expand, Minimize2, RotateCcw, X } from "lucide-react";
 import { Viewport } from "./Viewport";
-import "../../assets/css/three-d-preview.css";
+import "../../styles/three-d-preview.css";
 
 const ThreeDPreview = ({ config }) => {
     const viewportRef = useRef(null);

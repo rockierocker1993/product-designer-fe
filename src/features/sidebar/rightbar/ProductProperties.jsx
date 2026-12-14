@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { useProductProperties } from "./controll/productPropertiesControll";
+import { useProductProperties } from "./controller/useProductProperties";
 
 import {setColor} from "../../../store/ProductProperties"
 

@@ -1,12 +1,12 @@
 import { useState } from "react";
 
-import "../../../assets/css/font-picker.css";
+import "../../../styles/components.css";
 
 import { CardPreviewAnimationSkeleton } from "../../../components/SkeletonAnimation";
 import PanelShell from "../../../components/PanelShell";
 import { FontItem } from "../../../components/FontItem";
 
-import { useFontPickerController } from "./controll/fontPickerControll";
+import { useFontPickerController } from "./controller/useFontPickerController";
 import CollapsibleSection from "../../../components/CollapsibleSection";
 
 const SKELETON_ANIMATION_SIZE = 9;

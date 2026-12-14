@@ -1,4 +1,4 @@
-import { fetchFonts } from "./righbarControll";
+import { fetchFonts } from "./rightbarController";
 import { usePagedDesignSearch } from "../../hooks/usePagedDesignSearch";
 
 export const useFontPickerController = () => {

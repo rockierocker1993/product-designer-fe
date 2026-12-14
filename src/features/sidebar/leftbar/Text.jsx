@@ -1,7 +1,7 @@
 import { Heading, Heading4, TextIcon, TextInitialIcon } from "lucide-react";
 import { PanelShell } from "../";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";
-import { useTextControll } from "./controller/textControll";
+import { useTextController } from "./controller/useTextController";
 
 const Text = () => {
   const {
@@ -20,8 +20,7 @@ const Text = () => {
     handleCategoryChange,
     handleTextClick,
     handleAddParagraphText,
-    handleAddSingleLine,
-  } = useTextControll();
+  } = useTextController();
 
   return (
     <PanelShell

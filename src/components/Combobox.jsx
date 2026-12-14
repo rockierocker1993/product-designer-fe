@@ -1,6 +1,6 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import "../assets/css/combobox.css";
+import "../styles/components.css";
 
 export default function Combobox({
     options = [],

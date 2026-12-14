@@ -3,10 +3,9 @@ import { restoreDistortion, transformText } from "./useTransformText";
 import { startPathEdit, stopPathEdit } from "./pathEditor";
 import {
     ensureCanvasLayerIds,
-    findCanvasLayerByObject,
     getLayerSelectionMetadata,
 } from "./layerSelectionController";
-import { handleShowProperties } from "../../sidebar/rightbar/controll/righbarControll";
+import { handleShowProperties } from "../../sidebar/rightbar/controller/rightbarController";
 import {
     FABRIC_OBJECT_CATEGORY,
     getFabricObjectCategory
@@ -21,15 +20,6 @@ const restoreTextDistortions = (object) => {
     }
     if (object?.type === "group") object.getObjects().forEach(restoreTextDistortions);
 };
-
-
-function logCanvasObjects(objects, level = 0) {
-    objects.forEach((object, index) => {
-        if (object.type === "group") {
-            logCanvasObjects(object.getObjects(), level + 1);
-        }
-    });
-}
 
 /**
  * Register selection, editing and boundary handlers for a canvas.
@@ -53,7 +43,6 @@ export const createCanvasEventHandlers = (canvas, maskImage, config, dispatch) =
             startPathEdit(canvas, object);
         }
         handleShowProperties(objectCategory, dispatch);
-        logCanvasObjects(canvas.getObjects());
     };
     const handleObjectModified = (event) => {
         if (event.target === canvas.getActiveObject()) {

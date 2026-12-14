@@ -1,4 +1,4 @@
-import "../assets/css/loading.css";
+import "../styles/loading.css";
 
 let loadingElement = null;
 let activeOperations = 0;

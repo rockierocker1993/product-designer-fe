@@ -1,4 +1,4 @@
-import "../assets/css/input-popup.css";
+import "../styles/input-popup.css";
 
 let nextPopupId = 0;
 

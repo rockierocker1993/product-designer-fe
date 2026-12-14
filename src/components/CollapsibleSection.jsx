@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import "../assets/css/collapsible-section.css";
+import "../styles/components.css";
 
 const CollapsibleSection = ({ title, children, defaultCollapsed = false }) => {
 	const [collapsed, setCollapsed] = useState(defaultCollapsed);

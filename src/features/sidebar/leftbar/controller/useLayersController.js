@@ -47,7 +47,7 @@ const scrollRowIntoView = (container, row) => {
  * Coordinates the Layers panel with the Fabric canvas:
  * layer list, selection, expansion, drag-and-drop and row actions.
  */
-export const useLayersControll = (canvas) => {
+export const useLayersController = (canvas) => {
   const selectedMetadata = useSelector((state) => state.propertiesValue.metadata);
   const [layers, setLayers] = useState([]);
   const [expandedGroupIds, setExpandedGroupIds] = useState(() => new Set());

@@ -67,7 +67,7 @@ function useInitialConfig(setInitialConfig) {
             .then((config) => { if (!cancelled) setInitialConfig(config); })
             .catch(console.error);
         return () => { cancelled = true; };
-    }, []);
+    }, [setInitialConfig]);
 }
 
 function useProductDetail(productId, setProductDetail, setActiveView, dispatch) {
@@ -93,5 +93,5 @@ function useProductDetail(productId, setProductDetail, setActiveView, dispatch) 
             })
             .catch(console.error);
         return () => { cancelled = true; };
-    }, [productId]);
+    }, [productId, setProductDetail, setActiveView, dispatch]);
 }

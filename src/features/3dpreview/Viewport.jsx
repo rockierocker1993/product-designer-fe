@@ -1,4 +1,4 @@
-import "../../assets/css/three-d-preview.css"
+import "../../styles/three-d-preview.css"
 import {
     forwardRef,
     useEffect,
@@ -6,7 +6,7 @@ import {
     useRef,
     useState,
 } from "react";
-import { initializeThreeD, loadModel } from "./controll/previewControll";
+import { initializeThreeD, loadModel } from "./controller/previewController";
 
 export const Viewport = forwardRef(function Viewport({ config }, ref) {
     const hostRef = useRef(null);

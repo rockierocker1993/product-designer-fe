@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Expand, Minimize2, RotateCcw, X } from "lucide-react";
 import ThreeDViewport from "./ThreeDViewport";
-import "./three-d-preview.css";
+import "../../../styles/canvas-three-d-preview.css";
 
 const ThreeDPreview = ({ fabricCanvas, productConfig }) => {
   const viewportRef = useRef(null);

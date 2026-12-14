@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useSelector } from "react-redux";
-import "../../../assets/css/rightbar.css";
+import "../../../styles/rightbar.css";
 import { MoveLeft } from "lucide-react";
 import Properties from "./Properties";
 import FontPicker from "./FontPicker";
@@ -23,7 +23,7 @@ const Rightbar = () => {
     dispatch(setFontStyleList({ data: font.fontStyle, renderObject: false }));
     dispatch(setFontWeightList({ data: font.fontWeight, renderObject: false }));
     dispatch(setFontFamily({ data: font.name, renderObject: true }));
-  }, []);
+  }, [dispatch]);
 
   const handleShowProperties = (property) => dispatch(showProperties(property));
 

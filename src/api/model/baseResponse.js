@@ -34,6 +34,13 @@ const applyDataMapper = (data, mapData) => {
   return mapData(data);
 };
 
+const normalizeData = (source, fallbackOrOptions) => {
+  const { fallbackData, mapData } = normalizeBaseResponseOptions(fallbackOrOptions);
+  const hasDataField = Object.prototype.hasOwnProperty.call(source, 'data');
+  const data = hasDataField ? source.data : (Array.isArray(source) ? source : fallbackData);
+  return applyDataMapper(data, mapData);
+};
+
 export class BaseResponseModel {
   constructor({
     responseCode = '',
@@ -62,11 +69,7 @@ export class BaseResponseModel {
    */
   static from(payload, fallbackOrOptions = []) {
     const source = payload && typeof payload === 'object' ? payload : {};
-    const { fallbackData, mapData } = normalizeBaseResponseOptions(fallbackOrOptions);
-
-    const hasDataField = Object.prototype.hasOwnProperty.call(source, 'data');
-    const normalizedData = hasDataField ? source.data : (Array.isArray(source) ? source : fallbackData);
-    const mappedData = applyDataMapper(normalizedData, mapData);
+    const mappedData = normalizeData(source, fallbackOrOptions);
 
     return new BaseResponseModel({
       responseCode: source.responseCode,
@@ -81,13 +84,7 @@ export class BaseResponseModel {
 
   static toResponse(payload, fallbackOrOptions = []) {
     const source = payload && typeof payload === 'object' ? payload : {};
-    const { fallbackData, mapData } = normalizeBaseResponseOptions(fallbackOrOptions);
-
-    const hasDataField = Object.prototype.hasOwnProperty.call(source, 'data');
-    const normalizedData = hasDataField ? source.data : (Array.isArray(source) ? source : fallbackData);
-    const mappedData = applyDataMapper(normalizedData, mapData);
-
-    return mappedData;
+    return normalizeData(source, fallbackOrOptions);
   }
 }
 

@@ -1,7 +1,6 @@
-import TextProperties from "./TextProperties";
 import DefaultProperties from "./DefaultProperties";
 
-export default function Properties({ showFontPicker, children }) {
+export default function Properties({ children }) {
   return (
     <div className="rightbar-container-content">
       <div className="section-body">

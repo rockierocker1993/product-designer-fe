@@ -3,3 +3,127 @@
 @import "./base.css";
 @import "./controls.css";
 @import "./layout.css";
+
+/* ========================================
+   SHARED TOOLBAR AND PANEL BUTTONS
+   ======================================== */
+
+/* Toolbar buttons and loading state */
+.toolbox-ghost-btn,
+.link-button {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 8px;
+  color: var(--editor-text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.toolbox-ghost-btn:hover,
+.link-button:hover {
+  background: var(--editor-hover-strong);
+  color: var(--editor-text-strong);
+  border-color: var(--editor-border-strong);
+}
+
+.toolbox-ghost-btn-loading {
+  position: relative;
+  overflow: hidden;
+  opacity: 0.82;
+}
+
+.toolbox-ghost-btn-skeleton {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    var(--editor-control) 20%,
+    var(--editor-border-strong) 50%,
+    var(--editor-control) 80%
+  );
+  animation: toolboxSkeletonPulse 1.2s linear infinite;
+}
+
+@keyframes toolboxSkeletonPulse {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+
+.link-button.active,
+.link-button:active {
+  color: var(--editor-text-strong);
+  background: var(--editor-accent-soft);
+  border-color: var(--editor-accent-soft);
+}
+
+/* Property panel buttons */
+.refresh-button {
+  width: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--editor-border-strong);
+  background: var(--editor-hover);
+  color: var(--editor-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Full-width property button; use --tool for left-aligned icon and label. */
+.property-btn {
+  width: 100%;
+  border: 1px solid var(--editor-border-strong);
+  background: transparent;
+  color: var(--editor-text);
+  border-radius: 8px;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1;
+  padding: 9px 10px;
+}
+
+.property-btn:hover {
+  background: var(--editor-hover-strong);
+}
+
+.properties-tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.property-btn--tool {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Sidebar category tab */
+.sidebar-tab-btn {
+  border: 0;
+  background: transparent;
+  color: var(--editor-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  padding: 0 0 0px;
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+  line-height: 1;
+}
+
+.sidebar-tab-btn.active {
+  color: var(--editor-accent);
+  border-bottom-color: var(--editor-accent);
+  border-bottom-width: 2px;
+}

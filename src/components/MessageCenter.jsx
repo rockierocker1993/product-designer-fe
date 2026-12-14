@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { AlertCircle, AlertTriangle, Info, X } from "lucide-react";
 import { dismissMessage, getMessages, subscribeToMessages } from "../utils/showMessage";
-import "../assets/css/message-center.css";
+import "../styles/message-center.css";
 
 const ICONS = { warning: AlertTriangle, info: Info, error: AlertCircle };
 

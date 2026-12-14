@@ -3,7 +3,7 @@ import {
   Blocks, Box, Brush, CircleDot, Cpu, Grid2X2, Grid3X3, Layers3,
   Orbit, Palette, Pencil, PenTool, Triangle, UserRound, Zap,
 } from "lucide-react";
-import "../../../assets/css/ai-styles.css";
+import "../../../styles/ai-styles.css";
 
 const STYLES = [
   { name: "Poly", icon: Triangle, color: "#447b70", background: "#dceee7" },

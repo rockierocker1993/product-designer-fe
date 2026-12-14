@@ -4,9 +4,6 @@ import MockupSwitcher from "./MockupSwitcher";
 import ThreeDPreview from "../3dpreview/ThreeDPreview";
 import { useCanvasEditor } from "./controller/canvasEditorController";
 import { APP_MODE } from "../../constant";
-import { useCallback, useRef } from "react";
-
-
 const CanvasEditor = ({ onActiveCanvasChange, mode = APP_MODE.DESIGN }) => {
   const { activeView, setActiveView, canvasWorkspaceRef, initialConfig, productDetail, canvasesRef, handleCanvasChange }
     = useCanvasEditor();

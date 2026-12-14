@@ -4,7 +4,7 @@ import { generatePreasignedUploadImage } from "../api/storageApi";
 import { convertImageToWebp } from "../utils/imageConverter";
 import { getImageDimensions } from "../utils/imageUtil";
 import { uploadToS3 } from "../utils/s3Upload";
-import "../assets/css/image-upload-webp.css";
+import "../styles/components.css";
 
 export const ImageUploadWebp = ({ onSuccess, onFailed, onProgress, onUpload, maxWidth, isMultipleSelect }) => {
   const fileInputRef = useRef(null);
