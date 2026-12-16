@@ -27,7 +27,7 @@ const {
   setFontWeight,
   setUnderline,
   setLinethrough,
-} = await server.ssrLoadModule("/src/store/PropertiesValue.jsx");
+} = await server.ssrLoadModule("/src/store/selectedObjectSlice.js");
 const { default: TextProperties } = await server.ssrLoadModule("/src/features/sidebar/rightbar/TextProperties.jsx");
 
 test("selecting a font preserves its style and weight options", () => {

@@ -3,8 +3,8 @@ import {
     FlipVertical,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { alignment } from "../../../store/ObjectAlignment";
-import { setAngle, setSkewX, setSkewY, setFlipX, setFlipY, setWidth, setHeight, setOpacity } from "../../../store/PropertiesValue";
+import { setObjectAlignment } from "../../../store/objectAlignmentSlice.js";
+import { setAngle, setSkewX, setSkewY, setFlipX, setFlipY, setWidth, setHeight, setOpacity } from "../../../store/selectedObjectSlice.js";
 
 
 import {
@@ -38,7 +38,7 @@ const DefaultProperties = () => {
                             type="button"
                             aria-label={item.label}
                             title={item.label}
-                            onClick={() => dispatch(alignment(item.alignment))}
+                            onClick={() => dispatch(setObjectAlignment(item.alignment))}
                         >
                             <span className={`rp-object-align-icon ${item.glyph}`} aria-hidden="true">
                                 <span className="rp-object-align-ref" />

@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-export const initialProperties = {
+export const initialSelectedProperties = {
   transform: {
     angle: 0,
     skewX: 0,
@@ -43,8 +43,8 @@ export const initialProperties = {
     textTransform: {
       type: "normal",
       fabricPath: null,
-      directionInverted: false, //for type circle
-      curve: 50, //for type angle,arch,rise ,wave and flag
+      directionInverted: false,
+      curve: 50,
     },
   },
   appearance: {
@@ -66,32 +66,34 @@ export const initialProperties = {
 };
 
 const updateProperty = (domain, key) => (state, action) => {
-  state[domain][key] = action.payload.data;
-  if (action.payload.renderObject) {
-    state.renderObject = true;
-    if (!state.changes.some((change) => change.domain === domain && change.key === key)) {
-      state.changes.push({ domain, key });
-    }
+  const { data, renderObject } = action.payload;
+  state[domain][key] = data;
+  if (!renderObject) return;
+
+  state.renderObject = true;
+  if (!state.changes.some((change) => change.domain === domain && change.key === key)) {
+    state.changes.push({ domain, key });
   }
 };
 
-const propertiesValue = createSlice({
+const clearPendingChanges = (state) => {
+  state.renderObject = false;
+  state.changes = [];
+};
+
+const selectedObjectSlice = createSlice({
   name: "propertiesValue",
-  initialState: initialProperties,
+  initialState: initialSelectedProperties,
   reducers: {
-    clearSelectedProperties: () => initialProperties,
-    setSelectedProperties: (state, action) => {
+    clearSelectedProperties: () => initialSelectedProperties,
+    syncSelectedProperties: (state, action) => {
       state.transform = action.payload.transform;
       state.typography = action.payload.typography;
       state.appearance = action.payload.appearance;
       state.metadata = action.payload.metadata;
-      state.renderObject = false;
-      state.changes = [];
+      clearPendingChanges(state);
     },
-    acknowledgeChanges: (state) => {
-      state.renderObject = false;
-      state.changes = [];
-    },
+    acknowledgePropertyChanges: clearPendingChanges,
     setAngle: updateProperty("transform", "angle"),
     setSkewX: updateProperty("transform", "skewX"),
     setSkewY: updateProperty("transform", "skewY"),
@@ -126,10 +128,10 @@ const propertiesValue = createSlice({
 });
 
 export const {
-  clearSelectedProperties, setSelectedProperties, acknowledgeChanges, setAngle, setSkewX, setSkewY, setFlipX, setFlipY,
+  clearSelectedProperties, syncSelectedProperties, acknowledgePropertyChanges, setAngle, setSkewX, setSkewY, setFlipX, setFlipY,
   setWidth, setHeight, setLeft, setTop, setOriginX, setOriginY,
   setOpacity, setStroke, setStrokeWidth, setFontFamily,
   setFontSize, setFontWeight, setFontStyle, setTextAlign, setUnderline,
   setLinethrough, setFontStyleList, setFontWeightList, setCharSpacing, setLineHeight, setTextTransform, setTextShadow, setTextDecorationEffect, setTextColor, setDesignType,
-} = propertiesValue.actions;
-export default propertiesValue.reducer;
+} = selectedObjectSlice.actions;
+export default selectedObjectSlice.reducer;

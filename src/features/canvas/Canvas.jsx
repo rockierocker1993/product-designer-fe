@@ -2,6 +2,7 @@ import { useCanvas } from "./controller/canvasController";
 import { useEffect } from "react";
 import "../../styles/canvas.css";
 import CanvasControls from "./CanvasControls";
+import CanvasSelectionToolbar from "./CanvasSelectionToolbar";
 
 export default function Canvas({
   isActive = true,
@@ -27,6 +28,7 @@ export default function Canvas({
     <div hidden={!isActive} style={{ display: "flex", justifyContent: "center" }}>
       <canvas ref={canvasRef} />
       {canvas && <CanvasControls canvas={canvas} />}
+      {canvas && isActive && <CanvasSelectionToolbar canvas={canvas} />}
     </div>
   );
 }

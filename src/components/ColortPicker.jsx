@@ -20,13 +20,21 @@ export default function ColorPicker({
 
     return (
         <div className="color-row">
-            <input
-                className="input-color-picker"
-                type="color"
-                value={color}
-                aria-label={ariaLabel}
-                onChange={handleColorChange}
-            />
+            <div className="color-picker-swatch">
+                <div className="color-picker-preview" aria-hidden="true">
+                    <span style={{ backgroundColor: color }} />
+                    <span className="color-picker-transparency">
+                        <span style={{ backgroundColor: colorHex }} />
+                    </span>
+                </div>
+                <input
+                    className="input-color-picker"
+                    type="color"
+                    value={color}
+                    aria-label={ariaLabel}
+                    onChange={handleColorChange}
+                />
+            </div>
 
             <div>
                 <div className="input-range-header">

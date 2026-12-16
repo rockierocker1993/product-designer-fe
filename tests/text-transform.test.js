@@ -27,7 +27,7 @@ const { createCanvasEventHandlers, onObjectSelected } = await server.ssrLoadModu
   "/src/features/canvas/controller/canvasEventHandlerController.js",
 );
 const { default: reducer, clearSelectedProperties } = await server.ssrLoadModule(
-  "/src/store/PropertiesValue.jsx",
+  "/src/store/selectedObjectSlice.js",
 );
 const { default: TextProperties } = await server.ssrLoadModule(
   "/src/features/sidebar/rightbar/TextProperties.jsx",

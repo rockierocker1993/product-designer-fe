@@ -50,7 +50,7 @@ test("canvas applies the latest product color after the mockup finishes loading"
   const { useCanvas } = await server.ssrLoadModule("/src/features/canvas/controller/canvasController.js");
   const initialState = {
     addCanvasItem: { canvasItem: { type: null } },
-    objectAligment: { alignment: null },
+    objectAlignment: { alignment: null },
     propertiesValue: {},
     productProperties: { color: "#ffffff" },
   };

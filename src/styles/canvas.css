@@ -105,6 +105,52 @@
 
 
 /* Canvas controls and dock */
+.canvas-selection-toolbar {
+    position: fixed;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    overflow-x: auto;
+    padding: 5px;
+    border: 1px solid var(--editor-border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--editor-card);
+    box-shadow: var(--shadow-md);
+}
+
+.canvas-selection-action {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--editor-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+    cursor: default;
+}
+
+.canvas-selection-action:hover,
+.canvas-selection-action:focus-visible {
+    background: var(--editor-hover-strong);
+    color: var(--editor-text-strong);
+}
+
+.canvas-selection-action.has-divider {
+    margin-left: 5px;
+    border-left: 1px solid var(--editor-border-strong);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding-left: 11px;
+}
+
 .canvas-controls-dock {
     position: absolute;
     left: 50%;
@@ -435,4 +481,12 @@
     .mockup-switcher-arrow {
         width: 24px;
     }
+}
+.canvas-create-preview {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1000;
+  border: 1px dashed #000;
+  background: rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
 }

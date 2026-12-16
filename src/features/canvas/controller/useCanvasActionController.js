@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { setColor } from "../../../store/ProductProperties";
+import { setProductColor } from "../../../store/productPropertiesSlice.js";
 import { loadCanvasDesign, extractObjects } from "./canvasSerialization";
 import { saveText } from "../../../api/designTextApi";
 import { APP_MODE } from "../../../constant";
@@ -44,7 +44,7 @@ export function useCanvaAction({ mode, canvasesRef, mockupViews }) {
         await loadCanvasDesign(canvases, data, () =>
             [...canvases].every(([position, canvas]) => canvasesRef.current.get(position) === canvas),
         );
-        dispatch(setColor(data.color));
+        dispatch(setProductColor(data.color));
     };
 
     return { handleSave, load };

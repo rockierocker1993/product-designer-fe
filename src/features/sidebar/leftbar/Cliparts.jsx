@@ -1,4 +1,4 @@
-import { addClipart } from "../../../store/CanvasAddItem";
+import { addClipart } from "../../../store/canvasItemSlice.js";
 import { searchCliparts } from "../../../api/designDataToolsApi";
 import { PanelShell } from "../";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";

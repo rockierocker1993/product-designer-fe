@@ -19,8 +19,8 @@ const server = await createServer({
   appType: "custom",
   optimizeDeps: { noDiscovery: true, include: [] },
 });
-const { default: reducer, acknowledgeChanges, clearSelectedProperties } = await server.ssrLoadModule(
-  "/src/store/PropertiesValue.jsx",
+const { default: reducer, acknowledgePropertyChanges, clearSelectedProperties } = await server.ssrLoadModule(
+  "/src/store/selectedObjectSlice.js",
 );
 const { default: TextProperties } = await server.ssrLoadModule("/src/features/sidebar/rightbar/TextProperties.jsx");
 const { registerFabricMetadata, transformSelectedObject } = await server.ssrLoadModule(
@@ -78,7 +78,7 @@ test("decoration controls update and restore the selected text independently of 
   const canvas = { getActiveObject: () => activeText, requestRenderAll() {} };
   const applyChanges = () => {
     transformSelectedObject(canvas, store.getState().propertiesValue);
-    act(() => store.dispatch(acknowledgeChanges()));
+    act(() => store.dispatch(acknowledgePropertyChanges()));
   };
   const setInputValue = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value").set;
   const changeRange = (label, value) => act(() => {

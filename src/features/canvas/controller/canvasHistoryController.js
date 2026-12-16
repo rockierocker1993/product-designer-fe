@@ -6,7 +6,8 @@ const SETTLE_DELAY_MS = 300;
 
 const serializeLayers = (canvas) =>
   JSON.stringify(
-    canvas.getObjects().filter(isLayerObject).map((object) => object.toObject()),
+    canvas.getObjects().filter((object) => isLayerObject(object) && !object.__canvasCreateInProgress)
+      .map((object) => object.toObject()),
   );
 
 const restoreLayers = (canvas, snapshot, isDestroyed) =>
@@ -72,7 +73,8 @@ export const createCanvasHistory = (canvas, onChange) => {
   };
 
   const travel = async (fromStack, toStack) => {
-    if (isRestoring || isDestroyed) return;
+    if (isRestoring || isDestroyed ||
+        canvas.getObjects().some((object) => object.__canvasCreateInProgress)) return;
 
     // Flush pending changes so they are not lost by the restore.
     if (timerId !== null) {

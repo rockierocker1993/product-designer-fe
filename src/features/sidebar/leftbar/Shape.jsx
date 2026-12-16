@@ -1,4 +1,4 @@
-import { addShape } from "../../../store/CanvasAddItem";
+import { addShape } from "../../../store/canvasItemSlice.js";
 import { searchShape } from "../../../api/designDataToolsApi";
 import { PanelShell } from "../";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";

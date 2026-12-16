@@ -15,11 +15,11 @@ import { registerTextDecorationRendering } from "./textDecoration.js";
 import { useEffect, useRef, useState } from "react";
 import { addImage, addText, addSvg, loadFabricImage } from "./canvasAddItemController.js";
 import { useDispatch, useSelector } from "react-redux";
-import { alignment } from "../../../store/ObjectAlignment.jsx";
+import { setObjectAlignment } from "../../../store/objectAlignmentSlice.js";
 import {
-    acknowledgeChanges,
+    acknowledgePropertyChanges,
     clearSelectedProperties,
-} from "../../../store/PropertiesValue";
+} from "../../../store/selectedObjectSlice.js";
 
 /**
  * Manage one canvas view, including initialization, selection and pending items.
@@ -48,7 +48,7 @@ export function useCanvas({
     const [canvas, setCanvas] = useState(null);
 
     const canvasItem = useSelector((state) => state.addCanvasItem.canvasItem);
-    const objectAlignment = useSelector((state) => state.objectAligment.alignment);
+    const objectAlignment = useSelector((state) => state.objectAlignment.alignment);
     const propertiesValue = useSelector((state) => state.propertiesValue);
     const productProperties = useSelector((state) => state.productProperties);
 
@@ -112,7 +112,7 @@ function useCanvasAlignment(fabricRef, isActive, objectAlignment, calculatedBoun
             calculatedBoundaryRef.current,
             objectAlignment,
         );
-        dispatch(alignment(null));
+        dispatch(setObjectAlignment(null));
     }, [calculatedBoundaryRef, dispatch, fabricRef, isActive, objectAlignment]);
 }
 
@@ -130,7 +130,7 @@ function useCanvasSelection(fabricRef, isActive, propertiesValue, dispatch) {
         if (activeObject) {
             onObjectSelected(activeObject, dispatch, canvas);
         } else {
-            dispatch(justActivated ? clearSelectedProperties() : acknowledgeChanges());
+            dispatch(justActivated ? clearSelectedProperties() : acknowledgePropertyChanges());
         }
     }, [dispatch, fabricRef, isActive, propertiesValue]);
 }

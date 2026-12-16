@@ -1,4 +1,4 @@
-import { addTemplate } from "../../../store/CanvasAddItem";
+import { addTemplate } from "../../../store/canvasItemSlice.js";
 import { searchTemplate } from "../../../api/designDataToolsApi";
 import { PanelShell } from "../";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";

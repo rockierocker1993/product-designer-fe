@@ -1,7 +1,7 @@
 import { useDispatch } from "react-redux";
 import { useProductProperties } from "./controller/useProductProperties";
 
-import {setColor} from "../../../store/ProductProperties"
+import { setProductColor } from "../../../store/productPropertiesSlice.js";
 
 export const ProductProperties = () => {
   const dispatch = useDispatch();
@@ -23,7 +23,7 @@ export const ProductProperties = () => {
                 checked={selectedColor === color}
                 onChange={() => {
                   setSelectedColor(color);
-                  dispatch(setColor(color));
+                  dispatch(setProductColor(color));
                 }}
               />
               <span className="product-colors__swatch" style={{ backgroundColor: color }} />

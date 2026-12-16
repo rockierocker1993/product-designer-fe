@@ -95,8 +95,13 @@ design content, the product mockup, or the current selection, and offers 50%,
 for oversized content.
 
 Use Move to select and edit objects, or choose Hand and drag to pan the canvas
-without changing the selection. The other canvas tools and the shortcut labels
-are UI previews; keyboard shortcuts for these tools are not implemented yet.
+without changing the selection. Choose Rectangle, Ellipse, Polygon (triangle),
+Star, or Text and drag with the left mouse button to create an object. The tool
+returns to Move after creation; the new text can be edited like other text
+layers. Select a shape and drag its side handles to resize its width or height
+independently. The displayed tool shortcuts are not implemented yet.
+Selecting an object also displays a contextual action toolbar; its buttons are
+currently previews and do not perform actions.
 
 ## Saving and loading canvas designs
 
@@ -116,12 +121,12 @@ then pass their Fabric canvases in a `Map` keyed by the same view positions:
 
 ```js
 import { loadCanvasDesign } from "./features/canvas/controller/canvasSerialization";
-import { setColor } from "./store/ProductProperties";
+import { setProductColor } from "./store/productPropertiesSlice.js";
 
 // canvases is a Map such as new Map([["FRONT", frontCanvas], ["BACK", backCanvas]]).
 try {
   await loadCanvasDesign(canvases, savedDesign);
-  dispatch(setColor(savedDesign.color));
+  dispatch(setProductColor(savedDesign.color));
 } catch (error) {
   console.error("Unable to load canvas design:", error);
 }
@@ -283,7 +288,13 @@ be overridden by the `VITE_*` theme settings, while editor colors such as
 
 ## Editor properties
 
-The selected object's Redux state in `src/store/PropertiesValue.jsx` groups
+Redux slices are in `src/store/`: `canvasItemSlice.js` holds the latest item
+request, `objectAlignmentSlice.js` holds the pending alignment,
+`selectedObjectSlice.js` holds editor properties, `propertiesPanelSlice.js`
+tracks the active properties panel, and `productPropertiesSlice.js` holds
+product details. The alignment state key is `objectAlignment`.
+
+The selected object's Redux state in `src/store/selectedObjectSlice.js` groups
 position, dimensions and origin under `transform`; text properties under
 `typography`; opacity, fill and stroke under `appearance`; and object identity
 and font variants under `metadata`. `renderObject` and `changes` track pending
@@ -303,9 +314,8 @@ inside the letters. Color and opacity are shared, while Distance controls the
 cut position or line spacing and Weight controls the fade or line thickness.
 Decoration settings are retained on the Fabric text object.
 
-The editor currently has no design save/load or persisted Redux-state workflow.
-Fabric JSON remains flat and existing objects without font metadata use empty
-lists, so no Redux-state migration is necessary.
+The editor does not persist Redux state. Fabric JSON remains flat and existing
+objects without font metadata use empty lists.
 
 ## 📦 Available Scripts
 

@@ -15,7 +15,7 @@ after(() => server.close());
 const {
   default: reducer, setAngle, setOpacity, setFontFamily, setFontWeightList,
   setFontSize, setWidth, setTextColor,
-} = await server.ssrLoadModule("/src/store/PropertiesValue.jsx");
+} = await server.ssrLoadModule("/src/store/selectedObjectSlice.js");
 const { createCanvasEventHandlers, onObjectSelected } = await server.ssrLoadModule(
   "/src/features/canvas/controller/canvasEventHandlerController.js"
 );

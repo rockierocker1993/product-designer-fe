@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fabric } from "fabric";
 import {
   ChevronUp, Circle, Frame, Hand, MessageCircleMore, MousePointer2,
@@ -7,6 +7,7 @@ import {
 import Dropdown from "react-bootstrap/Dropdown";
 import { useCanvasHistory } from "./controller/useCanvasHistory";
 import { useCanvasHandTool } from "./controller/useCanvasHandTool";
+import { useCanvasCreateTool } from "./controller/useCanvasCreateTool";
 import { isLayerObject } from "./controller/layerSelectionController";
 import { showMessage } from "../../utils/showMessage";
 
@@ -59,6 +60,11 @@ const CanvasTools = ({ canvas }) => {
   const [pointerTool, setPointerTool] = useState("move");
   const [shapeTool, setShapeTool] = useState(SHAPE_TOOLS[0]);
   useCanvasHandTool(canvas, activeTool === "hand");
+  const finishCreation = useCallback(() => {
+    setPointerTool("move");
+    setActiveTool("move");
+  }, []);
+  useCanvasCreateTool(canvas, activeTool === "shape" ? shapeTool.id : activeTool === "text" ? "text" : null, finishCreation);
   const PointerIcon = pointerTool === "move" ? MousePointer2 : Hand;
   const ShapeIcon = shapeTool.icon;
   const tools = [
@@ -111,7 +117,7 @@ const CanvasTools = ({ canvas }) => {
             type="button"
             aria-label="Shape tool"
             aria-pressed={activeTool === tool.id}
-            title={`${shapeTool.label} (preview only)`}
+            title={shapeTool.label}
             onClick={() => setActiveTool(tool.id)}
           >
             <ShapeIcon size={16} aria-hidden="true" />
@@ -147,7 +153,7 @@ const CanvasTools = ({ canvas }) => {
           type="button"
           aria-label={`${tool.label} tool`}
           aria-pressed={activeTool === tool.id}
-          title={`${tool.label} (preview only)`}
+          title={tool.label}
           onClick={() => setActiveTool(tool.id)}
         >
           <tool.icon size={16} aria-hidden="true" />

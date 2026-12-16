@@ -27,7 +27,7 @@ const { createCanvasEventHandlers } = await server.ssrLoadModule(
   "/src/features/canvas/controller/canvasEventHandlerController.js",
 );
 const { default: propertiesReducer } = await server.ssrLoadModule(
-  "/src/store/PropertiesValue.jsx",
+  "/src/store/selectedObjectSlice.js",
 );
 
 function makeObject(type, id, extra = {}) {

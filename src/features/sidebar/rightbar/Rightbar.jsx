@@ -8,10 +8,10 @@ import {
   setFontFamily,
   setFontStyleList,
   setFontWeightList,
-} from "../../../store/PropertiesValue";
+} from "../../../store/selectedObjectSlice.js";
 import { useDispatch } from "react-redux";
 import TextProperties from "./TextProperties";
-import { showProperties } from "../../../store/Properties";
+import { setActivePropertiesPanel } from "../../../store/propertiesPanelSlice.js";
 import { ProductProperties } from "./ProductProperties";
 import { ImageProperties } from "./ImageProperties";
 
@@ -25,7 +25,7 @@ const Rightbar = () => {
     dispatch(setFontFamily({ data: font.name, renderObject: true }));
   }, [dispatch]);
 
-  const handleShowProperties = (property) => dispatch(showProperties(property));
+  const handleShowProperties = (property) => dispatch(setActivePropertiesPanel(property));
 
   const fontPickerProperties = (
     <>

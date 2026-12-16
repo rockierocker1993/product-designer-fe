@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useDispatch } from "react-redux";
 import { searchImages } from "../../../../api/designDataToolsApi";
-import { addImage } from "../../../../store/CanvasAddItem";
+import { addImage } from "../../../../store/canvasItemSlice.js";
 import { usePagedDesignSearch } from "../../hooks/usePagedDesignSearch";
 
 export const useImageController = () => {

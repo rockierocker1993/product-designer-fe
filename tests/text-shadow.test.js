@@ -19,8 +19,8 @@ const server = await createServer({
   appType: "custom",
   optimizeDeps: { noDiscovery: true, include: [] },
 });
-const { default: reducer, acknowledgeChanges, clearSelectedProperties, setTextShadow } = await server.ssrLoadModule(
-  "/src/store/PropertiesValue.jsx",
+const { default: reducer, acknowledgePropertyChanges, clearSelectedProperties, setTextShadow } = await server.ssrLoadModule(
+  "/src/store/selectedObjectSlice.js",
 );
 const { default: TextProperties } = await server.ssrLoadModule("/src/features/sidebar/rightbar/TextProperties.jsx");
 const { registerFabricMetadata, transformSelectedObject } = await server.ssrLoadModule(
@@ -54,7 +54,7 @@ test("shadow controls update the text and survive selection and serialization", 
   const canvas = { getActiveObject: () => activeText, requestRenderAll() {} };
   const applyChanges = () => {
     transformSelectedObject(canvas, store.getState().propertiesValue);
-    act(() => store.dispatch(acknowledgeChanges()));
+    act(() => store.dispatch(acknowledgePropertyChanges()));
   };
 
   try {

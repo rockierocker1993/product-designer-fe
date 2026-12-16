@@ -2,7 +2,7 @@ import { useParams } from "react-router-dom";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { getInitialConfig } from "../../../api/configApi"
 import { getProductDetail } from "../../../api/designDataToolsApi";
-import { setColorList, setProductName } from "../../../store/ProductProperties";
+import { setProductColors, setProductName } from "../../../store/productPropertiesSlice.js";
 import { useDispatch } from "react-redux";
 
 
@@ -87,7 +87,7 @@ function useProductDetail(productId, setProductDetail, setActiveView, dispatch) 
                     if (productDetail.mockupViews.length > 0) {
                         setActiveView(productDetail.mockupViews[0].position);
                     }
-                    dispatch(setColorList(detail.colors));
+                    dispatch(setProductColors(detail.colors));
                     dispatch(setProductName(detail.name));
                 }
             })

@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import MessageCenter from './components/MessageCenter.jsx';
 import { Provider } from 'react-redux';
-import store from './store/store.jsx';
+import store from './store/store.js';
 import { initTheme } from './utils/theme.js';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { APP_MODE } from './constant/appMode';

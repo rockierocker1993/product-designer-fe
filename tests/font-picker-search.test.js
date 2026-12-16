@@ -47,7 +47,7 @@ test("font search removes old results even when font names are duplicated", asyn
 
   const { createRoot } = await import("react-dom/client");
   const { default: FontPicker } = await server.ssrLoadModule("/src/features/sidebar/rightbar/FontPicker.jsx");
-  const { default: reducer } = await server.ssrLoadModule("/src/store/PropertiesValue.jsx");
+  const { default: reducer } = await server.ssrLoadModule("/src/store/selectedObjectSlice.js");
   const store = configureStore({ reducer: { propertiesValue: reducer } });
   const root = createRoot(document.getElementById("root"));
   const originalError = console.error;

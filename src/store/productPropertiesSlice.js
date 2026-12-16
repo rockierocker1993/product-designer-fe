@@ -1,28 +1,24 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const productProperties = createSlice({
-  name: 'productProperties',
+const productPropertiesSlice = createSlice({
+  name: "productProperties",
   initialState: {
     productName: "",
     color: "#ffffff",
     colorList: [],
   },
   reducers: {
-    setColor: (state, action) => {
+    setProductColor: (state, action) => {
       state.color = action.payload;
     },
-    setColorList: (state, action) => {
+    setProductColors: (state, action) => {
       state.colorList = action.payload;
     },
     setProductName: (state, action) => {
       state.productName = action.payload;
-    }
-  }
-})
+    },
+  },
+});
 
-export const {
-  setColor,
-  setColorList,
-  setProductName,
-} = productProperties.actions;
-export default productProperties.reducer;
+export const { setProductColor, setProductColors, setProductName } = productPropertiesSlice.actions;
+export default productPropertiesSlice.reducer;

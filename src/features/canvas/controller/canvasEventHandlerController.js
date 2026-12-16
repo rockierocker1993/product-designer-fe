@@ -1,4 +1,4 @@
-import { clearSelectedProperties, initialProperties, setSelectedProperties } from "../../../store/PropertiesValue";
+import { clearSelectedProperties, initialSelectedProperties, syncSelectedProperties } from "../../../store/selectedObjectSlice.js";
 import { restoreDistortion, transformText } from "./useTransformText";
 import { startPathEdit, stopPathEdit } from "./pathEditor";
 import {
@@ -119,9 +119,9 @@ const onObjectAdded = (canvas, event, maskImage, config) => {
 export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
     if (!object) return;
     const isText = getFabricObjectCategory(object) === FABRIC_OBJECT_CATEGORY.TEXT;
-    const defaults = initialProperties;
+    const defaults = initialSelectedProperties;
     const layerMetadata = getLayerSelectionMetadata(canvas, object);
-    dispatch(setSelectedProperties({
+    dispatch(syncSelectedProperties({
         transform: {
             angle: object.angle ?? defaults.transform.angle,
             skewX: object.skewX ?? defaults.transform.skewX,

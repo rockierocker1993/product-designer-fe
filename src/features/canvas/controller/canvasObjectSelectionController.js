@@ -3,6 +3,7 @@ import TransformControlDelete from "../../../assets/images/icon/TransformControl
 import TransformControlDuplicate from "../../../assets/images/icon/TransformControlDuplicate.svg?raw";
 import TransformControlRotate from "../../../assets/images/icon/TransformControlRotate.svg?raw";
 import TransformControlResize from "../../../assets/images/icon/TransformControlResize.svg?raw";
+import { FABRIC_OBJECT_CATEGORY, getFabricObjectCategory } from "../../../constant";
 
 
 const iconCache = new Map();
@@ -83,10 +84,71 @@ function duplicateCanvasObject(canvas, object, onClone) {
   });
 }
 
+function renderShapeResizeHandle(ctx, left, top, _styleOverride, object) {
+  ctx.save();
+  ctx.translate(left, top);
+  const angle = object.group ? fabric.util.qrDecompose(object.calcTransformMatrix()).angle : object.angle;
+  ctx.rotate(fabric.util.degreesToRadians(angle));
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-12, 0);
+  ctx.lineTo(12, 0);
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#ffffff";
+  ctx.stroke();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#084d42";
+  ctx.stroke();
+  ctx.restore();
+}
+
+function createShapeResizeControl(x, y) {
+  const horizontal = y !== 0;
+  return new fabric.Control({
+    x,
+    y,
+    sizeX: horizontal ? 32 : 18,
+    sizeY: horizontal ? 18 : 32,
+    touchSizeX: horizontal ? 36 : 24,
+    touchSizeY: horizontal ? 24 : 36,
+    actionHandler: horizontal ? fabric.controlsUtils.scalingY : fabric.controlsUtils.scalingX,
+    actionName: horizontal ? "scaleY" : "scaleX",
+    cursorStyleHandler: fabric.controlsUtils.scaleCursorStyleHandler,
+    mouseDownHandler(_event, transform) {
+      const { target } = transform;
+      const centered = target.canvas.centeredScaling || target.centeredScaling;
+      if (centered ? !transform.altKey : transform.altKey) return;
+      // Fabric only assigns opposite-edge origins to its built-in control names.
+      if (x) transform.originX = x < 0 ? "right" : "left";
+      if (y) transform.originY = y < 0 ? "bottom" : "top";
+    },
+    getVisibility(object, key) {
+      return getFabricObjectCategory(object) === FABRIC_OBJECT_CATEGORY.SHAPE &&
+        fabric.Control.prototype.getVisibility.call(this, object, key);
+    },
+    render(ctx, left, top, styleOverride, object) {
+      if (horizontal) {
+        renderShapeResizeHandle(ctx, left, top, styleOverride, object);
+      } else {
+        ctx.save();
+        ctx.translate(left, top);
+        ctx.rotate(Math.PI / 2);
+        renderShapeResizeHandle(ctx, 0, 0, styleOverride, object);
+        ctx.restore();
+      }
+    },
+  });
+}
+
 /**
  * Install delete, duplicate, rotate and resize controls on Fabric objects.
  */
 export function customTransformControl() {
+  fabric.Object.prototype.controls.shapeResizeTop = createShapeResizeControl(0, -0.5);
+  fabric.Object.prototype.controls.shapeResizeBottom = createShapeResizeControl(0, 0.5);
+  fabric.Object.prototype.controls.shapeResizeLeft = createShapeResizeControl(-0.5, 0);
+  fabric.Object.prototype.controls.shapeResizeRight = createShapeResizeControl(0.5, 0);
+
   fabric.Object.prototype.controls.deleteControl = new fabric.Control({
     x: -0.5,
     y: -0.5,

@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useDispatch } from "react-redux";
 import { searchText } from "../../../../api/designDataToolsApi";
-import { addText } from "../../../../store/CanvasAddItem";
+import { addText } from "../../../../store/canvasItemSlice.js";
 import { usePagedDesignSearch } from "../../hooks/usePagedDesignSearch";
 import { DESIGN_TYPE, FABRIC_OBJECT_TYPE } from "../../../../constant";
 import { showInputPopup } from "../../../../utils/showInputPopup";

@@ -12,6 +12,61 @@ const server = await createServer({
 });
 after(() => server.close());
 
+test("side resize handles are shape-only and anchor the opposite edge", async () => {
+  const { customTransformControl } = await server.ssrLoadModule(
+    "/src/features/canvas/controller/canvasObjectSelectionController.js",
+  );
+  const controls = fabric.Object.prototype.controls;
+  const originalControls = { ...controls };
+  const previousImage = globalThis.Image;
+  const createObjectURL = URL.createObjectURL;
+  globalThis.Image = class { set src(_value) {} };
+  URL.createObjectURL = () => "blob:test-control";
+
+  try {
+    customTransformControl();
+    const shape = new fabric.Rect({ width: 80, height: 60 });
+    const context = {
+      save() {}, restore() {}, translate() {}, rotate() {}, beginPath() {},
+      moveTo() {}, lineTo() {}, stroke() {},
+    };
+    const edges = [
+      ["shapeResizeLeft", "scaleX", "originX", "right"],
+      ["shapeResizeRight", "scaleX", "originX", "left"],
+      ["shapeResizeTop", "scaleY", "originY", "bottom"],
+      ["shapeResizeBottom", "scaleY", "originY", "top"],
+    ];
+    for (const [key, action, origin, expected] of edges) {
+      const control = controls[key];
+      assert.equal(control.getVisibility(shape, key), true);
+      for (const type of ["i-text", "textbox", "image", "group", "activeSelection"]) {
+        assert.equal(control.getVisibility({ type }, key), false);
+      }
+      control.render(context, 0, 0, {}, shape);
+      assert.equal(control.actionName, action);
+      assert.equal(control.actionHandler, action === "scaleX" ? fabric.controlsUtils.scalingX : fabric.controlsUtils.scalingY);
+      const transform = {
+        target: { canvas: { centeredScaling: false }, centeredScaling: false },
+        originX: "center", originY: "center", altKey: false,
+      };
+      control.mouseDownHandler({}, transform);
+      assert.equal(transform[origin], expected);
+      const centered = { ...transform, originX: "center", originY: "center", altKey: true };
+      control.mouseDownHandler({}, centered);
+      assert.equal(centered[origin], "center");
+    }
+    assert.ok(controls.deleteControl.mouseUpHandler);
+    assert.ok(controls.duplicateControl.mouseUpHandler);
+    assert.equal(controls.rotateCustom.actionHandler, fabric.controlsUtils.rotationWithSnapping);
+    assert.equal(controls.customResize.actionHandler, fabric.controlsUtils.scalingEqually);
+  } finally {
+    Object.keys(controls).forEach((key) => delete controls[key]);
+    Object.assign(controls, originalControls);
+    globalThis.Image = previousImage;
+    URL.createObjectURL = createObjectURL;
+  }
+});
+
 test("boundary transparency dims only the outside and is disabled for export", async () => {
   const { applyPartialTransparency } = await server.ssrLoadModule(
     "/src/features/canvas/controller/boundaryController.js",

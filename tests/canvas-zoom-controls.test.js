@@ -110,7 +110,7 @@ test("zoom menu fits content, mockup and selection and applies preset zoom", asy
     act(() => tool("Shape").click());
     assert.equal(tool("Shape").getAttribute("aria-pressed"), "true");
     assert.equal(tool("Hand").getAttribute("aria-pressed"), "false");
-    assert.equal(canvas.skipTargetFind, false);
+    assert.equal(canvas.skipTargetFind, true);
     act(() => tool("Hand").click());
     assert.equal(tool("Hand").getAttribute("aria-pressed"), "true");
     act(() => pointerToggle.click());
@@ -141,7 +141,7 @@ test("zoom menu fits content, mockup and selection and applies preset zoom", asy
       act(() => shapeItems()[index].click());
       assert.equal(shapeToggle.getAttribute("aria-expanded"), "false");
       assert.equal(tool("Shape").getAttribute("aria-pressed"), "true");
-      assert.equal(tool("Shape").title, `${label} (preview only)`);
+      assert.equal(tool("Shape").title, label);
       assert.ok(tool("Shape").querySelector(`.lucide-${icon}`));
       act(() => shapeToggle.click());
       assert.equal(shapeItems()[index].getAttribute("aria-pressed"), "true");
@@ -155,9 +155,24 @@ test("zoom menu fits content, mockup and selection and applies preset zoom", asy
     act(() => pointerItem("Move").click());
     assert.equal(tool("Shape").getAttribute("aria-pressed"), "false");
     act(() => tool("Shape").click());
-    assert.equal(tool("Shape").title, "Star (preview only)");
+    assert.equal(tool("Shape").title, "Star");
     assert.deepEqual(canvas.viewportTransform, initialViewport);
     assert.deepEqual(canvas.objects, [mockup]);
+    canvas.getPointer = (event) => ({ x: event.clientX, y: event.clientY });
+    canvas.discardActiveObject = () => { canvas.active = null; };
+    canvas.add = (object) => { canvas.objects.push(object); canvas.fire("object:added", { target: object }); };
+    canvas.setActiveObject = (object) => { canvas.active = object; canvas.fire("selection:created"); };
+    act(() => canvas.upperCanvasEl.dispatchEvent(new dom.window.MouseEvent("mousedown", {
+      bubbles: true, button: 0, buttons: 1, clientX: 20, clientY: 30,
+    })));
+    act(() => dom.window.dispatchEvent(new dom.window.MouseEvent("mouseup", {
+      bubbles: true, button: 0, clientX: 80, clientY: 90,
+    })));
+    assert.equal(canvas.active.type, "polygon");
+    assert.equal(tool("Move").getAttribute("aria-pressed"), "true");
+    canvas.objects.pop();
+    canvas.active = null;
+    act(() => canvas.fire("selection:cleared"));
 
     openMenu();
     assert.equal(item("Fit to content").disabled, true);
@@ -390,5 +405,158 @@ test("hand tool pans without selecting objects and restores interaction on switc
     globalThis.HTMLElement = previous.HTMLElement;
     globalThis.IS_REACT_ACT_ENVIRONMENT = previous.actEnvironment;
     dom.window.close();
+  }
+});
+
+test("shape and text tools create correctly sized objects on drag and restore move mode", async () => {
+  const dom = new JSDOM("<div id='root'></div>");
+  const previous = {
+    window: globalThis.window, document: globalThis.document, Element: globalThis.Element,
+    HTMLElement: globalThis.HTMLElement, actEnvironment: globalThis.IS_REACT_ACT_ENVIRONMENT,
+    getMeasuringContext: fabric.Text.prototype.getMeasuringContext,
+  };
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  globalThis.Element = dom.window.Element;
+  globalThis.HTMLElement = dom.window.HTMLElement;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  fabric.Text.prototype.getMeasuringContext = () => ({ measureText: (text) => ({ width: text.length * 20 }) });
+  const { createRoot } = await import("react-dom/client");
+  const { useCanvasCreateTool } = await server.ssrLoadModule("/src/features/canvas/controller/useCanvasCreateTool.js");
+  const canvas = createCanvas([]);
+  canvas.viewportTransform = [2, 0, 0, 2, 10, 20];
+  canvas.getPointer = (event) => ({ x: (event.clientX - 10) / 2, y: (event.clientY - 20) / 2 });
+  canvas.add = function (object) { this.objects.push(object); this.fire("object:added", { target: object }); };
+  canvas.remove = function (object) { this.objects.splice(this.objects.indexOf(object), 1); this.fire("object:removed", { target: object }); };
+  canvas.discardActiveObject = function () { this.active = null; };
+  canvas.setActiveObject = function (object) { this.active = object; this.fire("selection:created"); };
+  const root = createRoot(document.getElementById("root"));
+  const mouse = (target, type, options = {}) => target.dispatchEvent(
+    new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, ...options }),
+  );
+  let selectTool;
+  const CreateTool = () => {
+    const [tool, setTool] = React.useState(null);
+    selectTool = setTool;
+    const onCreated = React.useCallback(() => setTool(null), []);
+    useCanvasCreateTool(canvas, tool, onCreated);
+    return null;
+  };
+  const drag = (fromX, fromY, toX, toY, isText = false) => {
+    act(() => mouse(canvas.upperCanvasEl, "mousedown", { button: 0, buttons: 1, clientX: fromX, clientY: fromY }));
+    act(() => mouse(dom.window, "mousemove", { buttons: 1, clientX: toX, clientY: toY }));
+    assert.equal(Boolean(document.querySelector(".canvas-create-preview")), isText);
+    act(() => mouse(dom.window, "mouseup", { button: 0, clientX: toX, clientY: toY }));
+    assert.equal(document.querySelector(".canvas-create-preview"), null);
+  };
+
+  try {
+    act(() => root.render(React.createElement(CreateTool)));
+    for (const [label, type] of [["rectangle", "rect"], ["ellipse", "ellipse"], ["polygon", "polygon"], ["star", "polygon"]]) {
+      act(() => selectTool(label));
+      assert.equal(canvas.skipTargetFind, true);
+      const count = canvas.objects.length;
+      act(() => mouse(canvas.upperCanvasEl, "mousedown", { button: 0, buttons: 1, clientX: 210, clientY: 220 }));
+      act(() => mouse(dom.window, "mousemove", { buttons: 1, clientX: 160, clientY: 170 }));
+      assert.equal(canvas.objects.length, count + 1);
+      const liveShape = canvas.objects.at(-1);
+      assert.equal(liveShape.type, type);
+      assert.equal(liveShape.left, 75);
+      assert.equal(liveShape.top, 75);
+      assert.ok(Math.abs(liveShape.getScaledWidth() - 25) < 0.001);
+      assert.ok(Math.abs(liveShape.getScaledHeight() - 25) < 0.001);
+      act(() => mouse(dom.window, "mousemove", { buttons: 1, clientX: 260, clientY: 280 }));
+      assert.equal(liveShape.left, 100);
+      assert.equal(liveShape.top, 100);
+      assert.ok(Math.abs(liveShape.getScaledWidth() - 25) < 0.001);
+      assert.ok(Math.abs(liveShape.getScaledHeight() - 30) < 0.001);
+      act(() => mouse(dom.window, "mouseup", { button: 0, clientX: 110, clientY: 120 }));
+      const object = canvas.active;
+      assert.equal(object, liveShape);
+      assert.equal(object.__canvasCreateInProgress, undefined);
+      assert.equal(object.scaleX, 1);
+      assert.equal(object.scaleY, 1);
+      assert.equal(object.type, type);
+      assert.equal(object.left, 50);
+      assert.equal(object.top, 50);
+      assert.ok(Math.abs(object.getScaledWidth() - 50) < 0.001);
+      assert.ok(Math.abs(object.getScaledHeight() - 50) < 0.001);
+      if (label === "polygon") assert.equal(object.points.length, 3);
+      if (label === "star") assert.equal(object.points.length, 10);
+      assert.equal(canvas.skipTargetFind, false);
+    }
+
+    act(() => selectTool("text"));
+    drag(110, 120, 310, 180, true);
+    assert.equal(canvas.active.type, "i-text");
+    assert.equal(canvas.active.designType, "text");
+    assert.equal(canvas.active.editable, true);
+    assert.ok(Math.abs(canvas.active.getScaledWidth() - 100) < 0.001);
+    assert.ok(Math.abs(canvas.active.getScaledHeight() - 30) < 0.001);
+
+    const count = canvas.objects.length;
+    act(() => selectTool("rectangle"));
+    act(() => mouse(canvas.upperCanvasEl, "mousedown", { button: 2, buttons: 2, clientX: 10, clientY: 10 }));
+    assert.equal(document.querySelector(".canvas-create-preview"), null);
+    drag(10, 10, 11, 11);
+    assert.equal(canvas.objects.length, count);
+    act(() => mouse(canvas.upperCanvasEl, "mousedown", { button: 0, buttons: 1, clientX: 10, clientY: 10 }));
+    act(() => mouse(dom.window, "mousemove", { buttons: 1, clientX: 40, clientY: 40 }));
+    assert.equal(canvas.objects.length, count + 1);
+    act(() => selectTool(null));
+    assert.equal(canvas.objects.length, count);
+    assert.equal(document.querySelector(".canvas-create-preview"), null);
+    act(() => mouse(dom.window, "mouseup", { button: 0, clientX: 100, clientY: 100 }));
+    assert.equal(canvas.objects.length, count);
+    assert.equal(canvas.upperCanvasEl.style.cursor, "crosshair");
+  } finally {
+    act(() => root.unmount());
+    fabric.Text.prototype.getMeasuringContext = previous.getMeasuringContext;
+    globalThis.window = previous.window;
+    globalThis.document = previous.document;
+    globalThis.Element = previous.Element;
+    globalThis.HTMLElement = previous.HTMLElement;
+    globalThis.IS_REACT_ACT_ENVIRONMENT = previous.actEnvironment;
+    dom.window.close();
+  }
+});
+
+test("history excludes an unfinished shape even when a drag pauses", async () => {
+  const { createCanvasHistory } = await server.ssrLoadModule("/src/features/canvas/controller/canvasHistoryController.js");
+  const existing = new fabric.Rect({ width: 10, height: 10 });
+  const objects = [existing];
+  const listeners = new Map();
+  const canvas = {
+    getObjects: () => objects,
+    on(name, callback) { listeners.set(name, callback); },
+    off(name) { listeners.delete(name); },
+    add(object) { objects.push(object); },
+    remove(object) { objects.splice(objects.indexOf(object), 1); },
+    discardActiveObject() {},
+    requestRenderAll() { listeners.get("after:render")?.(); },
+  };
+  let state;
+  const history = createCanvasHistory(canvas, (value) => { state = value; });
+  const shape = new fabric.Rect({ width: 20, height: 20 });
+  shape.__canvasCreateInProgress = true;
+  canvas.add(shape);
+  canvas.requestRenderAll();
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    assert.equal(state, undefined);
+    await history.undo();
+    assert.equal(objects.length, 2);
+
+    shape.set({ scaleX: 2, scaleY: 3 });
+    delete shape.__canvasCreateInProgress;
+    canvas.requestRenderAll();
+    await history.undo();
+    assert.equal(objects.length, 1);
+    await history.redo();
+    assert.equal(objects.length, 2);
+    assert.equal(objects[1].getScaledWidth(), shape.getScaledWidth());
+    assert.equal(objects[1].getScaledHeight(), shape.getScaledHeight());
+  } finally {
+    history.destroy();
   }
 });

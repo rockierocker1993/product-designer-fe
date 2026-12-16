@@ -11,7 +11,7 @@ import {
 import CollapsibleSection from "../../../components/CollapsibleSection";
 import InputRange from "../../../components/InputRange";
 import ColorPicker from "../../../components/ColortPicker";
-import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough, setTextTransform, setTextShadow, setTextDecorationEffect, setFontStyle, setTextAlign } from "../../../store/PropertiesValue";
+import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough, setTextTransform, setTextShadow, setTextDecorationEffect, setFontStyle, setTextAlign } from "../../../store/selectedObjectSlice.js";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	TransformArch, TransformWave, TransformAngle, TransformDistort,
