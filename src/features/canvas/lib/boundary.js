@@ -160,3 +160,28 @@ export const applyPartialTransparency = async (object, boundary, _canvasWidth, _
         ctx.restore();
     };
 }
+
+
+/**
+ * Create the non-exported rectangle that marks the design area.
+ * @param {{left: number, top: number, width: number, height: number}} boundary - Design area.
+ * @returns {fabric.Rect} Boundary rectangle.
+ */
+export const buildDesignAreaBoundary = (boundary) => {
+    const designArea = new fabric.Rect({
+        left: boundary.left,
+        top: boundary.top,
+        width: boundary.width,
+        height: boundary.height,
+        fill: "transparent",
+        stroke: "#16a34a",
+        strokeWidth: 2,
+        strokeDashArray: [8, 5],
+        selectable: false,
+        evented: false,
+        excludeFromExport: true,
+    });
+    designArea.isDesignBoundary = true;
+    return designArea;
+};
+

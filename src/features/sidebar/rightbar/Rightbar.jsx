@@ -14,6 +14,7 @@ import TextProperties from "./TextProperties";
 import { setActivePropertiesPanel } from "../../../store/propertiesPanelSlice.js";
 import { ProductProperties } from "./ProductProperties";
 import { ImageProperties } from "./ImageProperties";
+import ShapeProperties from "./ShapeProperties";
 
 const Rightbar = () => {
   const dispatch = useDispatch();
@@ -51,14 +52,19 @@ const Rightbar = () => {
       <header className="rightbar-container-header">
         <ProductProperties />
       </header>
-      <Properties>
-        {properties === "text" &&
-          <TextProperties showProperties={handleShowProperties} />
-        }
-        {properties === "image" &&
-          <ImageProperties />
-        }
-      </Properties>
+      { properties && (
+        <Properties>
+          {properties === "text" &&
+            <TextProperties showProperties={handleShowProperties} />
+          }
+          {properties === "image" &&
+            <ImageProperties />
+          }
+          {properties === "shape" &&
+            <ShapeProperties />
+          }
+        </Properties>
+      )}
     </>
   );
 

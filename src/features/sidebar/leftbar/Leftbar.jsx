@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import "../../../styles/sidebar.css";
 import { ChevronLeft, Menu } from "lucide-react";
 import { APP_MODE } from "../../../constant";
-import { useLeftbar } from "./controller/useLeftbarController";
+import { useLeftbar } from "../hooks/leftbar/useLeftbar";
 
 
 const Leftbar = ({ canvas, mode = APP_MODE.DESIGN }) => {

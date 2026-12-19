@@ -1,4 +1,5 @@
 import { hexToRgbaHex, rgbaHexToOpacity } from "../utils/colorUtil";
+import InputRange from "./InputRange.jsx";
 
 export default function ColorPicker({
     colorHex = "#FFFFFFFF",
@@ -36,22 +37,15 @@ export default function ColorPicker({
                 />
             </div>
 
-            <div>
-                <div className="input-range-header">
-                    <span>{colorHex.toUpperCase()}</span>
-                    <strong>{opacity}%</strong>
-                </div>
-
-                <input
-                    className="input-range"
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={opacity}
-                    aria-label={ariaLabel ? `${ariaLabel} opacity` : undefined}
-                    onChange={handleOpacityChange}
-                />
-            </div>
+            <InputRange
+                label={color.toUpperCase()}
+                ariaLabel={ariaLabel ? `${ariaLabel} opacity` : "Opacity"}
+                min={0}
+                max={100}
+                value={opacity}
+                numberFormat="percentage"
+                onChange={handleOpacityChange}
+            />
         </div>
     );
 }

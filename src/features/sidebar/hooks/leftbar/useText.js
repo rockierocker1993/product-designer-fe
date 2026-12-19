@@ -1,12 +1,12 @@
 import { useCallback } from "react";
 import { useDispatch } from "react-redux";
-import { searchText } from "../../../../api/designDataToolsApi";
+import { searchText } from "../../../../api/designDataToolsApi.js";
 import { addText } from "../../../../store/canvasItemSlice.js";
-import { usePagedDesignSearch } from "../../hooks/usePagedDesignSearch";
-import { DESIGN_TYPE, FABRIC_OBJECT_TYPE } from "../../../../constant";
-import { showInputPopup } from "../../../../utils/showInputPopup";
+import { usePagedDesignSearch } from "../usePagedDesignSearch.js";
+import { DESIGN_TYPE, FABRIC_OBJECT_TYPE } from "../../../../constant/index.js";
+import { showInputPopup } from "../../../../utils/showInputPopup.js";
 
-export const useTextController = () => {
+export const useText = () => {
   const dispatch = useDispatch();
   const search = usePagedDesignSearch(searchText);
 

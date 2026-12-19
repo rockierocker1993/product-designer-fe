@@ -64,6 +64,38 @@
   color: var(--editor-text-strong);
 }
 
+.input-range-value {
+  display: inline-flex;
+  align-items: center;
+  color: var(--editor-text-strong);
+  font-weight: bold;
+}
+
+.input-range-value input {
+  width: 4.5em;
+  padding: 1px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.input-range-value input::-webkit-inner-spin-button,
+.input-range-value input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.input-range-value input:focus {
+  outline: none;
+  border-color: var(--editor-focus);
+  background: var(--editor-input-background);
+}
+
 .input {
   width: 100%;
   border: 1px solid var(--editor-border-strong);

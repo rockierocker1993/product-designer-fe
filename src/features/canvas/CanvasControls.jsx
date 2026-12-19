@@ -5,10 +5,10 @@ import {
   PenTool, Redo2, Sparkles, Square, Star, Triangle, Type, Undo2,
 } from "lucide-react";
 import Dropdown from "react-bootstrap/Dropdown";
-import { useCanvasHistory } from "./controller/useCanvasHistory";
-import { useCanvasHandTool } from "./controller/useCanvasHandTool";
-import { useCanvasCreateTool } from "./controller/useCanvasCreateTool";
-import { isLayerObject } from "./controller/layerSelectionController";
+import { useCanvasHistory } from "./hooks/useCanvasHistory";
+import { useCanvasHandTool } from "./hooks/useCanvasHandTool";
+import { useCanvasCreateTool } from "./hooks/useCanvasCreateTool";
+import { isLayerObject } from "./lib/layerSelection";
 import { showMessage } from "../../utils/showMessage";
 
 const MIN_ZOOM_PERCENT = 10;

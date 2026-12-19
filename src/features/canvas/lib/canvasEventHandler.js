@@ -1,16 +1,17 @@
 import { clearSelectedProperties, initialSelectedProperties, syncSelectedProperties } from "../../../store/selectedObjectSlice.js";
-import { restoreDistortion, transformText } from "./useTransformText";
-import { startPathEdit, stopPathEdit } from "./pathEditor";
+import { restoreDistortion, transformText } from "../hooks/useTransformText.js";
+import { startPathEdit, stopPathEdit } from "./pathEditor.js";
 import {
     ensureCanvasLayerIds,
     getLayerSelectionMetadata,
-} from "./layerSelectionController";
-import { handleShowProperties } from "../../sidebar/rightbar/controller/rightbarController";
+} from "./layerSelection.js";
+import { handleShowProperties } from "../../sidebar/hooks/rightbar/useRightbar.js";
 import {
     FABRIC_OBJECT_CATEGORY,
     getFabricObjectCategory
-} from "../../../constant";
-import { applyImageShapeTransparency, applyPartialTransparency } from "./boundaryController";
+} from "../../../constant/index.js";
+import { applyImageShapeTransparency, applyPartialTransparency } from "./boundary.js";
+import { getShapeShadow } from "./shapeShadow.js";
 
 const restoreTextDistortions = (object) => {
     if (object?.textTransform?.type === "distort") {
@@ -119,6 +120,7 @@ const onObjectAdded = (canvas, event, maskImage, config) => {
 export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
     if (!object) return;
     const isText = getFabricObjectCategory(object) === FABRIC_OBJECT_CATEGORY.TEXT;
+    const isShape = getFabricObjectCategory(object) === FABRIC_OBJECT_CATEGORY.SHAPE;
     const defaults = initialSelectedProperties;
     const layerMetadata = getLayerSelectionMetadata(canvas, object);
     dispatch(syncSelectedProperties({
@@ -161,5 +163,11 @@ export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
             fontWeightList: isText ? (object.get("fontWeightList") ?? []) : [],
             designType: object.get("designType") ?? defaults.metadata.designType,
         },
+        shape : isShape ? {
+            fill: object.fill ?? defaults.shape.fill,
+            stroke: object.stroke ?? defaults.shape.stroke,
+            strokeWidth: object.strokeWidth ?? defaults.shape.strokeWidth,
+            shadow: getShapeShadow(object, defaults.shape.shadow),
+        } : { ...defaults.shape }
     }));
 };

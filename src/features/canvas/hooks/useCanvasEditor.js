@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useState, useRef, useEffect, useCallback } from "react";
-import { getInitialConfig } from "../../../api/configApi"
-import { getProductDetail } from "../../../api/designDataToolsApi";
+import { getInitialConfig } from "../../../api/configApi.js"
+import { getProductDetail } from "../../../api/designDataToolsApi.js";
 import { setProductColors, setProductName } from "../../../store/productPropertiesSlice.js";
 import { useDispatch } from "react-redux";
 

@@ -1,5 +1,5 @@
 ﻿import { Eye, EyeOff, GripVertical, Lock, Trash2, Unlock } from "lucide-react";
-import { useLayersController } from "./controller/useLayersController";
+import { useLayersController } from "../hooks/leftbar/useLayers";
 
 const LayerRow = ({
   layer,

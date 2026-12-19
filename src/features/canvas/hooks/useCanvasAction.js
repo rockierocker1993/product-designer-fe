@@ -1,8 +1,8 @@
 import { useDispatch } from "react-redux";
 import { setProductColor } from "../../../store/productPropertiesSlice.js";
-import { loadCanvasDesign, extractObjects } from "./canvasSerialization";
-import { saveText } from "../../../api/designTextApi";
-import { APP_MODE } from "../../../constant";
+import { loadCanvasDesign, extractObjects } from "../lib/canvasSerialization.js";
+import { saveText } from "../../../api/designTextApi.js";
+import { APP_MODE } from "../../../constant/index.js";
 import { useParams } from "react-router-dom";
 
 export function useCanvaAction({ mode, canvasesRef, mockupViews }) {

@@ -1,4 +1,4 @@
-import { useCanvas } from "./controller/canvasController";
+import { useCanvas } from "./hooks/useCanvas";
 import { useEffect } from "react";
 import "../../styles/canvas.css";
 import CanvasControls from "./CanvasControls";

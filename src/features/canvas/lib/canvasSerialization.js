@@ -1,5 +1,5 @@
 import { fabric } from "fabric";
-import { isLayerObject } from "./layerSelectionController";
+import { isLayerObject } from "./layerSelection";
 import { fontManager } from "../../../utils/FontManager";
 
 const getMockupOrigin = (canvas) => {

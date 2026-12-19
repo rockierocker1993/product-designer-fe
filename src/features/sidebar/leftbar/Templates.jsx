@@ -2,7 +2,7 @@ import { addTemplate } from "../../../store/canvasItemSlice.js";
 import { searchTemplate } from "../../../api/designDataToolsApi";
 import { PanelShell } from "../";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";
-import { useAssetBrowser } from "./controller/useAssetBrowser";
+import { useAssetBrowser } from "../hooks/leftbar/useAssetBrowser.js";
 
 const Templates = () => {
   const {

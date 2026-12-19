@@ -6,7 +6,7 @@ import { CardPreviewAnimationSkeleton } from "../../../components/SkeletonAnimat
 import PanelShell from "../../../components/PanelShell";
 import { FontItem } from "../../../components/FontItem";
 
-import { useFontPickerController } from "./controller/useFontPickerController";
+import { useFontPicker } from "../../sidebar/hooks/rightbar/useFontPicker";
 import CollapsibleSection from "../../../components/CollapsibleSection";
 
 const SKELETON_ANIMATION_SIZE = 9;
@@ -31,7 +31,7 @@ const FontPicker = ({ onSelect }) => {
 
         scrollContainerRef,
         loadMoreRef
-    } = useFontPickerController();
+    } = useFontPicker();
 
     const handleFontSelect = (font) => {
         setRecentlyUsedFonts(prev => [

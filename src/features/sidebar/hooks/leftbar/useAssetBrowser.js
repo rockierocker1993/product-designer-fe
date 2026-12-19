@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useDispatch } from "react-redux";
-import { usePagedDesignSearch } from "../../hooks/usePagedDesignSearch";
+import { usePagedDesignSearch } from "../usePagedDesignSearch";
 
 export const useAssetBrowser = (search, itemType, addItem) => {
   const dispatch = useDispatch();

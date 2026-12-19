@@ -7,16 +7,16 @@ import {
     primaryConfigTemplateMenuItems,
     secondaryConfigTextMenuItems,
     secondaryConfigTemplateMenuItems
-} from "./sidebarConfig";
+} from "../../lib/sidebarConfig";
 
-const Product = lazy(() => import("../Product"));
-const Images = lazy(() => import("../Images"));
-const Text = lazy(() => import("../Text"));
-const Templates = lazy(() => import("../Templates"));
-const Cliparts = lazy(() => import("../Cliparts"));
-const Shape = lazy(() => import("../Shape"));
-const AI = lazy(() => import("../AI"));
-const Layers = lazy(() => import("../Layers"));
+const Product = lazy(() => import("../../leftbar/Product"));
+const Images = lazy(() => import("../../leftbar/Images"));
+const Text = lazy(() => import("../../leftbar/Text"));
+const Templates = lazy(() => import("../../leftbar/Templates"));
+const Cliparts = lazy(() => import("../../leftbar/Cliparts"));
+const Shape = lazy(() => import("../../leftbar/Shape"));
+const AI = lazy(() => import("../../leftbar/AI"));
+const Layers = lazy(() => import("../../leftbar/Layers"));
 
 const panelByMenu = {
   product: Product,

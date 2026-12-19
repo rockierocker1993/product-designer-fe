@@ -8,7 +8,7 @@ import {
   selectCanvasLayer,
   toggleCanvasLayerLock,
   toggleCanvasLayerVisibility,
-} from "../../../canvas/controller/layerSelectionController";
+} from "../../../canvas/lib/layerSelection";
 
 const isSameId = (a, b) => String(a ?? "") === String(b ?? "");
 

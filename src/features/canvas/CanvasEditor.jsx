@@ -2,7 +2,7 @@ import Canvas from "./Canvas";
 import CanvasActions from "./CanvasActions";
 import MockupSwitcher from "./MockupSwitcher";
 import ThreeDPreview from "../3dpreview/ThreeDPreview";
-import { useCanvasEditor } from "./controller/canvasEditorController";
+import { useCanvasEditor } from "./hooks/useCanvasEditor";
 import { APP_MODE } from "../../constant";
 const CanvasEditor = ({ onActiveCanvasChange, mode = APP_MODE.DESIGN }) => {
   const { activeView, setActiveView, canvasWorkspaceRef, initialConfig, productDetail, canvasesRef, handleCanvasChange }

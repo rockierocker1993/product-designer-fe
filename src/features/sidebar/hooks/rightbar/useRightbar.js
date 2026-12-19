@@ -1,6 +1,6 @@
-import { searchFonts } from "../../../../api/propertiesApi"
+import { searchFonts } from "../../../../api/propertiesApi.js"
 import { setActivePropertiesPanel } from "../../../../store/propertiesPanelSlice.js";
-import { fontManager } from "../../../../utils/FontManager";
+import { fontManager } from "../../../../utils/FontManager.js";
 
 export const fetchFonts = async (page = 1, size = 10, query = "") => {
     const response = await searchFonts(page, size, query);

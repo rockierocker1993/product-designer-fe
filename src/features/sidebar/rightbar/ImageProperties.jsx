@@ -8,6 +8,9 @@ export const ImageProperties = () => {
                 REMOVE BACKGROUND
             </button>
             <button className="outline-btn" type="button">
+                CONVERT TO SVG
+            </button>
+            <button className="outline-btn" type="button">
                 HALFTONES
             </button>
             <button className="outline-btn" type="button">

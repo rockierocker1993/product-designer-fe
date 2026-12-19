@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createCanvasHistory } from "./canvasHistoryController";
+import { createCanvasHistory } from "../lib/canvasHistory";
 
 const NO_HISTORY = { canUndo: false, canRedo: false };
 

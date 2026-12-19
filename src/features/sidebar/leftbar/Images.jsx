@@ -1,7 +1,7 @@
 import { PanelShell } from "../";
 import { UploadImageSkeleton } from "../../../components/SkeletonAnimation";
 import DesignAssetGrid, { AssetPreviewPlaceholder } from "./DesignAssetGrid";
-import { useImageController } from "./controller/useImageController";
+import { useImage } from "../../sidebar/hooks/leftbar/useImage";
 
 const Images = () => {
   const {
@@ -23,7 +23,7 @@ const Images = () => {
     onSuccessUpload,
     onFailedUpload,
     handleCategoryChange,
-  } = useImageController();
+  } = useImage();
 
   const uploadPreviews = uploadImagesPreview.map((upload) => (
     <UploadImageSkeleton

@@ -61,6 +61,17 @@ export const initialSelectedProperties = {
     fontWeightList: [],
     fontStyleList: [],
   },
+  shape: {
+    fill: "#000000",
+    stroke: "#000000",
+    strokeWidth: 0,
+    shadow: {
+      color: "#00000080",
+      offset: 8,
+      angle: 45,
+      blur: 4,
+    },
+  },
   renderObject: false,
   changes: [],
 };
@@ -91,6 +102,7 @@ const selectedObjectSlice = createSlice({
       state.typography = action.payload.typography;
       state.appearance = action.payload.appearance;
       state.metadata = action.payload.metadata;
+      state.shape = action.payload.shape;
       clearPendingChanges(state);
     },
     acknowledgePropertyChanges: clearPendingChanges,
@@ -124,6 +136,10 @@ const selectedObjectSlice = createSlice({
     setTextDecorationEffect: updateProperty("typography", "textDecorationEffect"),
     setTextColor: updateProperty("typography", "textColor"),
     setDesignType: updateProperty("metadata", "designType"),
+    setShapeFill: updateProperty("shape", "fill"),
+    setShapeStroke: updateProperty("shape", "stroke"),
+    setShapeStrokeWidth: updateProperty("shape", "strokeWidth"),
+    setShapeShadow: updateProperty("shape", "shadow"),
   },
 });
 
@@ -133,5 +149,6 @@ export const {
   setOpacity, setStroke, setStrokeWidth, setFontFamily,
   setFontSize, setFontWeight, setFontStyle, setTextAlign, setUnderline,
   setLinethrough, setFontStyleList, setFontWeightList, setCharSpacing, setLineHeight, setTextTransform, setTextShadow, setTextDecorationEffect, setTextColor, setDesignType,
+  setShapeFill, setShapeStroke, setShapeStrokeWidth, setShapeShadow,
 } = selectedObjectSlice.actions;
 export default selectedObjectSlice.reducer;

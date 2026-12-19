@@ -1,7 +1,7 @@
 import Dropdown from "react-bootstrap/Dropdown";
 import { ChevronDown, Download, Eye, Save, Share2 } from "lucide-react";
 import { APP_MODE } from "../../constant";
-import { useCanvaAction } from "./controller/useCanvasActionController";
+import { useCanvaAction } from "./hooks/useCanvasAction";
 import { useState } from "react";
 import FormSaveText from "../form/FormSaveText";
 

@@ -1,10 +1,10 @@
 import { useCallback, useState } from "react";
 import { useDispatch } from "react-redux";
-import { searchImages } from "../../../../api/designDataToolsApi";
+import { searchImages } from "../../../../api/designDataToolsApi.js";
 import { addImage } from "../../../../store/canvasItemSlice.js";
-import { usePagedDesignSearch } from "../../hooks/usePagedDesignSearch";
+import { usePagedDesignSearch } from "../usePagedDesignSearch.js";
 
-export const useImageController = () => {
+export const useImage = () => {
   const dispatch = useDispatch();
   const search = usePagedDesignSearch(searchImages);
   const [uploadImagesPreview, setUploadImagesPreview] = useState([]);

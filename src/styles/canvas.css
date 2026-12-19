@@ -124,10 +124,10 @@
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 0px;
     min-width: 32px;
     height: 32px;
-    padding: 0 8px;
+    padding: 0 0px;
     border: 0;
     border-radius: var(--radius-md);
     background: transparent;

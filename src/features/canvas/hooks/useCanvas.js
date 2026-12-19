@@ -1,19 +1,21 @@
 import { fabric } from "fabric";
-import { customTransformControl, setupControlsVisibility } from "./canvasObjectSelectionController.js"
-import { createCanvasEventHandlers, onObjectSelected } from "./canvasEventHandlerController.js"
+import { customTransformControl, setupControlsVisibility } from "../lib/canvasObjectSelection.js"
+import { createCanvasEventHandlers, onObjectSelected } from "../lib/canvasEventHandler.js"
 
 import {
     ALIGNMENT,
     FABRIC_OBJECT_CATEGORY,
     DESIGN_TYPE,
     getFabricObjectCategory
-} from "../../../constant";
+} from "../../../constant/index.js";
 import { transformText } from "./useTransformText.js";
-import { startPathEdit, stopPathEdit } from "./pathEditor.js";
-import { registerTextShadowRendering } from "./textShadow.js";
-import { registerTextDecorationRendering } from "./textDecoration.js";
+import { startPathEdit, stopPathEdit } from "../lib/pathEditor.js";
+import { registerTextShadowRendering } from "../lib/textShadow.js";
+import { registerTextDecorationRendering } from "../lib/textDecoration.js";
+import { toFabricShapeShadow } from "../lib/shapeShadow.js";
 import { useEffect, useRef, useState } from "react";
-import { addImage, addText, addSvg, loadFabricImage } from "./canvasAddItemController.js";
+import { addImage, addText, addSvg, loadFabricImage } from "../lib/canvasAddItem.js";
+import { buildDesignAreaBoundary } from "../lib/boundary.js";
 import { useDispatch, useSelector } from "react-redux";
 import { setObjectAlignment } from "../../../store/objectAlignmentSlice.js";
 import {
@@ -268,6 +270,7 @@ export const registerFabricMetadata = () => {
             "textTransform",
             "textShadow",
             "textDecorationEffect",
+            "shapeShadowAngle",
         ]);
     };
     Object.defineProperty(prototype, marker, { value: true });
@@ -456,31 +459,6 @@ export const buildProductMockup = async (
     return { productGroup, productImage, maskImage: productImage, changeColor };
 };
 
-
-/**
- * Create the non-exported rectangle that marks the design area.
- * @param {{left: number, top: number, width: number, height: number}} boundary - Design area.
- * @returns {fabric.Rect} Boundary rectangle.
- */
-export const buildDesignAreaBoundary = (boundary) => {
-    const designArea = new fabric.Rect({
-        left: boundary.left,
-        top: boundary.top,
-        width: boundary.width,
-        height: boundary.height,
-        fill: "transparent",
-        stroke: "#16a34a",
-        strokeWidth: 2,
-        strokeDashArray: [8, 5],
-        selectable: false,
-        evented: false,
-        excludeFromExport: true,
-    });
-    designArea.isDesignBoundary = true;
-    return designArea;
-};
-
-
 /**
  * Move selected object to specific position within design area.
  *
@@ -568,6 +546,9 @@ export const transformSelectedObject = (canvas, propertiesValue) => {
             properties.fill = value;
         } else if (domain === "typography" && key === "textTransform" && isTextObject) {
             requestedTextTransform = value;
+        } else if (domain === "shape" && key === "shadow") {
+            properties.shadow = toFabricShapeShadow(value, activeObject.get("shadow"));
+            properties.shapeShadowAngle = value.angle;
         } else {
             properties[key] = value;
         }

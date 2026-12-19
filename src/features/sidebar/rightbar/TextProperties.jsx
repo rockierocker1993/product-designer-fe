@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import CollapsibleSection from "../../../components/CollapsibleSection";
 import InputRange from "../../../components/InputRange";
-import ColorPicker from "../../../components/ColortPicker";
+import ColorPicker from "../../../components/ColorPicker";
 import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough, setTextTransform, setTextShadow, setTextDecorationEffect, setFontStyle, setTextAlign } from "../../../store/selectedObjectSlice.js";
 import { useDispatch, useSelector } from "react-redux";
 import {

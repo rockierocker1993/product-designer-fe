@@ -1,5 +1,5 @@
 import { fabric } from "fabric";
-import { isLayerObject } from "./layerSelectionController";
+import { isLayerObject } from "./layerSelection";
 
 const MAX_HISTORY_SIZE = 50;
 const SETTLE_DELAY_MS = 300;
