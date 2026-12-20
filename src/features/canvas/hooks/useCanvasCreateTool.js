@@ -1,51 +1,8 @@
 import { useEffect } from "react";
-import { fabric } from "fabric";
-import { DESIGN_TYPE } from "../../../constant";
+import { createShapeFromCanvasControll } from "../lib/canvasAddItem";
 
 const CREATE_CURSOR = 'url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2217%22 height=%2217%22 viewBox=%220 0 17 17%22%3E%3Cpath d=%22M8.5 2v13M2 8.5h13%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M8.5 2v13M2 8.5h13%22 stroke=%22black%22 stroke-width=%221%22/%3E%3C/svg%3E") 8 8, crosshair';
 const MIN_DRAG_PIXELS = 3;
-
-function polygonPoints(count, innerRadius = 1) {
-  const points = Array.from({ length: count * (innerRadius === 1 ? 1 : 2) }, (_, index) => {
-    const angle = -Math.PI / 2 + index * Math.PI * 2 / (count * (innerRadius === 1 ? 1 : 2));
-    const radius = index % 2 && innerRadius !== 1 ? innerRadius : 1;
-    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
-  });
-  const minX = Math.min(...points.map((point) => point.x));
-  const maxX = Math.max(...points.map((point) => point.x));
-  const minY = Math.min(...points.map((point) => point.y));
-  const maxY = Math.max(...points.map((point) => point.y));
-  return points.map((point) => ({
-    x: (point.x - minX) / (maxX - minX),
-    y: (point.y - minY) / (maxY - minY),
-  }));
-}
-
-function createObject(tool, bounds) {
-  const options = { left: bounds.left, top: bounds.top, fill: "#000000", strokeWidth: 0 };
-  switch (tool) {
-    case "rectangle":
-      return new fabric.Rect({ ...options, width: bounds.width, height: bounds.height });
-    case "ellipse":
-      return new fabric.Ellipse({ ...options, rx: bounds.width / 2, ry: bounds.height / 2 });
-    case "polygon":
-    case "star": {
-      const points = tool === "polygon" ? polygonPoints(3) : polygonPoints(5, 0.45);
-      return new fabric.Polygon(points.map(({ x, y }) => ({
-        x: x * bounds.width, y: y * bounds.height,
-      })), options);
-    }
-    case "text": {
-      const text = new fabric.IText("Your Design", {
-        ...options, fontFamily: "Arial", fontSize: 40, designType: DESIGN_TYPE.TEXT,
-      });
-      text.set({ scaleX: bounds.width / text.width, scaleY: bounds.height / text.height });
-      return text;
-    }
-    default:
-      throw new Error(`Unsupported canvas creation tool: ${tool}`);
-  }
-}
 
 export function useCanvasCreateTool(canvas, tool, onCreated) {
   useEffect(() => {
@@ -103,7 +60,7 @@ export function useCanvasCreateTool(canvas, tool, onCreated) {
         return;
       }
       if (!shape) {
-        shape = createObject(tool, bounds);
+        shape = createShapeFromCanvasControll(tool, bounds);
         shape.__canvasCreateInProgress = true;
         canvas.add(shape);
       } else {
@@ -157,12 +114,12 @@ export function useCanvasCreateTool(canvas, tool, onCreated) {
       }
       let object;
       if (tool === "text") {
-        object = createObject(tool, bounds);
+        object = createShapeFromCanvasControll(tool, bounds);
         canvas.add(object);
       } else {
         updateShape(event);
         object = shape;
-        const normalized = createObject(tool, bounds);
+        const normalized = createShapeFromCanvasControll(tool, bounds);
         object.set({
           left: bounds.left,
           top: bounds.top,

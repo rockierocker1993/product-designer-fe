@@ -20,6 +20,7 @@ import {
 	TextShadowDrop, TextShadowOutline,
 	TextDecorationColorCut, TextDecorationFadingColorCut, TextDecorationHorizontalLine, TextDecorationObliqueLine,
 } from "../../../assets/images/icon";
+import { ButtonBold, ButtonItalic, ButtonStrikethrough, ButtonUnderline, TextColorPicker } from "../../../components/SelectedObjectComponent.jsx";
 
 const transformActions = [
 	{ id: "custom", label: "Custom", icon: <TransformCustom width={36} height={36} /> },
@@ -49,13 +50,6 @@ const textDecoration = [
 const TextProperties = ({ showProperties }) => {
 	const dispatch = useDispatch();
 	const { typography, appearance, metadata } = useSelector((state) => state.propertiesValue);
-	const boldWeight = metadata.fontWeightList.find((weight) =>
-		[weight.key, weight.value, weight.label].some((value) => ["bold", "700"].includes(String(value).toLowerCase()))
-	);
-	const normalWeight = metadata.fontWeightList.find((weight) =>
-		weight !== boldWeight && [weight.key, weight.value, weight.label].some((value) => ["normal", "regular", "400"].includes(String(value).toLowerCase()))
-	) ?? metadata.fontWeightList.find((weight) => weight !== boldWeight);
-	const isBold = boldWeight && String(typography.fontWeight) === String(boldWeight.value);
 
 	const handleTransformSelect = (id) => {
 		const type = typography.textTransform?.type === id ? "normal" : id;
@@ -75,10 +69,7 @@ const TextProperties = ({ showProperties }) => {
 	return (
 		<>
 			<h4 className="section-title mb-1 mt-2">Text Color</h4>
-			<ColorPicker
-				colorHex={typography.textColor}
-				onChange={(colorHex) => dispatch(setTextColor({ data: colorHex, renderObject: true }))}
-			/>
+			<TextColorPicker />
 			{/* <button className="outline-btn" type="button">
 				Browse Color Palettes
 			</button> */}
@@ -194,48 +185,10 @@ const TextProperties = ({ showProperties }) => {
 					</button>
 				</div>
 				<div className="btn-row" role="group" aria-label="Text style actions">
-					{
-						boldWeight && (
-							<button
-								className={`icon-btn-border ${isBold ? "is-active" : ""}`.trim()}
-								type="button"
-								aria-label="Bold"
-								aria-pressed={Boolean(isBold)}
-								disabled={isBold && !normalWeight}
-								onClick={() => dispatch(setFontWeight({ data: String(isBold ? normalWeight.value : boldWeight.value), renderObject: true }))}
-							>
-								<Bold size={14} />
-							</button>
-						)
-					}
-					{
-						metadata.fontStyleList.some((item) => item.key === "italic") && (
-							<button
-								className={`icon-btn-border ${typography.fontStyle === "italic" ? "is-active" : ""}`.trim()}
-								type="button"
-								aria-label="Italic"
-								onClick={() => dispatch(setFontStyle({ data: typography.fontStyle === "italic" ? "normal" : "italic", renderObject: true }))}
-							>
-								<Italic size={14} />
-							</button>
-						)
-					}
-					<button
-						className={`icon-btn-border ${typography.underline ? "is-active" : ""}`.trim()}
-						type="button"
-						aria-label="Underline"
-						onClick={() => dispatch(setUnderline({ data: !typography.underline, renderObject: true }))}
-					>
-						<Underline size={14} />
-					</button>
-					<button
-						className={`icon-btn-border ${typography.linethrough ? "is-active" : ""}`.trim()}
-						type="button"
-						aria-label="Strike through"
-						onClick={() => dispatch(setLinethrough({ data: !typography.linethrough, renderObject: true }))}
-					>
-						<Strikethrough size={14} />
-					</button>
+					<ButtonBold/>
+					<ButtonItalic/>
+					<ButtonUnderline />
+					<ButtonStrikethrough/>
 				</div>
 			</CollapsibleSection>
 

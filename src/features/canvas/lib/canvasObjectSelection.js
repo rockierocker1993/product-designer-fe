@@ -1,6 +1,6 @@
 import { fabric } from "fabric";
-import TransformControlDelete from "../../../assets/images/icon/TransformControlDelete.svg?raw";
-import TransformControlDuplicate from "../../../assets/images/icon/TransformControlDuplicate.svg?raw";
+// import TransformControlDelete from "../../../assets/images/icon/TransformControlDelete.svg?raw";
+// import TransformControlDuplicate from "../../../assets/images/icon/TransformControlDuplicate.svg?raw";
 import TransformControlRotate from "../../../assets/images/icon/TransformControlRotate.svg?raw";
 import TransformControlResize from "../../../assets/images/icon/TransformControlResize.svg?raw";
 import { FABRIC_OBJECT_CATEGORY, getFabricObjectCategory } from "../../../constant";
@@ -60,7 +60,7 @@ function renderSvgIcon(svgString, { size = 24, color = "black" } = {}) {
     .replace(/height=".*?"/, `height="${size}"`);
 }
 
-function removeCanvasObject(canvas, object) {
+export function removeCanvasObject(canvas, object) {
   const parentGroup = canvas.getObjects().find(
     (candidate) =>
       candidate.type === "group" &&
@@ -76,7 +76,7 @@ function removeCanvasObject(canvas, object) {
   canvas.remove(object);
 }
 
-function duplicateCanvasObject(canvas, object, onClone) {
+export function duplicateCanvasObject(canvas, object, onClone) {
   object.clone((clone) => {
     clone.set({ left: object.left + 20, top: object.top + 20 });
     canvas.add(clone);
@@ -148,7 +148,7 @@ export function customTransformControl() {
   fabric.Object.prototype.controls.shapeResizeBottom = createShapeResizeControl(0, 0.5);
   fabric.Object.prototype.controls.shapeResizeLeft = createShapeResizeControl(-0.5, 0);
   fabric.Object.prototype.controls.shapeResizeRight = createShapeResizeControl(0.5, 0);
-
+ /*
   fabric.Object.prototype.controls.deleteControl = new fabric.Control({
     x: -0.5,
     y: -0.5,
@@ -207,7 +207,7 @@ export function customTransformControl() {
     render: renderTransformControlIcon(TransformControlDuplicate, { size: 18, color: '#3B82F6' }),
     cornerSize: 30
   });
-
+*/
   fabric.Object.prototype.controls.rotateCustom = new fabric.Control({
     x: 0.5,
     y: -0.5,

@@ -4,6 +4,8 @@ import InputRange from "../../../components/InputRange.jsx";
 import ColorPicker from "../../../components/ColorPicker.jsx";
 import { setShapeFill, setShapeStroke, setShapeStrokeWidth, setShapeShadow } from "../../../store/selectedObjectSlice.js";
 import { useDispatch, useSelector } from "react-redux";
+import { ShapeColorPicker } from "../../../components/SelectedObjectComponent.jsx";
+import BorderRadius from "../../../components/BorderRadius.jsx";
 
 
 const ShapeProperties = () => {
@@ -19,11 +21,18 @@ const ShapeProperties = () => {
 
 	return (
 		<>
-			<h4 className="section-title mb-1 mt-2">Color</h4>
-			<ColorPicker
-				colorHex={shape.fill}
-				onChange={(colorHex) => dispatch(setShapeFill({ data: colorHex, renderObject: true }))}
-			/>
+			<div>
+				<label className="field-label">
+					<span>Color</span>
+					<ShapeColorPicker />
+				</label>
+			</div>
+			<div>
+				<label className="field-label">
+					<span>Corner Radius</span>
+					<BorderRadius />
+				</label>
+			</div>
 			<CollapsibleSection title="Border">
 				<ColorPicker
 					colorHex={shape.stroke}

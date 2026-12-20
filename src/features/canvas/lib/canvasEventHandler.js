@@ -11,7 +11,7 @@ import {
     getFabricObjectCategory
 } from "../../../constant/index.js";
 import { applyImageShapeTransparency, applyPartialTransparency } from "./boundary.js";
-import { getShapeShadow } from "./shapeShadow.js";
+import { getShapeShadow } from "./shape.js";
 
 const restoreTextDistortions = (object) => {
     if (object?.textTransform?.type === "distort") {
@@ -168,6 +168,7 @@ export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
             stroke: object.stroke ?? defaults.shape.stroke,
             strokeWidth: object.strokeWidth ?? defaults.shape.strokeWidth,
             shadow: getShapeShadow(object, defaults.shape.shadow),
+            radius: object.get("radius") ?? defaults.shape.radius,
         } : { ...defaults.shape }
     }));
 };

@@ -12,7 +12,7 @@ import { transformText } from "./useTransformText.js";
 import { startPathEdit, stopPathEdit } from "../lib/pathEditor.js";
 import { registerTextShadowRendering } from "../lib/textShadow.js";
 import { registerTextDecorationRendering } from "../lib/textDecoration.js";
-import { toFabricShapeShadow } from "../lib/shapeShadow.js";
+import { toFabricShapeShadow } from "../lib/shape.js";
 import { useEffect, useRef, useState } from "react";
 import { addImage, addText, addSvg, loadFabricImage } from "../lib/canvasAddItem.js";
 import { buildDesignAreaBoundary } from "../lib/boundary.js";
@@ -22,6 +22,7 @@ import {
     acknowledgePropertyChanges,
     clearSelectedProperties,
 } from "../../../store/selectedObjectSlice.js";
+import { createPathRoundedShape } from "../lib/shape.js";
 
 /**
  * Manage one canvas view, including initialization, selection and pending items.
@@ -333,10 +334,10 @@ export const initializeCanvas = async (containerRef, fabricRef, canvasRef, produ
         canvas.add(buildDesignAreaBoundary(boundary));
     } else {
         calculatedBoundaryRef.current = {
-            top : productTop,
-            left : productLeft,
-            width : config.width,
-            height : config.height,
+            top: productTop,
+            left: productLeft,
+            width: config.width,
+            height: config.height,
         };
     }
 
@@ -549,7 +550,17 @@ export const transformSelectedObject = (canvas, propertiesValue) => {
         } else if (domain === "shape" && key === "shadow") {
             properties.shadow = toFabricShapeShadow(value, activeObject.get("shadow"));
             properties.shapeShadowAngle = value.angle;
+        } else if (domain === "shape" && key === "radius") {
+            properties.shapeRadius = value;
+            const width = activeObject.getScaledWidth();
+            const height = activeObject.getScaledHeight();
+            properties.path = createPathRoundedShape({
+                width,
+                height,
+                borderRadius: value
+            });
         } else {
+            console.warn(`Setting ${domain}.${key}:`, value);
             properties[key] = value;
         }
         if (domain === "typography" && ["fontFamily", "fontSize", "fontWeight", "fontStyle", "charSpacing", "textAlign"].includes(key)) {

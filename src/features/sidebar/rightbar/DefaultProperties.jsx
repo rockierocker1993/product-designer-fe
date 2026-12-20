@@ -5,7 +5,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { setObjectAlignment } from "../../../store/objectAlignmentSlice.js";
 import { setAngle, setSkewX, setSkewY, setFlipX, setFlipY, setWidth, setHeight, setOpacity } from "../../../store/selectedObjectSlice.js";
-
+import BorderRadius from "../../../components/BorderRadius.jsx";
 
 import {
     ALIGNMENT
@@ -25,7 +25,7 @@ const DefaultProperties = () => {
         { alignment: ALIGNMENT.MIDDLE, label: "Align Middle", glyph: "middle" },
         { alignment: ALIGNMENT.BOTTOM, label: "Align Bottom", glyph: "bottom" }
     ];
-    
+
     return (
         <>
             <h4 className="section-title mb-1 mt-2">Alignment</h4>

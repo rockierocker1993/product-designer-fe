@@ -1,13 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { fabric } from "fabric";
 import { FABRIC_OBJECT_CATEGORY, getFabricObjectCategory } from "../../../constant";
-import { Bold, Copy, Italic, Link2, Scaling, Strikethrough, Trash2, Underline } from "lucide-react";
+import { Bold, Copy, Italic, Strikethrough, Trash2, Underline } from "lucide-react";
+import { removeCanvasObject } from "../lib/canvasObjectSelection";
+import { useSelector, useDispatch } from "react-redux";
+import { getBoldAndNormalWeights, isBold } from "../lib/typography";
 const GAP = 12;
 
 export function useCanvasSelectionToolbar(canvas) {
     const [anchor, setAnchor] = useState(null);
     const toolbarRef = useRef(null);
     const [actions, setActions] = useState([]);
+    const dispatch = useDispatch();
     useEffect(() => {
         const updatePosition = () => {
             const object = canvas.getActiveObject();
@@ -57,7 +61,7 @@ export function useCanvasSelectionToolbar(canvas) {
             setAnchor((current) => current && Object.keys(next).every((key) => current[key] === next[key])
                 ? current : next);
 
-            setActionsToolbar(object, setActions);
+            setActionsToolbar(canvas, object, setActions);
 
         };
 
@@ -100,27 +104,89 @@ export function useCanvasSelectionToolbar(canvas) {
 }
 
 
-const ACTIONS_DEFAULT = [
-    { id : "duplicate",label: "Duplicate", icon: Copy , hasDivider: true},
-    { id: "delete", label: "Delete", icon: Trash2},
-];
+const onClickDuplicate = (canvas, object) => {
+    if (!canvas || !object || canvas.getActiveObject() !== object) return;
 
-const ACTIONS_TEXT = [
-    { id: "bold", label: "", icon: Bold, text: true, selected: false },
-    { id: "italic", label: "", icon: Italic, text: true, selected: false },
-    { id: "underline", label: "", icon: Underline, text: true, selected: false },
-    { id: "strikethrough", label: "", icon: Strikethrough, text: true, selected: false},
-];
+    const transform = object.group ? object.calcTransformMatrix() : null;
 
-function setActionsToolbar(activeObject, setActions) {
+    object.clone((clone) => {
+        if (!clone || canvas.getActiveObject() !== object) return;
+
+        if (transform) {
+            fabric.util.applyTransformToObject(clone, transform);
+        }
+
+        canvas.discardActiveObject();
+
+        clone.set({
+            left: clone.left + 20,
+            top: clone.top + 20,
+        });
+
+        if (clone.type === "activeSelection") {
+            clone.canvas = canvas;
+            clone.forEachObject((item) => canvas.add(item));
+        } else {
+            canvas.add(clone);
+        }
+
+        clone.setCoords();
+        canvas.setActiveObject(clone);
+        canvas.requestRenderAll();
+    });
+};
+
+const onClickDelete = (canvas, object) => {
+    if (!canvas || !object || canvas.getActiveObject() !== object) return;
+
+    if (object.type === "activeSelection") {
+        const objects = [...object.getObjects()];
+        canvas.discardActiveObject();
+        objects.forEach((item) => removeCanvasObject(canvas, item));
+    } else {
+        removeCanvasObject(canvas, object);
+        if (canvas.getActiveObject() === object) {
+            canvas.discardActiveObject();
+        }
+    }
+
+    canvas.requestRenderAll();
+};
+
+
+function setActionsToolbar(canvas, activeObject, setActions) {
+
+    const ACTIONS_DEFAULT = [
+        { id: "divider"},
+        { id: "duplicate", label: "Duplicate", icon: Copy, onClick: () => onClickDuplicate(canvas, activeObject) },
+        { id: "delete", label: "Delete", icon: Trash2, onClick: () => onClickDelete(canvas, activeObject) },
+        
+    ];
+
+    const ACTIONS_TEXT = [
+        { id: "text-color-picker"},
+        { id: "bold"},
+        { id: "italic"},
+        { id: "underline"},
+        { id: "strikethrough"},
+    ];
+
+    const ACTIONS_SHAPE = [
+        { id: "shape-color-picker"},
+    ];
     if (!activeObject) {
         setActions(ACTIONS_DEFAULT);
         return { actions };
     }
     const isTextObject = getFabricObjectCategory(activeObject) === FABRIC_OBJECT_CATEGORY.TEXT;
+    const isShapeObject = getFabricObjectCategory(activeObject) === FABRIC_OBJECT_CATEGORY.SHAPE;
     if (isTextObject) {
         setActions([...ACTIONS_TEXT, ...ACTIONS_DEFAULT]);
+    } else if (isShapeObject) {
+        setActions([...ACTIONS_SHAPE, ...ACTIONS_DEFAULT]);
     } else {
         setActions(ACTIONS_DEFAULT);
     }
 }
+
+
