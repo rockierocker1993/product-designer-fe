@@ -130,8 +130,6 @@ const FontPicker = ({ onSelect }) => {
                     </div>
                 )}
             </div>
-
-            <div style={{ marginBottom: 4 }} />
         </PanelShell>
     );
 };

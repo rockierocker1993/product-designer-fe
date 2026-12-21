@@ -1,17 +1,13 @@
 import {
-	Underline,
-	Strikethrough,
-	Italic,
 	AlignCenter,
 	AlignLeft,
 	AlignRight,
 	AlignJustify,
-	Bold,
 } from "lucide-react";
 import CollapsibleSection from "../../../components/CollapsibleSection";
 import InputRange from "../../../components/InputRange";
 import ColorPicker from "../../../components/ColorPicker";
-import { setTextColor, setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setUnderline, setLinethrough, setTextTransform, setTextShadow, setTextDecorationEffect, setFontStyle, setTextAlign } from "../../../store/selectedObjectSlice.js";
+import { setStroke, setStrokeWidth, setFontSize, setFontWeight, setCharSpacing, setLineHeight, setTextTransform, setTextShadow, setTextDecorationEffect, setTextAlign } from "../../../store/selectedObjectSlice.js";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	TransformArch, TransformWave, TransformAngle, TransformDistort,
@@ -68,16 +64,17 @@ const TextProperties = ({ showProperties }) => {
 
 	return (
 		<>
-			<h4 className="section-title mb-1 mt-2">Text Color</h4>
+			<h4 className="section-title">Text Color</h4>
 			<TextColorPicker />
-			{/* <button className="outline-btn" type="button">
-				Browse Color Palettes
-			</button> */}
 			<CollapsibleSection title="Border">
-				<ColorPicker
-					colorHex={appearance.stroke}
-					onChange={(colorHex) => { dispatch(setStroke({ data: colorHex, renderObject: true })) }}
-				/>
+				<div className="field-label">
+					<span>Color</span>
+					<ColorPicker
+						colorHex={appearance.stroke}
+						ariaLabel="Border color"
+						onChange={(colorHex) => { dispatch(setStroke({ data: colorHex, renderObject: true })) }}
+					/>
+				</div>
 				<InputRange
 					min={0}
 					max={500}
@@ -91,7 +88,7 @@ const TextProperties = ({ showProperties }) => {
 			<CollapsibleSection title="Text Style">
 				<label className="field-label">
 					<span>Font Family</span>
-					<button className="outline-btn" style={{ fontFamily: typography.fontFamily, fontSize: 20, fontWeight: "700" }} type="button" onClick={() => showProperties("font-picker")}>{typography.fontFamily ?? "Font Family"}</button>
+					<button className="outline-btn rightbar-font-button" style={{ fontFamily: typography.fontFamily }} type="button" onClick={() => showProperties("font-picker")}>{typography.fontFamily ?? "Font Family"}</button>
 				</label>
 				<label className="field-label">
 					<span>Font Weight</span>
@@ -125,12 +122,12 @@ const TextProperties = ({ showProperties }) => {
 							type="number"
 							min="0"
 							step="1"
-							aria-label="Line spacing"
+							aria-label="Character spacing"
 							onChange={(e) => dispatch(setCharSpacing({ data: Number(e.target.value), renderObject: true }))}
 						/>
 					</label>
 					<label className="field-label">
-						<span>Height</span>
+						<span>Line Height</span>
 						<input
 							className="input"
 							value={typography.lineHeight ?? 1.16}
@@ -253,7 +250,10 @@ const TextProperties = ({ showProperties }) => {
 				</div>
 				{shadow.type !== "none" && (
 					<>
-						<ColorPicker colorHex={shadow.color} ariaLabel="Text shadow color" onChange={(color) => updateShadow({ color })} />
+						<div className="field-label">
+							<span>Color</span>
+							<ColorPicker colorHex={shadow.color} ariaLabel="Text shadow color" onChange={(color) => updateShadow({ color })} />
+						</div>
 						{["drop", "extrude"].includes(shadow.type) && (
 							<>
 								<InputRange label="Offset" min={0} max={50} value={shadow.offset} onChange={(e) => updateShadow({ offset: Number(e.target.value) })} />
@@ -290,7 +290,10 @@ const TextProperties = ({ showProperties }) => {
 				</div>
 				{decoration.type !== "none" && (
 					<>
-						<ColorPicker colorHex={decoration.color} ariaLabel="Text decoration color" onChange={(color) => updateDecoration({ color })} />
+						<div className="field-label">
+							<span>Color</span>
+							<ColorPicker colorHex={decoration.color} ariaLabel="Text decoration color" onChange={(color) => updateDecoration({ color })} />
+						</div>
 						{decoration.type !== "color-cut" && (
 							<InputRange label="Weight" min={0} max={50} value={decoration.weight} onChange={(e) => updateDecoration({ weight: Number(e.target.value) })} />
 						)}

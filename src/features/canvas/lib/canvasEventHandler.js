@@ -168,7 +168,17 @@ export const onObjectSelected = (object, dispatch, canvas = object?.canvas) => {
             stroke: object.stroke ?? defaults.shape.stroke,
             strokeWidth: object.strokeWidth ?? defaults.shape.strokeWidth,
             shadow: getShapeShadow(object, defaults.shape.shadow),
-            radius: object.get("radius") ?? defaults.shape.radius,
+            radius: object.type === "rect" && object.get("shapeRadius")
+                ? { ...defaults.shape.radius, ...object.get("shapeRadius") }
+                : object.type === "rect" && object.rx === object.ry
+                    ? {
+                        ...defaults.shape.radius,
+                        topLeft: object.rx ?? 0,
+                        topRight: object.rx ?? 0,
+                        bottomLeft: object.rx ?? 0,
+                        bottomRight: object.rx ?? 0
+                    }
+                    : { ...defaults.shape.radius },
         } : { ...defaults.shape }
     }));
 };

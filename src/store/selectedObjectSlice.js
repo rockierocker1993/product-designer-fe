@@ -75,7 +75,7 @@ export const initialSelectedProperties = {
       topLeft: 0,
       topRight: 0,
       bottomRight: 0,
-      bottomLeft: 0,
+      bottomLeft: 0
     },
   },
   renderObject: false,
@@ -146,8 +146,7 @@ const selectedObjectSlice = createSlice({
     setShapeStroke: updateProperty("shape", "stroke"),
     setShapeStrokeWidth: updateProperty("shape", "strokeWidth"),
     setShapeShadow: updateProperty("shape", "shadow"),
-    setShapeRx: updateProperty("shape", "rx"),
-    setShapeRy: updateProperty("shape", "ry"),
+    setShapeRadius: updateProperty("shape", "radius")
   },
 });
 
@@ -157,6 +156,6 @@ export const {
   setOpacity, setStroke, setStrokeWidth, setFontFamily,
   setFontSize, setFontWeight, setFontStyle, setTextAlign, setUnderline,
   setLinethrough, setFontStyleList, setFontWeightList, setCharSpacing, setLineHeight, setTextTransform, setTextShadow, setTextDecorationEffect, setTextColor, setDesignType,
-  setShapeFill, setShapeStroke, setShapeStrokeWidth, setShapeShadow, setShapeRx, setShapeRy,
+  setShapeFill, setShapeStroke, setShapeStrokeWidth, setShapeShadow, setShapeRadius,
 } = selectedObjectSlice.actions;
 export default selectedObjectSlice.reducer;

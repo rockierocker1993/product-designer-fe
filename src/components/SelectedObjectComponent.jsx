@@ -88,6 +88,7 @@ export function ShapeColorPicker() {
     return (
         <ColorPicker
             colorHex={shape.fill}
+            ariaLabel="Shape color"
             onChange={(colorHex) => dispatch(setShapeFill({ data: colorHex, renderObject: true }))}
         />
     );
@@ -100,6 +101,7 @@ export function TextColorPicker() {
     return (
         <ColorPicker
             colorHex={typography.textColor}
+            ariaLabel="Text color"
             onChange={(colorHex) => dispatch(setTextColor({ data: colorHex, renderObject: true }))}
         />
     );

@@ -12,10 +12,10 @@ const buildUrl = (path) => `${API_BASE_URL}/design/config/${path}`;
  * Get initial configuration
  * @returns {Promise<import('./model/baseResponse').BaseResponse<ConfigModel>>} Base response containing the initial configuration
  */
-const TTL =  8 * 60 * 6 * 1000; // 8 jam
+const TTL =  -1; // never expired
 export const getInitialConfig = async () => {
     const cacheKey = `INITIAL_CONFIG`;
-    const cached = getCache(cacheKey, TTL);
+    const cached = getCache(cacheKey);
     if (cached) {
         return cached;
     }
@@ -27,6 +27,7 @@ export const getInitialConfig = async () => {
         fallbackData: {},
         mapData: ConfigModel.from,
     });
-    putCache(cacheKey, result);
+    putCache(cacheKey, result, TTL);
     return result;
 };
+

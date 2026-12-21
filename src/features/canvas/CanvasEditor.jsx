@@ -5,7 +5,7 @@ import ThreeDPreview from "../3dpreview/ThreeDPreview";
 import { useCanvasEditor } from "./hooks/useCanvasEditor";
 import { APP_MODE } from "../../constant";
 const CanvasEditor = ({ onActiveCanvasChange, mode = APP_MODE.DESIGN }) => {
-  const { activeView, setActiveView, canvasWorkspaceRef, initialConfig, productDetail, canvasesRef, handleCanvasChange }
+  const { activeView, setActiveView, canvasWorkspaceRef, productDetail, canvasesRef, handleCanvasChange }
     = useCanvasEditor();
   return (
     <div className="editor-container">
@@ -20,7 +20,6 @@ const CanvasEditor = ({ onActiveCanvasChange, mode = APP_MODE.DESIGN }) => {
               canvasWorkspaceRef={canvasWorkspaceRef}
               onActiveCanvasChange={onActiveCanvasChange}
               onCanvasChange={handleCanvasChange}
-              initialConfig={initialConfig}
             />
           ))}
           {/* <ThreeDPreview config={productDetail?.threeDConfig} /> */}

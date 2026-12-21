@@ -5,8 +5,7 @@ export default function Properties({ children }) {
     <div className="rightbar-container-content">
       <div className="section-body">
         <DefaultProperties />
-        <div className="horizontal-line mt-2" />
-        {children}
+        {children && <div className="rightbar-section rightbar-specific-properties">{children}</div>}
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ export const ProductProperties = () => {
 
   return (
     <div className="section-body">
-      <h4 className="section-title mb-1 mt-2">{productProperties.productName}</h4>
+      <h4 className="section-title">{productProperties.productName}</h4>
       <fieldset className="product-colors">
         <legend>Colors</legend>
         <div className="product-colors__list">

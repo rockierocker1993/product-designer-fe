@@ -1,7 +1,8 @@
 export const ImageProperties = () => {
     return (
-        <>  
-            <button className="outline-btn mt-2" type="button">
+        <>
+            <h4 className="section-title">Image Tools</h4>
+            <button className="outline-btn" type="button">
                 UPSCALE
             </button>
             <button className="outline-btn" type="button">

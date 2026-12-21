@@ -38,7 +38,6 @@ export const useCanvasEditor = () => {
     const { productId } = useParams();
 
     const [activeView, setActiveView] = useState(null);
-    const [initialConfig, setInitialConfig] = useState({});
     const [productDetail, setProductDetail] = useState(null);
 
     const canvasWorkspaceRef = useRef(null);
@@ -46,7 +45,7 @@ export const useCanvasEditor = () => {
 
     const dispatch = useDispatch();
 
-    useInitialConfig(setInitialConfig);
+    useInitialConfig();
     useProductDetail(productId, setProductDetail, setActiveView, dispatch);
 
     const handleCanvasChange = useCallback((position, canvas, previousCanvas) => {
@@ -57,17 +56,18 @@ export const useCanvasEditor = () => {
         }
     }, []);
 
-    return { activeView, setActiveView, canvasWorkspaceRef, initialConfig, productDetail, canvasesRef, handleCanvasChange };
+    return { activeView, setActiveView, canvasWorkspaceRef, productDetail, canvasesRef, handleCanvasChange };
 };
 
-function useInitialConfig(setInitialConfig) {
+function useInitialConfig() {
     useEffect(() => {
         let cancelled = false;
         getInitialConfig()
-            .then((config) => { if (!cancelled) setInitialConfig(config); })
-            .catch(console.error);
+            .catch(() => {
+                alert("Failed to load initial configuration.");
+            });
         return () => { cancelled = true; };
-    }, [setInitialConfig]);
+    }, []);
 }
 
 function useProductDetail(productId, setProductDetail, setActiveView, dispatch) {

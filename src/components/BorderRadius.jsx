@@ -5,8 +5,7 @@ const INITIAL_VALUE = {
     topLeft: 0,
     topRight: 0,
     bottomLeft: 0,
-    bottomRight: 0,
-    scaleCorners: false,
+    bottomRight: 0
 };
 
 const CORNERS = [
@@ -50,7 +49,7 @@ function RadiusInput({ label, icon, value, onChange }) {
 }
 
 /**
- * value and onChange use { topLeft, topRight, bottomLeft, bottomRight, scaleCorners }.
+ * value and onChange use { topLeft, topRight, bottomLeft, bottomRight }.
  * The consuming editor is responsible for applying these settings.
  */
 export default function BorderRadius({ value, onChange }) {
@@ -151,14 +150,6 @@ export default function BorderRadius({ value, onChange }) {
                                 />
                             ))}
                         </div>
-                        <label className="border-radius-scale">
-                            <input
-                                type="checkbox"
-                                checked={current.scaleCorners}
-                                onChange={(event) => updateValue({ scaleCorners: event.target.checked })}
-                            />
-                            <span>Scale Corners</span>
-                        </label>
                     </div>
                 </div>
             )}

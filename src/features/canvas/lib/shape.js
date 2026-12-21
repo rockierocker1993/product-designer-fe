@@ -8,12 +8,16 @@ import { fabric } from 'fabric';
  * @param {number} options.width
  * @param {number} options.height
  * @param {number|string|Array|Object} options.borderRadius
- * @returns {fabric.Path}
+ * @returns {string} SVG path data.
  */
 export function createPathRoundedShape({
     width,
     height,
     borderRadius = 0,
+    left = 0,
+    top = 0,
+    scaleX = 1,
+    scaleY = 1,
 }) {
     const normalizeRadius = (radius) => {
         if (typeof radius === 'number') {
@@ -52,36 +56,75 @@ export function createPathRoundedShape({
     };
 
     const radius = normalizeRadius(borderRadius);
+    const x = Object.fromEntries(Object.entries(radius).map(([corner, value]) => [corner, Math.max(0, value) / scaleX]));
+    const y = Object.fromEntries(Object.entries(radius).map(([corner, value]) => [corner, Math.max(0, value) / scaleY]));
 
     // CSS behavior: prevent overlapping corner radii.
     const ratios = [
-        width / (radius.topLeft + radius.topRight || Infinity),
-        width / (radius.bottomLeft + radius.bottomRight || Infinity),
-        height / (radius.topLeft + radius.bottomLeft || Infinity),
-        height / (radius.topRight + radius.bottomRight || Infinity),
+        x.topLeft + x.topRight ? width / (x.topLeft + x.topRight) : Infinity,
+        x.bottomLeft + x.bottomRight ? width / (x.bottomLeft + x.bottomRight) : Infinity,
+        y.topLeft + y.bottomLeft ? height / (y.topLeft + y.bottomLeft) : Infinity,
+        y.topRight + y.bottomRight ? height / (y.topRight + y.bottomRight) : Infinity,
     ];
 
     const scale = Math.min(1, ...ratios);
-
-    const tl = radius.topLeft * scale;
-    const tr = radius.topRight * scale;
-    const br = radius.bottomRight * scale;
-    const bl = radius.bottomLeft * scale;
+    const right = left + width;
+    const bottom = top + height;
 
     const path = [
-        `M ${tl} 0`,
-        `L ${width - tr} 0`,
-        `Q ${width} 0 ${width} ${tr}`,
-        `L ${width} ${height - br}`,
-        `Q ${width} ${height} ${width - br} ${height}`,
-        `L ${bl} ${height}`,
-        `Q 0 ${height} 0 ${height - bl}`,
-        `L 0 ${tl}`,
-        `Q 0 0 ${tl} 0`,
+        `M ${left + x.topLeft * scale} ${top}`,
+        `L ${right - x.topRight * scale} ${top}`,
+        `Q ${right} ${top} ${right} ${top + y.topRight * scale}`,
+        `L ${right} ${bottom - y.bottomRight * scale}`,
+        `Q ${right} ${bottom} ${right - x.bottomRight * scale} ${bottom}`,
+        `L ${left + x.bottomLeft * scale} ${bottom}`,
+        `Q ${left} ${bottom} ${left} ${bottom - y.bottomLeft * scale}`,
+        `L ${left} ${top + y.topLeft * scale}`,
+        `Q ${left} ${top} ${left + x.topLeft * scale} ${top}`,
         'Z',
     ].join(' ');
 
     return path;
+}
+
+function getRoundedRectPath(rect) {
+    return createPathRoundedShape({
+        width: rect.width,
+        height: rect.height,
+        left: -rect.width / 2,
+        top: -rect.height / 2,
+        borderRadius: rect.shapeRadius
+    });
+}
+
+/** Render and export per-corner radii without replacing the selected rectangle. */
+export function registerRoundedRectRendering() {
+    const prototype = fabric.Rect.prototype;
+    const marker = Symbol.for("product-designer.rounded-rect");
+    if (prototype[marker]) return;
+
+    const render = prototype._render;
+    const toSVG = prototype._toSVG;
+    prototype.cacheProperties = [...prototype.cacheProperties, "shapeRadius"];
+    prototype.stateProperties = [...prototype.stateProperties, "shapeRadius"];
+    prototype._render = function (ctx) {
+        if (!this.shapeRadius) return render.call(this, ctx);
+
+        const path = fabric.util.parsePath(getRoundedRectPath(this));
+        ctx.beginPath();
+        path.forEach(([command, ...args]) => {
+            if (command === "M") ctx.moveTo(...args);
+            else if (command === "L") ctx.lineTo(...args);
+            else if (command === "Q") ctx.quadraticCurveTo(...args);
+            else if (command === "Z") ctx.closePath();
+        });
+        this._renderPaintInOrder(ctx);
+    };
+    prototype._toSVG = function () {
+        if (!this.shapeRadius) return toSVG.call(this);
+        return ['<path ', 'COMMON_PARTS', 'd="', getRoundedRectPath(this), '" />\n'];
+    };
+    Object.defineProperty(prototype, marker, { value: true });
 }
 
 

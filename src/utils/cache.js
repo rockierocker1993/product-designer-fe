@@ -8,7 +8,7 @@ const CLEANUP_INTERVAL = 60 * 1000; // 1 minute
 export async function putCache(key, data, ttl = DEFAULT_TTL) {
     cache.set(key, {
         data,
-        expiredAt: Date.now() + ttl
+        expiredAt: ttl === -1 ? -1 : Date.now() + ttl
     });
 
     return data;
@@ -27,9 +27,11 @@ export function getCache(key) {
 
     if (!cached) return undefined;
 
-    if (Date.now() >= cached.expiredAt) {
-        cache.delete(key);
-        return undefined;
+    if (cached.expiredAt !== -1) {
+        if (Date.now() >= cached.expiredAt) {
+            cache.delete(key);
+            return undefined;
+        }
     }
 
     return cached.data;
@@ -40,8 +42,10 @@ export function cleanupCache() {
     const now = Date.now();
 
     for (const [key, cached] of cache) {
-        if (now >= cached.expiredAt) {
-            cache.delete(key);
+        if (cached.expiredAt !== -1) {
+            if (now >= cached.expiredAt) {
+                cache.delete(key);
+            }
         }
     }
 }

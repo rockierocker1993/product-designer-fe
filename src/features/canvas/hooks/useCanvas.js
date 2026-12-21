@@ -12,7 +12,7 @@ import { transformText } from "./useTransformText.js";
 import { startPathEdit, stopPathEdit } from "../lib/pathEditor.js";
 import { registerTextShadowRendering } from "../lib/textShadow.js";
 import { registerTextDecorationRendering } from "../lib/textDecoration.js";
-import { toFabricShapeShadow } from "../lib/shape.js";
+import { registerRoundedRectRendering, toFabricShapeShadow } from "../lib/shape.js";
 import { useEffect, useRef, useState } from "react";
 import { addImage, addText, addSvg, loadFabricImage } from "../lib/canvasAddItem.js";
 import { buildDesignAreaBoundary } from "../lib/boundary.js";
@@ -22,7 +22,6 @@ import {
     acknowledgePropertyChanges,
     clearSelectedProperties,
 } from "../../../store/selectedObjectSlice.js";
-import { createPathRoundedShape } from "../lib/shape.js";
 
 /**
  * Manage one canvas view, including initialization, selection and pending items.
@@ -36,7 +35,6 @@ import { createPathRoundedShape } from "../lib/shape.js";
  */
 export function useCanvas({
     isActive,
-    initialConfig,
     canvasWorkspaceRef,
     onActiveCanvasChange,
     config,
@@ -55,7 +53,7 @@ export function useCanvas({
     const propertiesValue = useSelector((state) => state.propertiesValue);
     const productProperties = useSelector((state) => state.productProperties);
 
-    usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculatedBoundaryRef, initialConfig);
+    usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculatedBoundaryRef);
     useCanvasAlignment(fabricRef, isActive, objectAlignment, calculatedBoundaryRef, dispatch);
     useCanvasSelection(fabricRef, isActive, propertiesValue, dispatch);
     useCanvasResize(fabricRef, canvasWorkspaceRef, originalWorkspaceSizeRef);
@@ -69,7 +67,7 @@ export function useCanvas({
 }
 
 /** Queue supported additions for the active view until its canvas is ready. */
-function usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculatedBoundaryRef, initialConfig) {
+function usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculatedBoundaryRef) {
     const lastItemRef = useRef(canvasItem);
     const pendingItemsRef = useRef([]);
     const isActiveRef = useRef(isActive);
@@ -92,7 +90,6 @@ function usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculat
             };
             let operation;
             if (item.type === DESIGN_TYPE.TEXT) {
-                options.config = initialConfig.text;
                 operation = addText(canvas, item.data.id, DESIGN_TYPE.TEXT, item.data.text, options, item.type);
             } else if (item.type === DESIGN_TYPE.IMAGE) {
                 operation = addImage(canvas, item.data.id, DESIGN_TYPE.IMAGE, item.data.urlThumbnail, options);
@@ -103,7 +100,7 @@ function usePendingCanvasItems(canvasItem, isActive, canvas, fabricRef, calculat
             }
             operation.catch((error) => console.error(`Unable to add ${item.type} to canvas:`, error));
         }
-    }, [canvasItem, isActive, canvas, fabricRef, calculatedBoundaryRef, initialConfig]);
+    }, [canvasItem, isActive, canvas, fabricRef, calculatedBoundaryRef]);
 }
 
 /** Apply and acknowledge pending alignment requests for the active view. */
@@ -250,6 +247,7 @@ function useProductColor(productMockupRef, fabricRef, canvas, color) {
 export const registerFabricMetadata = () => {
     registerTextShadowRendering();
     registerTextDecorationRendering();
+    registerRoundedRectRendering();
     const prototype = fabric.Object.prototype;
     const marker = Symbol.for("product-designer.fabric-metadata");
     if (prototype[marker]) return;
@@ -272,6 +270,7 @@ export const registerFabricMetadata = () => {
             "textShadow",
             "textDecorationEffect",
             "shapeShadowAngle",
+            "shapeRadius",
         ]);
     };
     Object.defineProperty(prototype, marker, { value: true });
@@ -551,16 +550,12 @@ export const transformSelectedObject = (canvas, propertiesValue) => {
             properties.shadow = toFabricShapeShadow(value, activeObject.get("shadow"));
             properties.shapeShadowAngle = value.angle;
         } else if (domain === "shape" && key === "radius") {
-            properties.shapeRadius = value;
-            const width = activeObject.getScaledWidth();
-            const height = activeObject.getScaledHeight();
-            properties.path = createPathRoundedShape({
-                width,
-                height,
-                borderRadius: value
-            });
+            if (activeObject.type !== "rect") {
+                console.warn("Corner radius is only supported for rectangles.");
+                return;
+            }
+            properties.shapeRadius = { ...value };
         } else {
-            console.warn(`Setting ${domain}.${key}:`, value);
             properties[key] = value;
         }
         if (domain === "typography" && ["fontFamily", "fontSize", "fontWeight", "fontStyle", "charSpacing", "textAlign"].includes(key)) {

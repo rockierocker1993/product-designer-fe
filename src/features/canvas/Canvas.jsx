@@ -10,11 +10,9 @@ export default function Canvas({
   canvasWorkspaceRef,
   onActiveCanvasChange,
   onCanvasChange,
-  initialConfig,
 }) {
   const { canvasRef, canvas } = useCanvas({
     isActive,
-    initialConfig,
     canvasWorkspaceRef,
     onActiveCanvasChange,
     config

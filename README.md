@@ -314,6 +314,10 @@ inside the letters. Color and opacity are shared, while Distance controls the
 cut position or line spacing and Weight controls the fade or line thickness.
 Decoration settings are retained on the Fabric text object.
 
+Corner Radius is available for rectangles, with separate values for each corner.
+Scale Corners makes the radii scale with the rectangle; otherwise they stay
+fixed in canvas units. Radius settings are saved with the Fabric object.
+
 The editor does not persist Redux state. Fabric JSON remains flat and existing
 objects without font metadata use empty lists.
 

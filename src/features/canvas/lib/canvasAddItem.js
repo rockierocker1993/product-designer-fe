@@ -1,6 +1,7 @@
 import { fabric } from "fabric";
 import { showLoading, hideLoading } from "../../../utils/loading";
 import { DESIGN_TYPE } from "../../../constant";
+import { getInitialConfigProperties } from "./canvasInitialConfig";
 
 /**
  * Load a cross-origin image through Fabric.
@@ -96,17 +97,10 @@ export const addText = async (
     const {
         shouldAdd,
         shouldSelect,
-        config = {},
         ...textOptions
     } = options;
+    const textConfig = getInitialConfigProperties(DESIGN_TYPE.TEXT);
 
-    const fontFamily = config.fontFamily ?? "Arial";
-    const fontSize = config.fontSize ?? 40;
-    const fontWeight = config.fontWeight ?? "normal";
-
-    await document.fonts.load(
-        `${fontWeight} ${fontSize}px "${fontFamily}"`
-    );
 
     if (shouldAdd && !shouldAdd()) return null;
 
@@ -123,21 +117,12 @@ export const addText = async (
         originX: "center",
         originY: "center",
 
-        fontFamily,
-        fontSize,
-        fontWeight,
-        fontStyle: config.fontStyle ?? "normal",
-        fill: config.textColor ?? "#000000",
-        textAlign: config.textAlign ?? "center",
-
         selectable: true,
         editable: true,
         evented: true,
 
-        fontStyleList: config.fontStyles,
-        fontWeightList: config.fontWeights,
-
         designType,
+        ...textConfig,
         ...textOptions,
     });
 
@@ -153,10 +138,10 @@ export const addText = async (
  * @returns {Promise<fabric.Object|null>} Added object, or null if cancelled.
  */
 export const addSvg = async (
-    canvas, 
+    canvas,
     id = "generated-" + crypto.randomUUID(),
     designType,
-    svg, 
+    svg,
     options = {}) => {
     if (!canvas) return null;
     if (typeof svg !== "string" || !svg.trim()) {
@@ -238,19 +223,19 @@ export function getMiddleCenterBoundary(objWidth, objHeight, boundary) {
  * @returns {Array<{x: number, y: number}>} Normalized points.
  */
 function polygonPoints(count, innerRadius = 1) {
-  const points = Array.from({ length: count * (innerRadius === 1 ? 1 : 2) }, (_, index) => {
-    const angle = -Math.PI / 2 + index * Math.PI * 2 / (count * (innerRadius === 1 ? 1 : 2));
-    const radius = index % 2 && innerRadius !== 1 ? innerRadius : 1;
-    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
-  });
-  const minX = Math.min(...points.map((point) => point.x));
-  const maxX = Math.max(...points.map((point) => point.x));
-  const minY = Math.min(...points.map((point) => point.y));
-  const maxY = Math.max(...points.map((point) => point.y));
-  return points.map((point) => ({
-    x: (point.x - minX) / (maxX - minX),
-    y: (point.y - minY) / (maxY - minY),
-  }));
+    const points = Array.from({ length: count * (innerRadius === 1 ? 1 : 2) }, (_, index) => {
+        const angle = -Math.PI / 2 + index * Math.PI * 2 / (count * (innerRadius === 1 ? 1 : 2));
+        const radius = index % 2 && innerRadius !== 1 ? innerRadius : 1;
+        return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
+    });
+    const minX = Math.min(...points.map((point) => point.x));
+    const maxX = Math.max(...points.map((point) => point.x));
+    const minY = Math.min(...points.map((point) => point.y));
+    const maxY = Math.max(...points.map((point) => point.y));
+    return points.map((point) => ({
+        x: (point.x - minX) / (maxX - minX),
+        y: (point.y - minY) / (maxY - minY),
+    }));
 }
 
 /**
@@ -260,27 +245,31 @@ function polygonPoints(count, innerRadius = 1) {
  * @returns {fabric.Object} The created Fabric.js object.
  */
 export function createShapeFromCanvasControll(tool, bounds) {
-  const options = { left: bounds.left, top: bounds.top, fill: "#000000", strokeWidth: 0 };
-  switch (tool) {
-    case "rectangle":
-      return new fabric.Rect({ ...options, width: bounds.width, height: bounds.height });
-    case "ellipse":
-      return new fabric.Ellipse({ ...options, rx: bounds.width / 2, ry: bounds.height / 2 });
-    case "polygon":
-    case "star": {
-      const points = tool === "polygon" ? polygonPoints(3) : polygonPoints(5, 0.45);
-      return new fabric.Polygon(points.map(({ x, y }) => ({
-        x: x * bounds.width, y: y * bounds.height,
-      })), options);
+    const options = { left: bounds.left, top: bounds.top, fill: "#000000", strokeWidth: 0 };
+    switch (tool) {
+        case "rectangle":
+            return new fabric.Rect({ ...options, width: bounds.width, height: bounds.height });
+        case "ellipse":
+            return new fabric.Ellipse({ ...options, rx: bounds.width / 2, ry: bounds.height / 2 });
+        case "polygon":
+        case "star": {
+            const points = tool === "polygon" ? polygonPoints(3) : polygonPoints(5, 0.45);
+            return new fabric.Polygon(points.map(({ x, y }) => ({
+                x: x * bounds.width, y: y * bounds.height,
+            })), options);
+        }
+        case "text": {
+            console.log("Creating text object with bounds:", getInitialConfigProperties(DESIGN_TYPE.TEXT));
+    //         const text = new fabric.IText("Your Design", {
+    //     ...options, fontFamily: "Arial", fontSize: 40, designType: DESIGN_TYPE.TEXT,
+    //   });
+            const text = new fabric.IText("Your Design", {
+                ...options, designType: DESIGN_TYPE.TEXT,
+            });
+            text.set({ scaleX: bounds.width / text.width, scaleY: bounds.height / text.height, ...getInitialConfigProperties(DESIGN_TYPE.TEXT) });
+            return text;
+        }
+        default:
+            throw new Error(`Unsupported canvas creation tool: ${tool}`);
     }
-    case "text": {
-      const text = new fabric.IText("Your Design", {
-        ...options, fontFamily: "Arial", fontSize: 40, designType: DESIGN_TYPE.TEXT,
-      });
-      text.set({ scaleX: bounds.width / text.width, scaleY: bounds.height / text.height });
-      return text;
-    }
-    default:
-      throw new Error(`Unsupported canvas creation tool: ${tool}`);
-  }
 }
